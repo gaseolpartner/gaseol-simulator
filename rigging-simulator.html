@@ -119,6 +119,7 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
         <option value="143">φ18 · 파단 143kN</option><option value="176">φ20 · 파단 176kN</option><option value="213">φ22 · 파단 213kN</option><option value="253">φ24 · 파단 253kN</option><option value="custom">직접 입력</option></select></div>
       <div class="row"><label for="latchIn">훅 해지장치</label><select id="latchIn"><option value="1" selected>사용 (훅 입구를 막음)</option><option value="0">없음 (떼어 냄)</option></select></div>
       <div class="row"><label for="pullIn">들어 올릴 때 훅 위치</label><select id="pullIn"><option value="0" selected>자재 바로 위 (수직 인양)</option><option value="1.5">옆으로 1.5m (비스듬히 끌어 올림)</option></select></div>
+      <div class="row"><label for="rbIn">자재 · 묶는 곳</label><select id="rbIn"><option value="box" selected>강재 묶음 (기본)</option><option value="rb2">철근 다발 6m — 두 군데 묶음</option><option value="rb1">철근 다발 6m — 한 군데 묶음</option></select></div>
       <div class="row" id="customRow" hidden><label for="mbfIn">파단하중 (kN)</label><input type="number" id="mbfIn" min="1" max="2000" step="1" value="63"></div>
       <p class="note">파단하중은 6×24 섬유심 와이어로프(인장강도 1570급) 제품 표의 예시값입니다. 사용하는 와이어의 성적서 값으로 바꿔 넣으세요.</p>
     </div>
@@ -130,8 +131,9 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
       <div class="res"><div class="k">각도 기준 (수평각 30° 이상 = 끼인각 120° 이하)</div><div class="v" id="rA">-</div><div class="s" id="rAs"></div></div>
       <div class="res"><div class="k">훅 해지장치 (와이어가 훅에서 벗겨지는 것을 막는 장치)</div><div class="v" id="rL">-</div><div class="s" id="rLs"></div></div>
       <div class="res"><div class="k">들어 올리는 방향 (하물을 끌어당기지 않기)</div><div class="v" id="rP">-</div><div class="s" id="rPs"></div></div>
+      <div class="res"><div class="k">철근 묶는 곳 (두 군데 이상 묶어 수평으로)</div><div class="v" id="rR">-</div><div class="s" id="rRs"></div></div>
       <div class="res"><div class="k">지금 상태</div><div class="v" id="rNow">-</div><div class="s" id="rNowS"></div></div>
-      <p class="note">1줄 장력 = 무게 ÷ (하중을 받는 줄 수 × cos(끼인각/2)).<br>화물을 직접 지지하는 달기 와이어로프의 안전계수는 5 이상(산업안전보건기준에 관한 규칙 제163조).<br>수평각 30° 미만(끼인각 120° 초과)으로 쓰지 않도록 하는 것은 KOSHA 줄걸이 작업 지침의 기준입니다.<br>크레인으로 짐을 운반할 때는 해지장치를 사용해야 합니다(산업안전보건기준에 관한 규칙 제137조, 이동식 크레인은 제149조). 「옆으로 옮기다 멈추기」는 훅을 2m 옮기다 갑자기 멈춰 자재가 출렁이게 하고, 해지장치가 없으면 출렁임이 가장 클 때 줄이 순간 느슨해져 훅에서 벗겨진다고 본 교육용 단순화입니다(흔들림 크기는 가정). 떨어지는 속도는 공기저항을 무시한 값입니다.<br>크레인으로 들어 올릴 때는 하물을 바닥에서 끌어당기거나 밀어내지 않아야 합니다(산업안전보건기준에 관한 규칙 제146조 제1항 제1호). 「옆에 작업자 두고 들어올리기」는 훅이 자재 바로 위에 있지 않으면 바닥을 떠나는 순간 훅 아래로 쏠리며 흔들린다는 것을 보여 줍니다 — 훅을 매단 점으로 하는 진자(반지름 = 훅~자재 아래, 약 3.1m)로 보고 가장 빠른 속도 = √(2 × 9.81 × 반지름 × (1 − cos 처음 각도)), 마찰·공기저항은 무시한 교육용 단순화입니다. 작업자 위치(자재 끝에서 1.8m)는 가정입니다.<br>4줄 걸이는 무게중심이 치우치거나 줄 길이가 다르면 2줄에 거의 모든 하중이 걸릴 수 있어, 2줄로 계산하는 것을 기본으로 했습니다.</p>
+      <p class="note">1줄 장력 = 무게 ÷ (하중을 받는 줄 수 × cos(끼인각/2)).<br>화물을 직접 지지하는 달기 와이어로프의 안전계수는 5 이상(산업안전보건기준에 관한 규칙 제163조).<br>수평각 30° 미만(끼인각 120° 초과)으로 쓰지 않도록 하는 것은 KOSHA 줄걸이 작업 지침의 기준입니다.<br>크레인으로 짐을 운반할 때는 해지장치를 사용해야 합니다(산업안전보건기준에 관한 규칙 제137조, 이동식 크레인은 제149조). 「옆으로 옮기다 멈추기」는 훅을 2m 옮기다 갑자기 멈춰 자재가 출렁이게 하고, 해지장치가 없으면 출렁임이 가장 클 때 줄이 순간 느슨해져 훅에서 벗겨진다고 본 교육용 단순화입니다(흔들림 크기는 가정). 떨어지는 속도는 공기저항을 무시한 값입니다.<br>크레인으로 들어 올릴 때는 하물을 바닥에서 끌어당기거나 밀어내지 않아야 합니다(산업안전보건기준에 관한 규칙 제146조 제1항 제1호). 「옆에 작업자 두고 들어올리기」는 훅이 자재 바로 위에 있지 않으면 바닥을 떠나는 순간 훅 아래로 쏠리며 흔들린다는 것을 보여 줍니다 — 훅을 매단 점으로 하는 진자(반지름 = 훅~자재 아래, 약 3.1m)로 보고 가장 빠른 속도 = √(2 × 9.81 × 반지름 × (1 − cos 처음 각도)), 마찰·공기저항은 무시한 교육용 단순화입니다. 작업자 위치(자재 끝에서 1.8m)는 가정입니다.<br>양중기로 철근을 운반할 때는 두 군데 이상 묶어서 수평으로 운반해야 합니다(산업안전보건기준에 관한 규칙 제333조 제2항 제1호). 「철근 다발 6m」은 D22 철근 약 33개(약 0.6톤, 가정)를 묶은 다발입니다. 한 군데만 묶으면 묶은 곳이 무게중심에서 5cm만 벗어나도(가정) 무게중심 쪽 끝이 내려가며 기울고, 기울기가 마찰로 잡을 수 있는 각도(마찰계수 0.3 가정 → 약 17°)를 넘으면 철근이 묶음에서 미끄러져 빠진다고 본 교육용 단순화입니다. 실제로는 묶는 방법·철근 표면·흔들림에 따라 더 일찍 또는 늦게 빠질 수 있습니다.<br>4줄 걸이는 무게중심이 치우치거나 줄 길이가 다르면 2줄에 거의 모든 하중이 걸릴 수 있어, 2줄로 계산하는 것을 기본으로 했습니다.</p>
       <p class="note">교육용 시뮬레이션입니다. 실제 인양 작업은 작업계획서와 장비·줄걸이 용구의 사용하중을 따르세요.</p>
     </div>
 
@@ -148,19 +150,21 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var SF = 5;
-  var S = { ang: 60, W: 2, legs: 2, n4: 2, mbf: 63, lift: 0, lifting: false, opening: false, state: 'ok', fall: { v: 0, a: 0, w: 0 }, broken: -1, latch: true, hx: 0, phi: 0, sw: null, unhook: false, fallH: 0, pull: 0, pk: null, hit: null };
+  var S = { ang: 60, W: 2, legs: 2, n4: 2, mbf: 63, lift: 0, lifting: false, opening: false, state: 'ok', fall: { v: 0, a: 0, w: 0 }, broken: -1, latch: true, hx: 0, phi: 0, sw: null, unhook: false, fallH: 0, pull: 0, pk: null, hit: null, rb: 'box', rbs: null };
+  var RB = { L: 6, e: 0.05, mu: 0.3, W: 0.6, h: 0.16, a: 1.8, top: 4.5 };   // 철근 다발(2026-12-01, 제333조 제2항 제1호): 길이·치우침·마찰계수·무게는 가정
+  function rbSlip() { return Math.atan(RB.mu); }
   var WX = 1.8;   // 작업자: 자재 끝에서 1.8m 옆 (가정, 2026-11-23)
   function pullGeo() { var D = hangD(), th = Math.asin(Math.min(0.95, S.pull / D)); return { D: D, th: th, vmax: Math.sqrt(2 * 9.81 * D * (1 - Math.cos(th))) }; }
   function factor(a) { return 1 / Math.cos(a / 2 * Math.PI / 180); }
-  function nEff() { return S.legs === 2 ? 2 : S.n4; }
-  function tension(a) { return S.W * 9.81 / (nEff() * Math.cos((a === undefined ? S.ang : a) / 2 * Math.PI / 180)); }
+  function nEff() { return S.rb === 'rb1' ? 1 : S.legs === 2 ? 2 : S.n4; }
+  function tension(a) { return S.W * 9.81 / (nEff() * (S.rb === 'rb1' ? 1 : Math.cos((a === undefined ? S.ang : a) / 2 * Math.PI / 180))); }
   function maxAngle(limit) { // 장력이 limit 이 되는 끼인각
     var c = S.W * 9.81 / (nEff() * limit); if (c >= 1) return 0;
     return 2 * Math.acos(c) * 180 / Math.PI;
   }
 
   // ---------- 3D ----------
-  var scene, camera, renderer, controls, clock, load, hook, latchM, man, slings = [], cable, LOAD = { x: 1.5, y: 0.5, z: 0.6 };
+  var scene, camera, renderer, controls, clock, load, rebar, hook, latchM, man, slings = [], cable, LOAD = { x: 1.5, y: 0.5, z: 0.6 };
   var UP = new THREE.Vector3(0, 1, 0), _d = new THREE.Vector3();
   function V3(x, y, z) { return new THREE.Vector3(x, y, z); }
   function mat(c, o) { return new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.55, metalness: 0.4 }, o || {})); }
@@ -191,6 +195,13 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     var tagM = mat(0xF2B705, { metalness: 0.1 });
     [-1, 1].forEach(function (s) { var t = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.52, 1.25), tagM); t.position.set(s * (LOAD.x - 0.3), 0.25, 0); load.add(t); });
     scene.add(load);
+    // 철근 다발 (「자재 · 묶는 곳」에서 철근을 고를 때만 보임)
+    rebar = new THREE.Group();
+    var rbm = mat(0x9A5B3C, { metalness: 0.5, roughness: 0.6 }), rbg = new THREE.CylinderGeometry(0.0125, 0.0125, RB.L, 8);
+    for (i = 0; i < 6; i++) for (j = 0; j < 5; j++) { if ((i === 0 || i === 5) && (j === 0 || j === 4)) continue; var rbar = new THREE.Mesh(rbg, rbm); rbar.rotation.z = Math.PI / 2; rbar.position.set((i * 7 + j * 3) % 5 * 0.012 - 0.024, -0.06 + j * 0.03, -0.075 + i * 0.03); rebar.add(rbar); }
+    var bandM = mat(0x333333, { metalness: 0.3 });
+    [-2.2, 0, 2.2].forEach(function (x) { var bd = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.17, 0.2), bandM); bd.position.x = x; rebar.add(bd); });   // 결속선
+    rebar.visible = false; scene.add(rebar);
     // 훅·크레인 와이어
     hook = new THREE.Group();
     hook.add(new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.45, 0.22), mat(0xF2B705, { metalness: 0.3 })));
@@ -233,6 +244,64 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     var d = Math.max(needV / 0.828, needW / (0.828 * a));
     controls.target.set(2.3, 1.8, 0); camera.position.set(2.3 + d * 0.15, 1.8 + d * 0.22, d * 0.95); controls.update();
   }
+  function frameRb() { // 철근 다발: 6m 다발·훅·떨어진 철근까지 보이게
+    var a = camera.aspect, tall = a < 0.8, vh = $('view').clientHeight || 600;
+    var needV = 6.4 * (tall ? 1.9 : 1.2 + 200 / vh), needW = 8.4;
+    var d = Math.max(needV / 0.828, needW / (0.828 * a));
+    controls.target.set(0, 2.7, 0); camera.position.set(d * 0.2, 2.7 + d * 0.22, d * 0.97); controls.update();
+  }
+  function rbPlace() { // 철근 다발 자리·줄 (2026-12-01)
+    var r = S.rbs || { py: RB.h, th: 0, s: 0 }, pts = [], hookPos, i;
+    load.visible = false; rebar.visible = true; latchM.visible = S.latch;
+    if (S.rb === 'rb2') {
+      var hgt = RB.a / Math.tan(S.ang / 2 * Math.PI / 180);
+      rebar.position.set(0, r.py - RB.h / 2, 0); rebar.rotation.z = 0;
+      pts = [V3(-RB.a, r.py, 0), V3(RB.a, r.py, 0)]; hookPos = V3(0, r.py + hgt + 0.42, 0);
+    } else {
+      var c = Math.cos(r.th), sn = Math.sin(r.th), lx = RB.e + r.s, ly = RB.h / 2;
+      if (r.ph !== 'fall' && r.ph !== 'down' && r.ph !== 'end') { rebar.position.set(RB.e - (lx * c - ly * sn), r.py - (lx * sn + ly * c), 0); rebar.rotation.z = r.th; }
+      pts = r.ph === 'fall' || r.ph === 'down' || r.ph === 'end' ? [] : [V3(RB.e, r.py, 0)]; hookPos = V3(RB.e, (r.hy || r.py) + 1.0 + 0.42, 0);
+    }
+    hook.position.copy(hookPos);
+    placeRod(cable, V3(hook.position.x, hook.position.y + 0.2, 0), V3(hook.position.x, hook.position.y + 30, 0));
+    for (i = 0; i < slings.length; i++) {
+      var sl = slings[i]; sl.visible = i < pts.length || (S.rb === 'rb1' && i === 0);
+      if (!sl.visible) continue;
+      var hb = V3(hook.position.x, hook.position.y - 0.42, 0), p = pts[i] || hb.clone().add(V3(0.12, -0.5, 0));   // 빠진 뒤: 빈 고리만 훅에 매달림
+      placeRod(sl, p, hb); sl.userData.m.color.setHex(pts[i] ? 0xC9CED6 : 0xFF4D4F);
+    }
+  }
+  function rbStep(dt) { // 한 군데 묶음: 무게중심 쪽 끝이 내려가며 기울고, 마찰로 잡을 수 있는 기울기를 넘으면 철근이 빠짐 (교육용 단순화)
+    var r = S.rbs; if (!r) return;
+    var G = 9.81, L = RB.L, n = Math.ceil(dt / 0.005), h = dt / n, k;
+    for (k = 0; k < n; k++) {
+      r.t += h;
+      if (r.ph === 'lift') {
+        r.py = Math.min(RB.top, r.py + 1.2 * h);
+        if (S.rb === 'rb2') { if (r.py >= RB.top) r.ph = 'up'; continue; }
+        var lev = RB.e + r.s;
+        r.w += G * lev * Math.cos(r.th) / (L * L / 12 + lev * lev) * h; r.th += r.w * h;
+        var mx = Math.asin(Math.max(0, Math.min(1, (r.py - RB.h) / (L / 2 + lev))));
+        if (r.th > mx) { r.th = mx; r.w = Math.min(r.w, 0.3); }
+        if (r.th > rbSlip()) {
+          if (!r.slip) { r.slip = true; r.slipT = r.t; r.slipH = r.py; }
+          r.v += G * (Math.sin(r.th) - RB.mu * Math.cos(r.th)) * h; r.s += r.v * h;
+          if (RB.e + r.s >= L / 2) { // 철근이 묶음에서 빠짐
+            r.ph = 'fall'; r.hy = r.py; r.relH = r.py; r.vy = -r.v * Math.sin(r.th); r.vx = -r.v * Math.cos(r.th); r.fw = r.w;
+          }
+        }
+      } else if (r.ph === 'fall') {
+        r.vy -= G * h; rebar.position.y += r.vy * h; rebar.position.x += r.vx * h; rebar.rotation.z += r.fw * h;
+        var low = rebar.position.y - Math.abs(Math.sin(rebar.rotation.z)) * L / 2;
+        if (low <= 0) { r.vHit = Math.sqrt(r.vy * r.vy + r.vx * r.vx); r.ph = 'down'; r.dt = 0; r.z0 = rebar.rotation.z; r.y0 = rebar.position.y; }
+      } else if (r.ph === 'down') {
+        r.dt += h; var q = Math.min(1, r.dt / 0.45);
+        rebar.rotation.z = r.z0 * (1 - q); rebar.position.y = r.y0 + (RB.h / 2 - r.y0) * q;
+        if (q >= 1 && !r.done) { r.done = true; }
+      }
+    }
+    if (r.ph === 'up' && !r.okT) r.okT = r.t;
+  }
   function attach() {
     var top = 0.5, a = [];
     if (S.legs === 2) { a = [V3(-LOAD.x + 0.3, top, 0), V3(LOAD.x - 0.3, top, 0)]; }
@@ -241,6 +310,8 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
   }
   function hangD() { var r = attach()[0].clone().setY(0).length(); return 0.5 + r / Math.tan(S.ang / 2 * Math.PI / 180) + 0.55; }   // 훅 ~ 자재 바닥
   function place() {
+    if (S.rb !== 'box') { rbPlace(); return; }
+    load.visible = true; rebar.visible = false;
     var pts = attach(), r = pts[0].clone().setY(0).length();
     var hgt = r / Math.tan(S.ang / 2 * Math.PI / 180);
     latchM.visible = S.latch;
@@ -297,8 +368,28 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     $('rPs').textContent = S.pull > 0 ? '바닥을 떠나는 순간 처음 각도 ' + fmt(pg.th * 180 / Math.PI, 0) + '°로 훅 아래로 쏠려, 가장 빠를 때 초속 ' + fmt(pg.vmax, 1) + 'm (제146조 제1항 제1호 위반)' : '훅을 자재 무게중심 바로 위에 두고 똑바로 들어 올립니다.';
     if (S.hit) { txt = '흔들린 자재에 작업자 부딪힘'; cls = 'ng'; sub = fmt(S.W, 1) + '톤 자재가 초속 ' + fmt(S.hit.v, 1) + 'm(시속 약 ' + fmt(S.hit.v * 3.6, 0) + 'km)로 옆 작업자를 쳤습니다.'; }
     else if (S.pk && S.pull > 0) { txt = '자재가 훅 아래로 쏠리며 흔들림'; cls = 'ng'; sub = '비스듬히 끌어 올려 바닥을 떠나는 순간 흔들립니다.'; }
+    var rr = S.rbs, sl = Math.round(rbSlip() * 180 / Math.PI);
+    if (S.rb === 'box') { $('rR').textContent = '강재 묶음 — 해당 없음'; $('rRs').textContent = '「자재 · 묶는 곳」에서 철근 다발을 골라 보세요.'; }
+    else {
+      $('rR').innerHTML = S.rb === 'rb2' ? '두 군데 묶음 <span class="badge ok">OK</span>' : '한 군데 묶음 <span class="badge ng">NG</span>';
+      $('rRs').textContent = S.rb === 'rb2' ? '양 끝 가까이 두 군데(가운데에서 ' + fmt(RB.a, 1) + 'm씩)에 걸어 수평으로 들립니다.' : '묶은 곳이 무게중심에서 5cm만 벗어나도 한쪽 끝이 내려가 기웁니다. 기울기 약 ' + sl + '°를 넘으면 철근이 미끄러져 빠집니다(마찰계수 0.3 가정, 제333조 제2항 제1호 위반).';
+      var thd = rr ? Math.round(rr.th * 180 / Math.PI) : 0;
+      if (rr && (rr.ph === 'fall' || rr.ph === 'down' || rr.ph === 'end')) { txt = '철근이 빠져 떨어짐'; cls = 'ng'; sub = '한 군데만 묶어 기울어진 다발에서 철근이 미끄러져 빠졌습니다. 빠질 때 묶은 곳 높이 ' + fmt(rr.relH, 1) + 'm'; }
+      else if (rr && rr.slip) { txt = '철근이 미끄러지는 중'; cls = 'ng'; sub = '기울기 ' + thd + '° — 마찰로 잡을 수 있는 약 ' + sl + '°를 넘었습니다.'; }
+      else if (rr && S.rb === 'rb1' && rr.th > 0.02) { txt = '한쪽으로 기우는 중'; cls = 'warn'; sub = '기울기 ' + thd + '°'; }
+      else if (rr && S.rb === 'rb2' && rr.py > 0.8) { txt = '수평으로 인양 중'; cls = 'ok'; sub = '두 군데 묶어 기울지 않습니다.'; }
+      else { txt = '대기 중'; cls = 'ok'; sub = '「▶ 들어올리기」를 눌러 보세요. 철근 약 0.6톤(가정)'; }
+    }
     $('rNow').textContent = txt; $('rNow').className = 'v ' + cls; $('rNowS').textContent = sub;
     var b = $('banner');
+    if (S.rb !== 'box') {
+      if (rr && (rr.ph === 'fall' || rr.ph === 'down' || rr.ph === 'end')) { b.className = ''; b.style.display = 'block'; b.textContent = '⚠ 한 군데 묶은 철근이 빠져 떨어짐'; }
+      else if (rr && rr.slip) { b.className = ''; b.style.display = 'block'; b.textContent = '⚠ 철근이 미끄러짐 — 기울기 ' + thd + '°'; }
+      else if (rr && S.rb === 'rb2' && rr.py > 1.2) { b.className = 'okb'; b.style.display = 'block'; b.textContent = '✔ 두 군데 묶음 — 수평으로 들립니다'; }
+      else b.style.display = 'none';
+      if (S.rb === 'rb1') { $('hA').textContent = '1줄'; $('hF').textContent = '한 군데 묶음'; }
+      return;
+    }
     if (S.state === 'fall' && S.unhook) { b.className = ''; b.style.display = 'block'; b.textContent = '⚠ 와이어가 훅에서 벗겨짐 — 해지장치 없음'; }
     else if (S.state === 'fall') { b.className = ''; b.style.display = 'block'; b.textContent = '⚠ 와이어 파단 — 끼인각 ' + fmt(S.ang, 0) + '°, 1줄 ' + fmt(T, 1) + 'kN'; }
     else if (S.hit) { b.className = ''; b.style.display = 'block'; b.textContent = '⚠ 흔들린 자재에 작업자 부딪힘 — 초속 ' + fmt(S.hit.v, 1) + 'm'; }
@@ -311,6 +402,10 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
   function animate() {
     requestAnimationFrame(animate);
     var dt = Math.min(clock.getDelta(), 0.25), t = clock.elapsedTime;
+    if (S.rb !== 'box') {
+      if (S.rbs && S.rbs.ph !== 'end') { var ph0 = S.rbs.ph + (S.rbs.slip ? 's' : ''); rbStep(dt); if (S.rbs.ph === 'down' && S.rbs.done) { S.rbs.ph = 'end'; S.rbs.done = false; $('bLift').textContent = '↺ 다시 하기'; } refreshNow(); if (S.rbs.ph === 'up' && ph0 !== 'up') $('bLift').textContent = '▼ 내려놓기'; }
+      place(); controls.update(); renderer.render(scene, camera); return;
+    }
     if (S.state === 'ok') {
       if (S.lifting) { S.lift = Math.min(3, S.lift + dt * 0.8); if (S.lift >= 3) { S.lifting = false; $('bLift').textContent = '▼ 내려놓기'; } }
       if (S.opening && S.lift > 0.05) { S.ang = Math.min(160, S.ang + dt * 12); $('aIn').value = S.ang; update(); if (S.ang >= 160) { S.opening = false; $('bOpen').textContent = '각도 점점 벌리기'; } }
@@ -358,11 +453,12 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
   }
   function reset() {
     S.state = 'ok'; S.broken = -1; S.lift = 0; S.lifting = false; S.opening = false;
-    S.hx = 0; S.phi = 0; S.sw = null; S.unhook = false; S.fallH = 0; S.pk = null; S.hit = null;
+    S.hx = 0; S.phi = 0; S.sw = null; S.unhook = false; S.fallH = 0; S.pk = null; S.hit = null; S.rbs = null;
     man.visible = false; man.rotation.set(0, 0, 0); man.position.set(LOAD.x + WX, 0, 0);
     load.position.set(0, 0, 0); load.rotation.set(0, 0, 0);
     $('bLift').textContent = '▶ 들어올리기'; $('bOpen').textContent = '각도 점점 벌리기'; update();
   }
+  function toBox() { if (S.rb !== 'box') { S.rb = 'box'; $('rbIn').value = 'box'; reset(); frame(); } }
   function bind() {
     $('aIn').oninput = function () { S.ang = parseFloat(this.value); S.opening = false; $('bOpen').textContent = '각도 점점 벌리기'; update(); };
     $('wIn').oninput = function () { S.W = parseFloat(this.value); $('wLbl').textContent = fmt(S.W, 1) + ' 톤'; update(); };
@@ -374,31 +470,43 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     };
     $('mbfIn').oninput = function () { var v = parseFloat(this.value); if (v > 0) { S.mbf = v; update(); } };
     $('bLift').onclick = function () {
+      if (S.rb !== 'box') { // 철근 다발 들어올리기 (2026-12-01)
+        if (S.rbs) { reset(); frameRb(); return; }
+        reset(); S.rbs = { ph: 'lift', py: RB.h, th: 0, w: 0, s: 0, v: 0, t: 0, slip: false }; this.textContent = '⏸ 인양 중'; frameRb(); refreshNow(); return;
+      }
       if (S.state !== 'ok') { reset(); return; }
       if (S.lift >= 3 || this.textContent.indexOf('내려') >= 0) { S.lift = 0; S.lifting = false; this.textContent = '▶ 들어올리기'; return; }
       S.lifting = true; this.textContent = '⏸ 인양 중';
     };
     $('bOpen').onclick = function () {
+      toBox();
       if (S.state !== 'ok') reset();
       if (S.lift < 0.05) { S.lifting = true; $('bLift').textContent = '⏸ 인양 중'; }
       S.opening = !S.opening; this.textContent = S.opening ? '⏸ 멈추기' : '각도 점점 벌리기';
     };
-    $('bReset').onclick = function () { S.ang = 60; $('aIn').value = 60; S.latch = true; $('latchIn').value = '1'; S.pull = 0; $('pullIn').value = '0'; reset(); };
+    $('bReset').onclick = function () { S.ang = 60; $('aIn').value = 60; S.latch = true; $('latchIn').value = '1'; S.pull = 0; $('pullIn').value = '0'; if (S.rb !== 'box') { S.rb = 'box'; $('rbIn').value = 'box'; frame(); } reset(); };
     $('latchIn').onchange = function () { S.latch = this.value === '1'; reset(); };
     $('pullIn').onchange = function () { S.pull = parseFloat(this.value) || 0; reset(); };
+    $('rbIn').onchange = function () {
+      S.rb = this.value === 'rb1' || this.value === 'rb2' ? this.value : 'box';
+      if (S.rb !== 'box') { S.W = RB.W; $('wIn').value = RB.W; $('wLbl').textContent = fmt(S.W, 1) + ' 톤'; S.legs = 2; $('nIn').value = '2'; $('n4In').disabled = true; }
+      reset(); if (S.rb !== 'box') frameRb(); else frame();
+    };
     $('bPull').onclick = function () { // 자재 끝 1.8m 옆에 작업자가 서 있는 채로 들어올리기 — 훅 위치는 「들어 올릴 때 훅 위치」
-      reset(); var pg = pullGeo();
+      toBox(); reset(); var pg = pullGeo();
       man.visible = true; S.hx = S.pull; S.phi = -pg.th; S.lift = -pg.D * (1 - Math.cos(pg.th));
       S.pk = { ph: 'drag', t: 0, l0: S.lift, mx: man.position.x }; $('bLift').textContent = '⏸ 인양 중';
       framePull(); update();
     };
     $('bSwing').onclick = function () { // 3m 들어 올린 상태에서 옆으로 2m 옮기다 갑자기 멈춤
+      toBox();
       if (S.state !== 'ok' || S.sw) reset();
       S.lift = 3; S.lifting = false; S.opening = false; $('bLift').textContent = '▼ 내려놓기'; $('bOpen').textContent = '각도 점점 벌리기';
       S.sw = { ph: 'move', t: 0, to: S.hx + 2 }; frameSwing(); update();
     };
     $('n4In').disabled = true;
     $('bEx').onclick = function () {
+      toBox();
       // 무게에 비해 가는 와이어(φ10) + 각도를 점점 벌림 → 파단
       S.W = 4; $('wIn').value = 4; $('wLbl').textContent = '4.0 톤';
       S.legs = 2; $('nIn').value = '2'; $('n4In').disabled = true;
@@ -408,7 +516,7 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
       S.opening = true; $('bOpen').textContent = '⏸ 멈추기';
     };
   }
-  window.GPRig = { S: S, tension: tension, factor: factor, update: update, hangD: hangD, frameSwing: frameSwing, framePull: framePull, pullGeo: pullGeo, showMan: function () { man.visible = true; man.position.set(LOAD.x + WX, 0, 0); man.rotation.set(0, 0, 0); } };
+  window.GPRig = { S: S, tension: tension, factor: factor, update: update, hangD: hangD, frameSwing: frameSwing, framePull: framePull, frameRb: frameRb, RB: RB, rbSlip: rbSlip, pullGeo: pullGeo, showMan: function () { man.visible = true; man.position.set(LOAD.x + WX, 0, 0); man.rotation.set(0, 0, 0); } };
   bind(); init(); update(); animate();
 })();
 </script>
@@ -433,6 +541,8 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
       run: function (set, click) { click('bReset'); set('wIn', 2, 'input'); set('dIn', '63'); set('nIn', '2'); set('aIn', 60, 'input'); set('latchIn', '0'); } },
     sidepull: { msg: '영상과 같은 조건: <b>2톤 · φ12 와이어 2줄 · 끼인각 60° · 훅이 옆으로 1.5m (비스듬히 끌어 올림)</b>. 「옆에 작업자 두고 들어올리기」를 눌러 보세요. (훅 위치를 「자재 바로 위」로 바꿔 비교해 보세요)',
       run: function (set, click) { click('bReset'); set('wIn', 2, 'input'); set('dIn', '63'); set('nIn', '2'); set('aIn', 60, 'input'); set('pullIn', '1.5'); } },
+    rebar1: { msg: '영상과 같은 조건: <b>철근 다발 6m(약 0.6톤, 가정) · 한 군데 묶음 · 묶은 곳이 무게중심에서 5cm 벗어남(가정)</b>. 「▶ 들어올리기」를 눌러 보세요. (「두 군데 묶음」으로 바꿔 비교해 보세요)',
+      run: function (set, click) { click('bReset'); set('dIn', '63'); set('aIn', 60, 'input'); set('rbIn', 'rb1'); } },
     fourleg: { msg: '영상과 같은 조건: <b>8톤 · φ10 와이어 4줄, 2줄이 받는다고 계산</b>. 「▶ 들어올리기」를 눌러 보세요. (계산을 「4줄이 고르게」로 바꿔 비교해 보세요)',
       run: function (set, click) { click('bReset'); set('wIn', 8, 'input'); set('dIn', '44'); set('nIn', '4'); set('n4In', '2'); set('aIn', 60, 'input'); } }
   };

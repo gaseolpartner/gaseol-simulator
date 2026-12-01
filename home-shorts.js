@@ -9,6 +9,10 @@
   // [영상 파일, 제목, 길이(초), 같은 조건으로 열 시뮬레이터 주소, 유튜브 쇼츠 주소, 유튜브 링크로 바꿀 날짜(한국시간 0시부터)]
   // 예약 공개 영상은 공개 다음 날부터 유튜브로 연결 (그 전에는 시뮬레이터로)
   var NEW = [
+    ['toss', '공구 던져 올리기', '17.5', 'plank-simulator.html#toss', '', ''],
+    ['horsetilt', '기운 바닥의 말비계', '16.5', 'horse-scaffold-simulator.html#horsetilt', '', ''],
+    ['plankstock', '자재를 둔 작업발판 폭', '16.5', 'plank-simulator.html#plankstock', '', ''],
+    ['rebar1', '철근 한 군데 묶어 인양', '17.5', 'rigging-simulator.html#rebar1', '', ''],
     ['sidepull', '자재 비스듬히 끌어 올리기', '16', 'rigging-simulator.html#sidepull', '', ''],
     ['horseangle', '말비계 다리 60도', '18', 'horse-scaffold-simulator.html#horseangle', '', ''],
     ['rampslip', '가설통로 미끄럼막이', '18.5', 'ramp-simulator.html#rampslip', '', ''],
