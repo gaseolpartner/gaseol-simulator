@@ -2,9 +2,10 @@
 """가설파트너 이야기 글 페이지 만들기
 data.json(유튜브 공개 영상의 제목·설명)을 읽어 story/index.html + story/NN.html + sitemap.xml 을 만든다.
 새 편이 공개되면 data.json 의 items 에 {n,id,title,desc,tags} 를 추가하고 `python3 story/build.py` 를 실행하면 된다.
-예약 공개(아직 비공개) 영상은 넣지 말 것 — 공개된 다음에 추가.
+예약 공개 영상은 "date"(공개일, 한국 시간 YYYY-MM-DD)를 붙여 미리 넣어 둘 수 있다 — 그날이 되기 전에는 페이지를 만들지 않는다.
+공개일이 된 뒤 이 파일을 다시 돌리면 그 편이 올라간다.
 """
-import html, json, os, re
+import datetime, html, json, os, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BASE = 'https://gaseolpartner.github.io/gaseol-simulator/story/'
@@ -196,7 +197,8 @@ q.addEventListener('input',function(){var v=q.value.toLowerCase().replace(/\\s+/
 
 def main():
     data = json.load(open(os.path.join(HERE, 'data.json'), encoding='utf-8'))
-    items = sorted(data['items'], key=lambda x: x['n'])
+    today = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=9)).strftime('%Y-%m-%d')
+    items = sorted([x for x in data['items'] if x.get('date', '') <= today], key=lambda x: x['n'])
     for i, it in enumerate(items):
         prev = items[i - 1] if i > 0 else None
         nxt = items[i + 1] if i + 1 < len(items) else None
