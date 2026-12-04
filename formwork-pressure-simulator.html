@@ -88,8 +88,8 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
 <div id="app">
   <div id="view">
     <div id="hud">
-      <div class="hcard"><div class="t">타설 높이 · 경과 시간</div><div class="n" id="hP">0.0 m</div><div class="t" id="hQ">-</div></div>
-      <div class="hcard"><div class="t">가장 힘든 폼타이 (허용 <span id="hPa">20.0</span>kN)</div><div class="n" id="hT">0.0 kN</div><div class="gauge"><i id="hG"></i></div></div>
+      <div class="hcard"><div class="t" id="hPt">타설 높이 · 경과 시간</div><div class="n" id="hP">0.0 m</div><div class="t" id="hQ">-</div></div>
+      <div class="hcard"><div class="t" id="hTt">가장 힘든 폼타이 (허용 <span id="hPa">20.0</span>kN)</div><div class="n" id="hT">0.0 kN</div><div class="gauge"><i id="hG"></i></div></div>
     </div>
     <div id="banner"></div>
     <div id="hint">마우스 끌기: 돌리기 · 휠: 확대 · 오른쪽 빨간 그림: 높이별 측압</div>
@@ -138,6 +138,19 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
       <p class="note">교육용 시뮬레이션입니다. 「타설 중 감시자 — 배치」는 가장 힘든 폼타이가 허용인장력의 90%에 이르면 거푸집이 눈에 띄게 배부르거나 소리가 난다고 보고(교육용 가정 — 실제로 변형이 보이는 시점은 거푸집마다 다릅니다), 그때 감시자가 타설을 멈추고 근로자를 대피시키게 했습니다(산업안전보건기준에 관한 규칙 제334조 제2호: 작업 중에는 감시자를 배치하는 등의 방법으로 거푸집 및 동바리의 변형·변위 및 침하 유무 등을 확인해야 하며, 이상이 있으면 작업을 중지하고 근로자를 대피시킬 것). 끊어진(또는 빠진) 폼타이의 힘이 같은 단 양옆 폼타이로 반씩 넘어가는 방식은 쉽게 보여 주려고 단순하게 정했습니다. 실제 설계는 구조검토서를 따르세요.</p>
     </div>
 
+    <div class="sec">
+      <h2>④ 세워 둔 거푸집과 바람 (조립 중 · 타설 전)</h2>
+      <div class="row"><label for="brIn">버팀목 (경사 버팀대)</label><select id="brIn"><option value="1" selected>설치 (2곳)</option><option value="0">없음 (세워만 둠)</option></select></div>
+      <div class="btns">
+        <button class="btn line" id="bWind" type="button">▶ 바람 불기 (초속 0 → 8m)</button>
+      </div>
+      <p class="note">반대쪽 거푸집과 폼타이를 달기 전에 한쪽 거푸집(길이 4.8m · 높이는 ②의 벽 높이)만 먼저 세워 둔 상태입니다. 바람이 1초에 초속 1m씩 세지고, 바람이 불어 가는 쪽 2m 뒤에 작업자가 있습니다.</p>
+      <div class="res"><div class="k">기준 확인 (제333조 제1항 제4호)</div><div class="s" id="wChk"></div></div>
+      <div class="res"><div class="k">버팀목이 없을 때 넘어지는 풍속</div><div class="v" id="wV">-</div><div class="s" id="wVS"></div></div>
+      <div class="res"><div class="k">지금 상태</div><div class="v" id="wNow">-</div><div class="s" id="wNowS"></div></div>
+      <p class="note">교육용 단순화(2026-12-04 추가): 거푸집 무게 30kg/㎡, 넘어지는 축(뒤쪽 아래 모서리)에서 무게중심까지 8cm, 풍력계수 2.0, 공기 밀도 1.225kg/㎥는 모두 가정한 값입니다. 넘기려는 힘 = ½ × 1.225 × 풍속² × 2.0 × 면적 × 높이/2, 버티는 힘 = 30 × 면적 × 9.81 × 0.08m 로 비교했습니다. 「버팀목 설치」는 넘어지지 않는다고 보았고, 버팀목이 받는 힘·고정 상태는 다루지 않습니다(미반영). 넘어질 때 윗부분이 바닥에 닿는 속도는 바람 힘을 빼고 판이 제자리에서 넘어진다고 본 값(√(3 × 9.81 × 높이))입니다. 실제 거푸집의 버팀·고정 방법은 조립도와 작업계획을 따르세요.</p>
+    </div>
+
     <div class="sec links">
       <h2>더 알아보기</h2>
       <a href="quiz.html">✅ 체험 확인 퀴즈 5문항 · 확인서 받기 →</a>
@@ -171,6 +184,13 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     if (z >= S.hc) return 0;
     return Math.min(GAMMA * (S.hc - z), pmaxInfo(S.R, S.T, S.H).p);
   }
+  // ---------- ④ 세워 둔 거푸집과 바람 (2026-12-04, 교육용 단순화) ----------
+  var BW = { kg: 30, e: 0.08, cf: 2.0, rho: 1.225, vmax: 8, ramp: 1.0, zm: 2.0 };
+  S.bw = { on: false, brace: true, V: 0, t: 0, a: 0, w: 0, st: 'idle', hit: false, mr: 0 };
+  function bwCalc(V) {
+    var A = LW * S.H, Mo = 0.5 * BW.rho * V * V * BW.cf * A * S.H / 2, Mr = BW.kg * A * 9.81 * BW.e;
+    return { A: A, Mo: Mo, Mr: Mr, Vtip: Math.sqrt(Mr / (0.5 * BW.rho * BW.cf * A * S.H / 2)), vTop: Math.sqrt(3 * 9.81 * S.H), tips: !S.bw.brace && Mo > Mr };
+  }
   function tieArea() { return (S.sh / 1000) * (S.sv / 1000); }
   function safeR() {
     var best = 0;
@@ -193,7 +213,7 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
   function worst() { var w = null; S.ties.forEach(function (t) { if (!gone(t) && (!w || t.P > w.P)) w = t; }); return w; }
 
   // ---------- 3D ----------
-  var scene, camera, renderer, controls, clock, root, conc, diag, spill, man;
+  var scene, camera, renderer, controls, clock, root, conc, diag, spill, man, bwG = null, bwP = null, bwMan = null, bwLines = [];
   var WATCH = 0.9;   // 감시자가 이상을 알아채는 하중률 (교육용 가정, 2026-11-23)
   var MAT = {}, UP = new THREE.Vector3(0, 1, 0);
   function V3(x, y, z) { return new THREE.Vector3(x, y, z); }
@@ -241,6 +261,8 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
   function build() {
     if (root) { root.traverse(function (c) { if (c.geometry) c.geometry.dispose(); if (c.material && c.material._own) c.material.dispose(); }); scene.remove(root); }
     root = new THREE.Group(); scene.add(root);
+    S.bw.on = false; if (bwG) { scene.remove(bwG); bwG.traverse(function (c) { if (c.geometry) c.geometry.dispose(); }); bwG = null; }
+    $('hPt').textContent = '타설 높이 · 경과 시간'; $('hTt').innerHTML = '가장 힘든 폼타이 (허용 <span id="hPa">20.0</span>kN)';
     var H = S.H, i, j, x, y;
     root.add(box(LW + 0.6, 0.3, TW + 0.8, MAT.footing, LW / 2, 0.15, 0));
     var y0 = 0.3;
@@ -296,6 +318,79 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     camera.position.set(LW / 2 + d * 0.75, H * 0.6 + 1, d * 0.9); controls.update();
     place(); update();
   }
+  function buildBrace() {
+    if (bwG) { scene.remove(bwG); bwG.traverse(function (c) { if (c.geometry) c.geometry.dispose(); }); }
+    S.bw.on = true; root.visible = false; man.visible = false;
+    bwG = new THREE.Group(); scene.add(bwG);
+    var H = S.H, y0 = 0.3, i, y;
+    bwG.add(box(LW + 0.6, 0.3, TW + 0.8, MAT.footing, LW / 2, 0.15, 0));
+    bwP = new THREE.Group(); bwP.position.set(0, y0, 0.09); bwG.add(bwP);   // 넘어지는 축 = 뒤쪽(바람이 불어 가는 쪽) 아래 모서리
+    for (i = 0; i < LW / 0.6; i++) for (y = 0; y < H - 0.01; y += 1.2) {
+      var ph = Math.min(1.2, H - y);
+      bwP.add(box(0.6, ph, 0.063, MAT.frame, i * 0.6 + 0.3, y + ph / 2, -0.06));
+      bwP.add(box(0.57, ph - 0.03, 0.014, MAT.ply, i * 0.6 + 0.3, y + ph / 2, -0.095));
+    }
+    for (y = 0.3; y < H; y += 0.6) [-0.03, 0.03].forEach(function (dy) { bwP.add(rod(V3(-0.2, y + dy, 0.0), V3(LW + 0.2, y + dy, 0.0), 0.025, MAT.waler)); });
+    if (S.bw.brace) [1.2, LW - 1.2].forEach(function (x) {   // 경사 버팀대 + 바닥 고정
+      var top = V3(x, y0 + H * 0.67, 0.12), bot = V3(x, 0.02, 0.12 + H * 0.67 * 0.75);
+      bwG.add(rod(top, bot, 0.03, mat(0x4CC38A, { metalness: 0.4 })));
+      bwG.add(box(0.25, 0.06, 0.25, mat(0x3A3F46, { metalness: 0.5 }), x, 0.03, bot.z));
+    });
+    // 바람 줄 (바람이 오는 쪽 -z)
+    bwLines = [];
+    var lm = new THREE.MeshBasicMaterial({ color: 0x9fd3ff, transparent: true, opacity: 0.55 });
+    for (i = 0; i < 14; i++) { var l = box(0.025, 0.025, 0.9, lm, 0.3 + (i % 7) * 0.7, 0.8 + (i * 0.37) % (H * 0.9), -3 + (i * 0.53) % 2.6); l.visible = false; bwG.add(l); bwLines.push(l); }
+    // 바람이 불어 가는 쪽 작업자
+    bwMan = man.clone(); bwMan.visible = true; bwMan.position.set(LW * 0.55, 0, 0.09 + BW.zm); bwMan.rotation.set(0, Math.PI, 0); bwG.add(bwMan);
+    S.bw.V = 0; S.bw.t = 0; S.bw.a = 0; S.bw.w = 0; S.bw.st = 'idle'; S.bw.hit = false; S.bw.mr = 0;
+    var tall = camera.aspect < 0.8, d = (Math.max(LW, H + 2.6) + 2.0) / Math.min(1, camera.aspect * (tall ? 1.05 : 0.95));
+    controls.target.set(LW / 2, H * 0.42, 1.2);
+    camera.position.set(LW / 2 + d * 0.86, H * 0.55 + d * 0.32, 1.2 + d * 0.55); controls.update();
+    placeBrace(); refreshNow();
+  }
+  function stepBrace(dt) {
+    var b = S.bw, c;
+    if (b.st === 'blow') {
+      b.t += dt; b.V = Math.min(BW.vmax, b.t * BW.ramp); c = bwCalc(b.V);
+      if (c.tips) { b.st = 'tip'; b.w = 0.05; refreshNow(); }
+      else if (b.V >= BW.vmax) { b.hold = (b.hold || 0) + dt; if (b.hold > 0.6) { b.st = 'held'; refreshNow(); } }
+    }
+    if (b.st === 'tip' || b.st === 'fell') {
+      if (b.st === 'tip') { b.t += dt; b.V = Math.min(BW.vmax, b.t * BW.ramp); }
+      if (b.a < Math.PI / 2) { b.w += (3 * 9.81 / (2 * S.H) * Math.sin(b.a + 0.04) + 0.5) * dt; b.a = Math.min(Math.PI / 2, b.a + b.w * dt); }
+      if (!b.hit && (0.09 + S.H * Math.sin(b.a)) >= BW.zm - 0.2) b.hit = true;
+      if (b.hit) b.mr = Math.min(Math.PI / 2, b.mr + 3.2 * dt);
+      if (b.a >= Math.PI / 2 && b.st === 'tip') { b.st = 'fell'; refreshNow(); }
+    }
+    bwLines.forEach(function (l, i) { l.visible = b.V > 0.3; l.position.z += (2 + b.V * 0.6) * dt; if (l.position.z > -0.25) l.position.z = -3.2 + (i % 3) * 0.2; });
+  }
+  function placeBrace() {
+    if (!bwP) return;
+    bwP.rotation.x = S.bw.a;
+    if (bwMan) { bwMan.rotation.set(S.bw.mr, Math.PI, 0); bwMan.position.y = 0.12 * S.bw.mr / (Math.PI / 2); }
+  }
+  function updateBrace() {
+    var c = bwCalc(BW.vmax);
+    $('wChk').innerHTML = '버팀목: ' + (S.bw.brace ? '설치' : '없음 (세워만 둠)') + ' <span class="badge ' + (S.bw.brace ? 'ok">OK' : 'ng">NG') + '</span>';
+    $('wV').textContent = '초속 ' + fmt(c.Vtip, 1) + 'm'; $('wV').className = 'v ' + (S.bw.brace ? '' : 'ng');
+    $('wVS').textContent = '높이 ' + fmt(S.H, 1) + 'm · 버티는 힘 ' + fmt(c.Mr, 0) + ' N·m — 초속 8m면 넘기려는 힘 ' + fmt(c.Mo, 0) + ' N·m(약 ' + fmt(c.Mo / c.Mr, 1) + '배)' + (S.bw.brace ? '. 버팀목을 설치해 넘어지지 않는다고 보았습니다.' : '');
+  }
+  function refreshBrace() {
+    var b = S.bw, c = bwCalc(b.V), r = c.Mo / c.Mr, txt, cls, sub = '', bn = $('banner');
+    $('hPt').textContent = '풍속 (1초에 초속 1m씩 세짐)'; $('hP').textContent = '초속 ' + fmt(b.V, 1) + 'm'; $('hQ').textContent = S.bw.brace ? '버팀목 설치' : '버팀목 없음 (세워만 둠)';
+    $('hTt').textContent = '넘기려는 힘 / 버티는 힘'; $('hT').textContent = fmt(c.Mo, 0) + ' / ' + (S.bw.brace ? '버팀목' : fmt(c.Mr, 0) + ' N·m');
+    var g = $('hG'); g.style.width = Math.min(100, (S.bw.brace ? r * 0.15 : r) * 100) + '%'; g.style.background = !S.bw.brace && r >= 1 ? '#FF6369' : !S.bw.brace && r >= 0.8 ? '#F2B705' : '#4CC38A';
+    if (b.st === 'tip' || b.st === 'fell') { txt = '거푸집이 넘어짐'; cls = 'ng'; sub = '초속 ' + fmt(c.Vtip, 1) + 'm에서 넘기려는 힘이 버티는 힘 ' + fmt(c.Mr, 0) + ' N·m를 넘었습니다. 윗부분이 바닥에 닿는 속도 약 ' + fmt(c.vTop, 1) + 'm/s'; }
+    else if (b.st === 'held') { txt = '거푸집이 버텼습니다'; cls = 'ok'; sub = '초속 8m — 버팀목이 받쳐 줍니다(버팀목이 받는 힘은 미반영).'; }
+    else if (b.st === 'blow') { txt = '바람이 세지는 중'; cls = 'warn'; }
+    else { txt = '대기 중'; cls = 'ok'; sub = '「▶ 바람 불기」를 눌러 보세요. 지금 조건이면 ' + (S.bw.brace ? '버팁니다.' : '초속 ' + fmt(c.Vtip, 1) + 'm에서 넘어집니다.'); }
+    $('rNow').textContent = txt; $('rNow').className = 'v ' + cls; $('rNowS').textContent = sub;
+    $('wNow').textContent = txt; $('wNow').className = 'v ' + cls; $('wNowS').textContent = sub;
+    if (b.st === 'fell') { bn.className = ''; bn.style.display = 'block'; bn.textContent = '⚠ 버팀목 없는 거푸집 전도 — 초속 ' + fmt(c.Vtip, 1) + 'm · ' + fmt(c.vTop, 1) + 'm/s'; }
+    else if (b.st === 'tip') { bn.className = ''; bn.style.display = 'block'; bn.textContent = '⚠ 거푸집이 넘어집니다'; }
+    else if (b.st === 'held') { bn.className = 'okb'; bn.style.display = 'block'; bn.textContent = '✔ 초속 8m — 버팀목이 받쳐 버팀'; }
+    else bn.style.display = 'none';
+  }
   function place() {
     var y0 = 0.3;
     conc.visible = S.hc > 0.01;
@@ -338,6 +433,8 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     refreshNow();
   }
   function refreshNow() {
+    updateBrace();
+    if (S.bw.on) { refreshBrace(); return; }
     loads();
     var w = worst(), P = w ? w.P : 0, r = P / S.Pa;
     $('hP').textContent = fmt(S.hc, 2) + ' m'; $('hQ').textContent = Math.floor(S.time * 60) + '분 경과 · ' + fmt(S.R, 1) + 'm/h';
@@ -386,6 +483,10 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
   function animate() {
     requestAnimationFrame(animate);
     var dt = Math.min(clock.getDelta(), 0.25), now = clock.elapsedTime, moved = false;
+    if (S.bw.on) {
+      var n = Math.ceil(dt / 0.01), k, st0 = S.bw.st; for (k = 0; k < n; k++) stepBrace(dt / n);
+      placeBrace(); if (S.bw.st === 'blow' || S.bw.st === 'tip') refreshNow(); controls.update(); renderer.render(scene, camera); return;
+    }
     if (S.pouring && S.state === 'ok') {
       S.time += dt * TIME_SCALE; S.hc = Math.min(S.H, S.R * S.time);
       if (S.hc >= S.H) { S.hc = S.H; S.pouring = false; $('bPour').textContent = '▶ 타설 시작'; }
@@ -406,29 +507,32 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     controls.update(); renderer.render(scene, camera);
   }
 
+  function offB() { if (S.bw.on) { root.visible = true; build(); } }
   function bind() {
-    $('rIn').oninput = function () { S.R = parseFloat(this.value); $('rLbl').textContent = S.R.toFixed(1) + ' m/h'; if (S.state === 'ok' && S.R > 0) S.time = S.hc / S.R; update(); place(); };
-    $('tIn').oninput = function () { S.T = parseFloat(this.value); $('tLbl').textContent = S.T + ' ℃'; update(); place(); };
-    $('cIn').onchange = function () { S.conc = this.value; update(); place(); };
-    var reb = function () { S.pouring = false; $('bPour').textContent = '▶ 타설 시작'; S.hc = 0; S.time = 0; build(); };
+    $('brIn').onchange = function () { S.bw.brace = this.value !== '0'; buildBrace(); };
+    $('bWind').onclick = function () { buildBrace(); S.bw.st = 'blow'; refreshNow(); };
+    $('rIn').oninput = function () { offB(); S.R = parseFloat(this.value); $('rLbl').textContent = S.R.toFixed(1) + ' m/h'; if (S.state === 'ok' && S.R > 0) S.time = S.hc / S.R; update(); place(); };
+    $('tIn').oninput = function () { offB(); S.T = parseFloat(this.value); $('tLbl').textContent = S.T + ' ℃'; update(); place(); };
+    $('cIn').onchange = function () { offB(); S.conc = this.value; update(); place(); };
+    var reb = function () { root.visible = true; S.pouring = false; $('bPour').textContent = '▶ 타설 시작'; S.hc = 0; S.time = 0; build(); };
     $('hIn').oninput = function () { S.H = parseFloat(this.value); $('hLbl').textContent = S.H.toFixed(1) + ' m'; reb(); };
     $('shIn').onchange = function () { S.sh = parseInt(this.value, 10); reb(); };
     $('svIn').onchange = function () { S.sv = parseInt(this.value, 10); reb(); };
     $('missIn').onchange = function () { S.miss = this.value === '1'; reb(); };
     $('watchIn').onchange = function () { S.watch = this.value === '1'; reb(); };
-    $('paIn').oninput = function () { var v = parseFloat(this.value); if (v > 0) { S.Pa = v; update(); } };
+    $('paIn').oninput = function () { offB(); var v = parseFloat(this.value); if (v > 0) { S.Pa = v; update(); } };
     $('bPour').onclick = function () {
       if (S.state !== 'ok' || S.hc >= S.H || S.stop) reb();
       S.pouring = !S.pouring; this.textContent = S.pouring ? '⏸ 멈추기' : '▶ 타설 시작';
     };
-    $('bReset').onclick = reb;
+    $('bReset').onclick = function () { $('brIn').value = '1'; S.bw.brace = true; reb(); };
     $('bEx').onclick = function () {
       S.R = 6; $('rIn').value = 6; $('rLbl').textContent = '6.0 m/h';
       S.T = 10; $('tIn').value = 10; $('tLbl').textContent = '10 ℃';
       reb(); S.pouring = true; $('bPour').textContent = '⏸ 멈추기';
     };
   }
-  window.GPForm = { S: S, WATCH: WATCH, pmaxInfo: pmaxInfo, safeR: safeR, update: update, worstP: function () { loads(); var w = worst(); return w ? w.P : 0; }, broken: function () { return S.ties.filter(broken).length; } };
+  window.GPForm = { bwCalc: bwCalc, S: S, WATCH: WATCH, pmaxInfo: pmaxInfo, safeR: safeR, update: update, worstP: function () { loads(); var w = worst(); return w ? w.P : 0; }, broken: function () { return S.ties.filter(broken).length; } };
   bind(); init(); build(); animate();
 })();
 </script>
@@ -460,7 +564,9 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     watch: { msg: '영상과 같은 조건: <b>기온 20℃ · 시간당 4m · 폼타이 600×600 · 타설 중 감시자 배치</b>. 「▶ 타설 시작」을 눌러 보세요. (감시자를 「없음」으로 바꿔 비교해 보세요)',
       run: function (set, click) { click('bReset'); set('cIn', 'std'); set('shIn', '600'); set('svIn', '600'); set('tIn', 20, 'input'); set('rIn', 4, 'input'); set('watchIn', '1'); } },
     formmiss: { msg: '영상과 같은 조건: <b>기온 20℃ · 시간당 2m · 폼타이 600×600 · 아래 1단 가운데 폼타이 1개 빠짐</b>. 「▶ 타설 시작」을 눌러 보세요. (폼타이 체결을 「모두 체결」로 바꿔 비교해 보세요)',
-      run: function (set, click) { click('bReset'); set('cIn', 'std'); set('shIn', '600'); set('svIn', '600'); set('tIn', 20, 'input'); set('rIn', 2, 'input'); set('missIn', '1'); } }
+      run: function (set, click) { click('bReset'); set('cIn', 'std'); set('shIn', '600'); set('svIn', '600'); set('tIn', 20, 'input'); set('rIn', 2, 'input'); set('missIn', '1'); } },
+    formbrace: { msg: '영상과 같은 조건: <b>④ 한쪽 거푸집만 세워 둠(길이 4.8m · 높이 3m) · 버팀목 없음 · 바람 초속 0→8m</b>(거푸집 무게 30kg/㎡·풍력계수 2.0 등은 가정). 「▶ 바람 불기」를 눌러 보세요. (버팀목을 「설치」로 바꿔 비교해 보세요)',
+      run: function (set, click) { click('bReset'); set('brIn', '0'); } }
   };
   function go() {
     var h = decodeURIComponent((window.GP_HASH0 || location.hash || '').replace('#', '')); window.GP_HASH0 = '';

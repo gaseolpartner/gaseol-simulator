@@ -87,8 +87,8 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
 <div id="app">
   <div id="view">
     <div id="hud">
-      <div class="hcard"><div class="t">이동식 사다리 (디딤대 <span id="hH">1.5</span>m)</div><div class="n" id="hA">아웃트리거 설치</div><div class="t" id="hA2">정면에서 작업 · 평탄한 바닥</div></div>
-      <div class="hcard"><div class="t">넘기려는 힘 / 버티는 힘</div><div class="n" id="hB">0 / 500 N·m</div><div class="gauge"><i id="hG"></i></div></div>
+      <div class="hcard"><div class="t" id="hAt">이동식 사다리 (디딤대 <span id="hH">1.5</span>m)</div><div class="n" id="hA">아웃트리거 설치</div><div class="t" id="hA2">정면에서 작업 · 평탄한 바닥</div></div>
+      <div class="hcard"><div class="t" id="hBt">넘기려는 힘 / 버티는 힘</div><div class="n" id="hB">0 / 500 N·m</div><div class="gauge"><i id="hG"></i></div></div>
     </div>
     <div id="banner"></div>
     <div id="hint">마우스 끌기: 돌리기 · 휠: 확대</div>
@@ -129,9 +129,24 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     </div>
 
     <div class="sec">
+      <h2>④ 기대 세운 사다리 (오르내리는 통로)</h2>
+      <div class="row"><label for="lfIn">사다리 발 (바닥 쪽)</label><select id="lfIn">
+        <option value="rubber" selected>미끄럼 방지 받침 (고무)</option><option value="none">받침 없음 · 매끄러운 바닥</option><option value="tie">위쪽을 묶어 고정</option></select></div>
+      <div class="btns">
+        <button class="btn line" id="bLean" type="button">▶ 기대 세운 사다리 오르기</button>
+      </div>
+      <p class="note">길이 4.2m 사다리를 바닥에서 75도로 위층 슬래브 끝(높이 약 3.5m)에 걸쳐 두고(위로 0.6m 올라옴), 작업자가 디딤대를 하나씩 올라갑니다. 높이 올라갈수록 사다리 발을 바깥으로 밀어내는 힘이 커집니다.</p>
+      <div class="res"><div class="k">기준 확인 (KCS 21 60 15 3.4)</div><div class="s" id="lChk"></div></div>
+      <div class="res"><div class="k">사다리 발을 밀어내는 힘 (맨 위 디딤대 3.2m)</div><div class="v" id="lNw">-</div><div class="s" id="lNwS"></div></div>
+      <div class="res"><div class="k">버티는 마찰 (마찰계수, 가정)</div><div class="v" id="lFr">-</div><div class="s" id="lFrS"></div></div>
+      <div class="res"><div class="k">지금 상태</div><div class="v" id="lNow">-</div><div class="s" id="lNowS"></div></div>
+    </div>
+
+    <div class="sec">
       <h2>기준</h2>
       <p class="note">산업안전보건기준에 관한 규칙 제42조(추락의 방지) 제4항 — 작업발판 및 추락방호망을 설치하기 곤란한 경우에는 3개 이상의 버팀대를 가지고 지면으로부터 안정적으로 세울 수 있는 구조를 갖춘 이동식 사다리를 사용하여 작업하게 할 수 있으며, 이 경우 근로자가 다음을 지키도록 해야 합니다: 1. 평탄하고 견고하며 미끄럽지 않은 바닥에 설치 2. 넘어짐 방지를 위해 가. 견고한 시설물에 연결하여 고정, 나. 아웃트리거(전도방지용 지지대) 설치 또는 아웃트리거가 붙어 있는 사다리 설치, 다. 다른 근로자가 지지 — 중 하나 이상 3. 제조사가 표시한 최대사용하중 이내에서 사용 4. 설치한 바닥면에서 높이 3.5미터 이하의 장소에서만 작업 5. 최상부 발판 및 그 하단 디딤대에 올라서서 작업하지 않을 것(높이 1미터 이하 사다리는 제외) 6. 안전모 착용, 작업 높이가 2미터 이상이면 안전모와 안전대를 함께 착용 7. 사용 전 변형·이상 유무 점검(2024. 6. 28. 신설).</p>
       <p class="note">교육용 단순화: 사다리 높이 2.1m, 다리 사이 폭 60cm(아웃트리거 폭 1.2m), 사다리 10kg, 작업자 75kg(몸 무게중심은 발에서 1.0m 위), 손 높이는 발에서 1.5m 위, 옆으로 걸리는 작업 힘 40N, 손을 뻗을 때 몸이 옮겨 가는 거리 25cm, 빠진 깊이 5cm는 모두 가정한 예시 값입니다. 오른쪽 다리 발을 축으로 넘기려는 힘 = 75 × 9.81 × (몸이 옮겨 간 거리 + 기울어져 옮겨 간 거리) + 사다리 10 × 9.81 × 기울어져 옮겨 간 거리 + 40N × 손 높이, 버티는 힘 = (75 + 10) × 9.81 × (축에서 사다리 가운데까지 거리)로 비교했습니다. 「다른 근로자가 잡아 줌」「견고한 시설물에 고정」은 넘어지지 않는다고 보았습니다. 최대사용하중(제3호)·안전대(제6호)·사용 전 점검(제7호)은 화면에서 다루지 않습니다. 실제로는 몸의 흔들림·발 미끄러짐이 더해져 더 쉽게 넘어질 수 있습니다.</p>
+      <p class="note">④ 기대 세운 사다리(2026-12-04 추가) — KCS 21 60 15(작업발판 및 통로) 3.4 사다리: (5) 사다리의 전도방지를 위한 조치, (7) 사다리 바닥은 미끄러짐이 없도록, (10) 이동식 사다리 ① 길이 6m 이내 ② 경사는 수평면으로부터 75° 이하 원칙 ③ 폭 300mm 이상·발 받침대 간격 250~350mm ④ 벽면 상부로부터 0.6m 이상 여장길이. 산업안전보건기준에 관한 규칙 제24조(사다리식 통로 등의 구조) 제1항 — 5. 폭 30센티미터 이상, 6. 사다리가 넘어지거나 미끄러지는 것을 방지하기 위한 조치, 7. 사다리의 상단은 걸쳐놓은 지점으로부터 60센티미터 이상 올라가도록. 교육용 단순화: 사다리 4.2m·12kg, 작업자 75kg(무게가 발 위치에 걸린다고 봄), 디딤대 간격 30cm, 슬래브 끝과 사다리 사이 마찰은 없다고 봄, 바닥 마찰계수(고무 받침 0.5·받침 없는 매끄러운 바닥 0.2)는 모두 가정한 값입니다. 사다리 발을 밀어내는 힘 = (작업자 75kg × 발에서 디딤대까지 거리 + 사다리 12kg × 2.1m) × 9.81 × cos 75° ÷ (발에서 걸친 곳까지 3.6m × sin 75°), 버티는 마찰 = 마찰계수 × (75 + 12)kg × 9.81 로 비교했습니다. 밀어내는 힘이 더 크면 사다리 발이 미끄러져 사다리가 주저앉는다고 보았고, 「위쪽을 묶어 고정」은 미끄러지지 않는다고 보았습니다. 떨어지는 속도는 미끄러지기 시작한 디딤대 높이에서 공기저항을 무시한 값입니다.</p>
       <p class="note">교육용 시뮬레이션입니다. 실제 사용은 안전인증 제품의 사용설명서와 작업계획서를 따르세요.</p>
     </div>
 
@@ -163,6 +178,21 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     return { b: b, t: t, s: s, dMan: dMan, dLad: dLad, Mo: Mo, Mr: Mr, held: held, tips: !held && Math.round(Mo) > Math.round(Mr) };
   }
   function fallV() { return Math.sqrt(2 * G * S.hs); }
+
+  // ---------- ④ 기대 세운 사다리 (2026-12-04, 교육용 단순화) ----------
+  var LL = { L: 4.2, LC: 3.6, TH: 75 * Math.PI / 180, KG: 12, RS: 0.3, HW: 0.2 };
+  var LF = { rubber: '미끄럼 방지 받침 (고무)', none: '받침 없음 · 매끄러운 바닥', tie: '위쪽을 묶어 고정' }, MU = { rubber: 0.5, none: 0.2 };
+  S.kind = 'a'; S.lf = 'rubber'; S.L = null;
+  function slabH() { return LL.LC * Math.sin(LL.TH); }
+  function rungs() { var a = [], k; for (k = 1; k * LL.RS <= LL.LC - 0.25 + 1e-9; k++) a.push(Math.round(k * LL.RS * 100) / 100); return a; }
+  function leanCalc(d) {
+    if (d == null) { var r = rungs(); d = r[r.length - 1]; }
+    var th = LL.TH, Nw = (MAN_KG * d + LL.KG * LL.L / 2) * G * Math.cos(th) / (LL.LC * Math.sin(th));
+    var held = S.lf === 'tie', mu = held ? 0 : MU[S.lf], Fr = mu * (MAN_KG + LL.KG) * G;
+    return { d: d, h: d * Math.sin(th), Nw: Nw, mu: mu, Fr: Fr, held: held, slips: !held && Math.round(Nw) > Math.round(Fr) };
+  }
+  function slipRung() { var r = rungs(), i; for (i = 0; i < r.length; i++) if (leanCalc(r[i]).slips) return r[i]; return null; }
+  function leanV() { var d = slipRung(); return d == null ? 0 : Math.sqrt(2 * G * d * Math.sin(LL.TH)); }
 
   // ---------- 3D ----------
   var scene, camera, renderer, controls, clock, pivot, rig, extra, man, body, legL, legR, armL, armR, peer, M = {};
@@ -246,7 +276,29 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     peer.g.visible = S.sup === 'peer';
     rig.add(man);
     pivot.rotation.z = -th0();
+    buildLean();
     frame();
+  }
+  var leanG = null, ladG = null;
+  function buildLean() {
+    if (leanG) { scene.remove(leanG); leanG.traverse(function (o) { if (o.geometry) o.geometry.dispose(); }); leanG = ladG = null; }
+    var on = S.kind === 'lean';
+    pivot.visible = extra.visible = !on; if (on) peer.g.visible = false;
+    if (!on) return;
+    scene.add(man);
+    leanG = new THREE.Group(); scene.add(leanG);
+    var HS = slabH(), k;
+    leanG.add(box(3.0, HS - 0.2, 2.4, M.col, -1.5, (HS - 0.2) / 2, 0));        // 아래층 벽
+    leanG.add(box(3.0, 0.2, 2.4, mat(0x7C828A, { roughness: 0.9, metalness: 0 }), -1.5, HS - 0.1, 0));   // 위층 슬래브 끝
+    leanG.add(box(0.03, 0.012, 2.4, mat(0xFF6369, { metalness: 0 }), -0.015, HS + 0.006, 0));
+    if (S.lf === 'none') leanG.add(box(3.2, 0.006, 1.6, mat(0x5B7FA6, { metalness: 0.5, roughness: 0.15 }), 1.9, 0.004, 0));   // 매끄러운 바닥
+    ladG = new THREE.Group(); leanG.add(ladG);   // 사다리: 원점 = 발, +y 방향 = 사다리 위쪽
+    [-1, 1].forEach(function (sz) {
+      ladG.add(box(0.05, LL.L, 0.035, M.rail, 0, LL.L / 2, sz * LL.HW));
+      if (S.lf !== 'none') ladG.add(box(0.1, 0.05, 0.08, M.foot, 0.02, 0.0, sz * LL.HW));
+    });
+    for (k = LL.RS; k < LL.L - 0.05; k += LL.RS) ladG.add(box(0.035, 0.03, LL.HW * 2, k > LL.LC - 0.2 ? M.rail : M.step, 0, k, 0));
+    if (S.lf === 'tie') leanG.add(rod(V3(-0.6, HS + 0.02, 0), V3(-0.1, HS + 0.25, 0), 0.02, M.strap));
   }
   function resize() {
     var v = $('view'), w = v.clientWidth, h = v.clientHeight; if (!w || !h) return;
@@ -254,6 +306,11 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
   }
   function frame() {
     if (!camera) return;
+    if (S.kind === 'lean') {
+      var aa = camera.aspect, tl = aa < 0.8, nV = (slabH() + 1.2) * (tl ? 1.6 : 1.35), nW = tl ? 7.2 : 7.8;
+      var dd = Math.max(nV / 0.828, nW / (0.828 * aa)), ty2 = slabH() * (tl ? 0.62 : 0.5), tx2 = 1.4;
+      controls.target.set(tx2, ty2, 0); camera.position.set(tx2 + dd * 0.35, ty2 + dd * 0.2, dd * 0.92); controls.update(); return;
+    }
     var a = camera.aspect, tall = a < 0.8, vh = $('view').clientHeight || 600;
     var needV = (HT + 2.2) * (tall ? 1.9 : 1.2 + 200 / vh), needW = tall ? 6.2 : 5.6;   // 넘어진 사다리·작업자(오른쪽 약 3.5m)까지 보이게
     var d = Math.max(needV / 0.828, needW / (0.828 * a)), ty = (HT + (tall ? 1.7 : 1.5)) / 2, tx = tall ? 1.35 : 0.9;
@@ -266,6 +323,7 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
   function badge(ok) { return ' <span class="badge ' + (ok ? 'ok">OK' : 'ng">NG') + '</span>'; }
   function update() {
     var c = calc(), gi = $('hG'), r = c.Mo / c.Mr;
+    $('hAt').innerHTML = '이동식 사다리 (디딤대 <span id="hH">1.5</span>m)'; $('hBt').textContent = '넘기려는 힘 / 버티는 힘';
     $('hH').textContent = num(S.hs);
     $('hA').textContent = SUP[S.sup]; $('hA2').textContent = (S.pos === 'reach' ? '옆으로 손 뻗어 작업' : '정면에서 작업') + ' · ' + (S.fl === 'soft' ? '한쪽 다리 5cm 빠짐' : '평탄한 바닥');
     $('hB').textContent = fmt(c.Mo, 0) + ' / ' + (c.held ? '잡아 줌' : fmt(c.Mr, 0) + ' N·m');
@@ -281,9 +339,38 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     $('rMrS').textContent = c.held ? '교육용으로 넘어지지 않는다고 보았습니다.' : '(작업자 75 + 사다리 10)kg × 9.81 × 축에서 가운데까지 ' + num(c.b * Math.cos(c.t)) + 'm' + (S.sup === 'out' ? ' (아웃트리거 폭 1.2m)' : ' (다리 사이 폭 60cm)')
       + ' → ' + (c.tips ? '넘기려는 힘이 더 커서 사다리가 옆으로 넘어집니다.' : '버팁니다.');
     $('rV').textContent = fmt(fallV(), 1) + ' m/s (시속 약 ' + fmt(fallV() * 3.6, 0) + 'km)';
+    updateLean();
     refreshNow();
   }
+  function updateLean() {
+    var c = leanCalc(), sr = slipRung();
+    $('lChk').innerHTML = ['(10)② 경사 75° (수평면에서 75° 이하 원칙)' + badge(true), '(10)④ 걸친 곳 위로 0.6m 올라옴' + badge(true),
+      '(7) 사다리 바닥 미끄러짐 방지: ' + LF[S.lf] + badge(S.lf !== 'none')].join('<br>');
+    $('lNw').textContent = fmt(c.Nw, 0) + ' N'; $('lNw').className = 'v ' + (c.slips ? 'ng' : '');
+    $('lNwS').textContent = '(작업자 75kg × ' + num(c.d) + 'm + 사다리 12kg × 2.1m) × 9.81 × cos 75° ÷ (3.6m × sin 75°)' + (sr != null ? ' — 디딤대 ' + num(sr * Math.sin(LL.TH)) + 'm 높이에서 이미 ' + fmt(leanCalc(sr).Nw, 0) + 'N' : '');
+    $('lFr').textContent = c.held ? '묶어 고정 — 미끄러지지 않음' : fmt(c.Fr, 0) + ' N (마찰계수 ' + num(c.mu) + ')'; $('lFr').className = 'v ' + (c.slips ? 'ng' : 'ok');
+    $('lFrS').textContent = c.held ? '교육용으로 미끄러지지 않는다고 보았습니다.' : '마찰계수 ' + num(c.mu) + ' × (75 + 12)kg × 9.81' + (sr != null ? ' → 디딤대 높이 ' + num(sr * Math.sin(LL.TH)) + 'm에서 밀어내는 힘이 더 커져 사다리 발이 미끄러집니다.' : ' → 맨 위까지 버팁니다.');
+  }
+  function refreshLean() {
+    var st = S.state, b = $('banner'), txt, cls, sub = '', sr = slipRung(), L = S.L || {};
+    if (st === 'lslip' || st === 'lfell') { txt = '사다리 발이 미끄러져 추락'; cls = 'ng'; sub = '디딤대 높이 ' + num(sr * Math.sin(LL.TH)) + 'm에서 밀어내는 힘 ' + fmt(leanCalc(sr).Nw, 0) + 'N > 버티는 마찰 ' + fmt(leanCalc(sr).Fr, 0) + 'N — 떨어지는 속도 약 ' + fmt(leanV(), 1) + 'm/s'; }
+    else if (st === 'lheld') { txt = '맨 위까지 버텼습니다'; cls = 'ok'; sub = S.lf === 'tie' ? '위쪽을 묶어 고정했습니다.' : '밀어내는 힘 ' + fmt(leanCalc().Nw, 0) + 'N ≤ 버티는 마찰 ' + fmt(leanCalc().Fr, 0) + 'N'; }
+    else if (st === 'lclimb' || st === 'lhold') { txt = '오르는 중'; cls = 'warn'; }
+    else { txt = '대기 중'; cls = 'ok'; sub = '「▶ 기대 세운 사다리 오르기」를 눌러 보세요. 지금 조건이면 ' + (sr != null ? '올라가다 미끄러집니다.' : '버팁니다.'); }
+    $('lNow').textContent = txt; $('lNow').className = 'v ' + cls; $('lNowS').textContent = sub;
+    if (S.kind !== 'lean') return;
+    var d = L.d || 0, c = leanCalc(Math.max(LL.RS, d)), gi = $('hG');
+    $('hAt').textContent = '기대 세운 사다리 4.2m · 75°'; $('hA').textContent = LF[S.lf]; $('hA2').textContent = '디딤대 높이 ' + num(d * Math.sin(LL.TH)) + 'm';
+    $('hBt').textContent = '밀어내는 힘 / 버티는 마찰'; $('hB').textContent = fmt(d > 0 ? c.Nw : 0, 0) + ' / ' + (c.held ? '고정' : fmt(c.Fr, 0) + ' N');
+    var r = c.held ? 0.15 : (d > 0 ? c.Nw : 0) / c.Fr; gi.style.width = Math.min(100, r * 100) + '%'; gi.style.background = r >= 1 ? '#FF6369' : r > 0.8 ? '#F2B705' : '#4CC38A';
+    if (st === 'lfell') { b.className = ''; b.style.display = 'block'; b.textContent = '⚠ 사다리 발 미끄러짐 — ' + num(sr * Math.sin(LL.TH)) + 'm 높이 · ' + fmt(leanV(), 1) + 'm/s'; }
+    else if (st === 'lslip') { b.className = ''; b.style.display = 'block'; b.textContent = '⚠ 사다리 발이 미끄러집니다'; }
+    else if (st === 'lheld') { b.className = 'okb'; b.style.display = 'block'; b.textContent = '✔ 맨 위까지 버팀 — ' + (c.held ? '위쪽 고정' : fmt(c.Nw, 0) + ' ≤ ' + fmt(c.Fr, 0) + ' N'); }
+    else b.style.display = 'none';
+  }
   function refreshNow() {
+    if (S.kind === 'lean') { refreshLean(); return; }
+    refreshLean();
     var txt, cls, sub = '', b = $('banner'), st = S.state, c = calc();
     if (st === 'tip' || st === 'fell') { txt = '사다리가 넘어져 추락'; cls = 'ng'; sub = '넘기려는 힘 ' + fmt(c.Mo, 0) + ' > 버티는 힘 ' + fmt(c.Mr, 0) + ' N·m — 오른쪽 다리 발을 축으로 넘어졌습니다.'; }
     else if (st === 'held') { txt = '사다리가 버텼습니다'; cls = 'ok'; sub = c.held ? SUP[S.sup] + '.' : '넘기려는 힘 ' + fmt(c.Mo, 0) + ' ≤ 버티는 힘 ' + fmt(c.Mr, 0) + ' N·m'; if (S.sup === 'none' || S.fl === 'soft' || S.hs >= HT - 0.31) { cls = 'warn'; sub += ' — 이번에는 버텼지만 기준에 어긋납니다.'; } }
@@ -301,7 +388,33 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
   function walk(t, amp) { var s = Math.sin(t * 8) * amp; legL.rotation.x = s; legR.rotation.x = -s; armL.rotation.x = -s * 0.8; armR.rotation.x = s * 0.8; }
   function still() { legL.rotation.x = legR.rotation.x = armL.rotation.x = armR.rotation.x = 0; armL.rotation.z = armR.rotation.z = 0; }
   var TC = 0;   // 오르는 데 걸리는 시간(초)
+  function stepLean(dt) {
+    var L = S.L, HS = slabH(), r = rungs();
+    if (S.state === 'lclimb') {
+      L.t += dt; var k = Math.min(1, L.t / 0.42); L.d = L.d0 + (L.d1 - L.d0) * k; walk(L.t, 0.35); armL.rotation.x = armR.rotation.x = -2.2 - Math.sin(L.t * 8) * 0.3;
+      if (k >= 1) {
+        L.d = L.d1; L.t = 0; refreshNow();
+        if (leanCalc(L.d).slips) { L.v = 0; S.state = 'lslip'; refreshNow(); }
+        else if (L.d1 >= r[r.length - 1] - 1e-9) { still(); armL.rotation.x = armR.rotation.x = -2.2; S.state = 'lhold'; L.t = 0; }
+        else { L.d0 = L.d; L.d1 = Math.round((L.d + LL.RS) * 100) / 100; }
+      }
+    } else if (S.state === 'lhold') { L.t += dt; if (L.t >= 0.8) { S.state = 'lheld'; refreshNow(); } }
+    else if (S.state === 'lslip' || S.state === 'lfell') {
+      var xmax = LL.L - 0.02;
+      if (L.xf < xmax) { L.v += (1.2 + 2.6 * (L.xf - L.x0)) * dt; L.xf = Math.min(xmax, L.xf + L.v * dt); }
+      // 걸친 곳(슬래브 끝)을 타고 내려오다가, 위 끝이 모서리를 지나면 벽면을 타고 미끄러짐
+      var lc = Math.sqrt(HS * HS + L.xf * L.xf);
+      L.th = lc < LL.L ? Math.atan2(HS, L.xf) : Math.acos(Math.min(1, L.xf / LL.L));
+      if (!L.air && L.th < 0.9) { var p = feetPos(); L.air = true; L.px = p.x; L.py = p.y; L.vx = 1.0; L.vy = -1.2; }
+      if (L.air && !L.down) {
+        L.vy -= G * dt; L.px += L.vx * dt; L.py += L.vy * dt; L.rz = Math.max(-Math.PI / 2, (L.rz || 0) - 2.4 * dt);
+        if (L.py <= 0.12) { L.py = 0.12; L.rz = -Math.PI / 2; L.down = true; armL.rotation.x = armR.rotation.x = -2.6; S.state = 'lfell'; refreshNow(); }
+      }
+    }
+  }
+  function feetPos() { var L = S.L, n = { x: Math.sin(L.th), y: Math.cos(L.th) }; return { x: L.xf - L.d * Math.cos(L.th) + n.x * 0.16, y: L.d * Math.sin(L.th) + n.y * 0.16 - 0.04 }; }
   function step(dt) {
+    if (S.kind === 'lean') { stepLean(dt); return; }
     var m = S.m, tp = S.tip, c;
     if (S.state === 'climb') {
       S.t += dt; var k = Math.min(1, S.t / TC); walk(S.t, 0.35); armL.rotation.x = armR.rotation.x = -1.6 - Math.sin(S.t * 8) * 0.3;
@@ -328,6 +441,12 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     }
   }
   function place() {
+    if (S.kind === 'lean' && ladG) {
+      var L = S.L; ladG.position.set(L.xf, 0, 0); ladG.rotation.set(0, 0, Math.PI / 2 - L.th);
+      if (!L.air) { var p = feetPos(); man.position.set(p.x, p.y, 0); man.rotation.set(0, -Math.PI / 2, 0); body.rotation.set(0, 0, 0); }
+      else { man.position.set(L.px, L.py, 0); man.rotation.set(0, -Math.PI / 2, 0); body.rotation.set(L.rz, 0, 0); }
+      return;
+    }
     var m = S.m;
     pivot.rotation.z = -th0() - S.tip.a;
     if (!m.air) { man.position.set(m.lean ? m.lean : 0, m.y, m.z); man.rotation.set(0, Math.PI, 0); body.rotation.set(0, 0, -(m.lean || 0) * 1.2); }
@@ -341,21 +460,27 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
   function reset() {
     S.state = 'idle'; S.t = 0; S.tip = { a: 0, w: 0, max: Math.PI / 2 + Math.atan2(XB - XT, HT) };
     S.m = { y: 0, z: ZF + 0.42, lean: 0, air: false, vx: 0, vy: 0, wr: 0 };
-    if (man.parent !== rig) { scene.remove(man); rig.add(man); }
+    if (S.kind !== 'lean' && man.parent !== rig) { scene.remove(man); rig.add(man); }
+    S.L = { d: 0, d0: 0, d1: LL.RS, t: 0, xf: LL.LC * Math.cos(LL.TH), x0: LL.LC * Math.cos(LL.TH), th: LL.TH, v: 0, air: false, down: false, rz: 0 };
+    if (S.kind === 'lean' && man.parent !== scene) scene.add(man);
     man.rotation.set(0, Math.PI, 0); body.rotation.set(0, 0, 0); still(); place(); update();
   }
+  function toA() { if (S.kind !== 'a') { S.kind = 'a'; build(); } }
   function bind() {
-    $('supIn').onchange = function () { S.sup = SUP[this.value] ? this.value : 'out'; build(); reset(); };
-    $('posIn').onchange = function () { S.pos = this.value === 'reach' ? 'reach' : 'front'; reset(); };
-    $('stepIn').onchange = function () { S.hs = parseFloat(this.value) || 1.5; build(); reset(); };
-    $('flIn').onchange = function () { S.fl = this.value === 'soft' ? 'soft' : 'flat'; build(); reset(); };
-    $('bClimb').onclick = function () { reset(); TC = S.hs / 0.3 * 0.42; setState('climb'); };
+    $('supIn').onchange = function () { S.sup = SUP[this.value] ? this.value : 'out'; S.kind = 'a'; build(); reset(); };
+    $('posIn').onchange = function () { S.pos = this.value === 'reach' ? 'reach' : 'front'; toA(); reset(); };
+    $('stepIn').onchange = function () { S.hs = parseFloat(this.value) || 1.5; S.kind = 'a'; build(); reset(); };
+    $('flIn').onchange = function () { S.fl = this.value === 'soft' ? 'soft' : 'flat'; S.kind = 'a'; build(); reset(); };
+    $('bClimb').onclick = function () { toA(); reset(); TC = S.hs / 0.3 * 0.42; setState('climb'); };
+    $('lfIn').onchange = function () { S.lf = LF[this.value] ? this.value : 'rubber'; S.kind = 'lean'; build(); reset(); };
+    $('bLean').onclick = function () { S.kind = 'lean'; build(); reset(); S.state = 'lclimb'; refreshNow(); };
     $('bReset').onclick = function () {
+      S.kind = 'a'; $('lfIn').value = 'rubber'; S.lf = 'rubber';
       $('supIn').value = 'out'; $('posIn').value = 'front'; $('stepIn').value = '1.5'; $('flIn').value = 'flat';
       S.sup = 'out'; S.pos = 'front'; S.hs = 1.5; S.fl = 'flat'; build(); reset();
     };
   }
-  window.GPLadder = { S: S, calc: calc, fallV: fallV, update: update, th0: th0 };
+  window.GPLadder = { S: S, calc: calc, fallV: fallV, update: update, th0: th0, leanCalc: leanCalc, slipRung: slipRung, leanV: leanV, rungs: rungs, slabH: slabH };
   bind(); init(); reset(); animate();
 })();
 </script>
@@ -375,7 +500,9 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
   }
   var P = {
     laddertip: { msg: '영상과 같은 조건: <b>이동식 사다리 2.1m · 디딤대 1.5m · 아웃트리거 없음 · 옆으로 손 뻗어 작업(몸 25cm·작업 힘 40N 가정)</b>. 「▶ 올라가서 작업하기」를 눌러 보세요. (넘어짐 방지 조치를 「아웃트리거 설치」로 바꿔 비교해 보세요)',
-      run: function (set, click) { click('bReset'); set('supIn', 'none'); set('posIn', 'reach'); } }
+      run: function (set, click) { click('bReset'); set('supIn', 'none'); set('posIn', 'reach'); } },
+    ladderslip: { msg: '영상과 같은 조건: <b>④ 기대 세운 사다리 4.2m · 75° · 사다리 발에 받침 없음 · 매끄러운 바닥(마찰계수 0.2 가정)</b>. 「▶ 기대 세운 사다리 오르기」를 눌러 보세요. (사다리 발을 「미끄럼 방지 받침 (고무)」로 바꿔 비교해 보세요)',
+      run: function (set, click) { click('bReset'); set('lfIn', 'none'); } }
   };
   function go() {
     var h = decodeURIComponent((window.GP_HASH0 || location.hash || '').replace('#', '')); window.GP_HASH0 = '';

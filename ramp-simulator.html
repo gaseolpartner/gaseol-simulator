@@ -338,7 +338,9 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
   }
   var P = {
     rampslip: { msg: '영상과 같은 조건: <b>경사로 24도 · 미끄럼막이 없음 · 비 온 뒤 젖은 발판(마찰계수 0.3 가정)</b>. 「▶ 자재 들고 내려가기」를 눌러 보세요. (미끄럼막이를 「있음」으로 바꿔 비교해 보세요)',
-      run: function (set, click) { click('bReset'); set('clIn', '0'); } }
+      run: function (set, click) { click('bReset'); set('clIn', '0'); } },
+    rampsteep: { msg: '영상과 같은 조건: <b>경사로 30도(기준 한계) · 미끄럼막이 없음 · 마른 발판(마찰계수 0.5 가정)</b>. 「▶ 자재 들고 내려가기」를 눌러 보세요. (경사각을 14도로 바꾸거나 미끄럼막이를 「있음」으로 바꿔 비교해 보세요)',
+      run: function (set, click) { click('bReset'); set('wetIn', 'dry'); set('clIn', '0'); set('angIn', '30'); } }
   };
   function go() {
     var h = decodeURIComponent((window.GP_HASH0 || location.hash || '').replace('#', '')); window.GP_HASH0 = '';
