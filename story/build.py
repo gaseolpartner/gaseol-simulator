@@ -34,17 +34,29 @@ def paras(desc):
 
 
 def topic_links(item):
-    """글 내용에 맞는 바로가기 (가설파트너 서비스)"""
+    """글 주제에 맞는 바로가기 (12-07 주제별로 첫 칸을 다르게)
+    거푸집·동바리·타설·인양 → 구조검토 먼저 / 비계 배치·부재 → CATS 먼저 / 추락·개구부·방지망 → 3D 시뮬레이터 먼저"""
     t = item['title'] + ' ' + item['desc'] + ' ' + ' '.join(item['tags'])
-    links = []
-    if re.search('동바리|서포트|거푸집|비계|벽이음|구조', t):
-        links.append(('우리 현장, 구조검토 대상일까?', HOME + '/pages/structureatuntroduction#gpck', '높이·종류만 넣으면 법정 대상인지 바로 확인'))
-    if re.search('비계|동바리|서포트', t):
-        links.append(('간편 구조계산 (무료)', 'https://gaseolpartner.github.io/structure-calc/', '시스템 비계·동바리 참고용 계산'))
-        links.append(('가수량·견적서 작성 (무료)', 'https://gaseolpartner.github.io/calculators/', '면적·물량만 넣으면 자재 수량과 견적서'))
-    if re.search('풍하중|바람|태풍|붕괴|무너|넘어', t):
-        links.append(('3D 위험 체험 시뮬레이터', 'https://gaseolpartner.github.io/gaseol-simulator/', '바람·과하중에 비계·동바리가 어떻게 무너지는지'))
-    links.append(('가설 설계 프로그램 CATS', HOME + '/pages/introduction', '선만 그으면 비계·동바리 배치부터 수량까지'))
+    def score(pat):
+        return len(re.findall(pat, t))
+    sc = {
+        'review': score('동바리|서포트|거푸집|갱폼|클라이밍|타설|측압|콘크리트|인양|줄걸이|크레인|지반|멍에|폼타이|구조'),
+        'cats': score('비계|가새|벽이음|발판|입면|수평재|수직재|작업대|띠장|장선|배치|도면'),
+        'sim': score('추락|개구부|방지망|안전난간|난간|사다리|낙하|바람|풍하중|붕괴|무너|넘어'),
+    }
+    REV = [('📷 도면·사진 보내고 구조검토 견적', 'https://pf.kakao.com/_xovuVG/chat', '구조기술사가 직접 검토 · 대상 여부와 비용부터 안내'),
+           ('우리 현장, 구조검토 대상일까?', HOME + '/pages/structureatuntroduction#gpck', '높이·종류만 넣으면 법정 대상인지 바로 확인')]
+    CATS = [('CATS 20일 무료 체험 →', HOME + '/pages/introduction', '선만 그으면 비계·동바리 배치부터 수량 엑셀까지'),
+            ('가수량·견적서 작성 (무료)', 'https://gaseolpartner.github.io/calculators/', '면적·물량만 넣으면 자재 수량과 견적서')]
+    CALC = [('간편 구조계산 (무료)', 'https://gaseolpartner.github.io/structure-calc/', '시스템 비계·동바리 참고용 계산')]
+    SIM = [('3D 위험 체험 시뮬레이터 (무료)', 'https://gaseolpartner.github.io/gaseol-simulator/', '기준을 넘기면 어떻게 무너지는지 직접 보기')]
+    top = max(sc, key=lambda k: (sc[k], {'review': 2, 'cats': 1, 'sim': 0}[k]))
+    if top == 'review':
+        links = REV + CALC + CATS[:1]
+    elif top == 'cats':
+        links = CATS + CALC + REV[:1]
+    else:
+        links = SIM + REV[:1] + CATS[:1] + CALC
     seen, uniq = set(), []
     for l in links:
         if l[0] not in seen:

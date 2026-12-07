@@ -1,0 +1,25 @@
+name: 이야기 글 매일 올리기
+# 매일 한국시간 07:20 (유튜브 이야기 예약 공개 07:00 뒤)에 story/build.py 를 돌려
+# 공개일이 된 편의 글 페이지·목록·사이트맵을 만들고 바뀐 게 있으면 올린다.
+on:
+  schedule:
+    - cron: '20 22 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 story/build.py
+      - run: |
+          git config user.name "gaseolpartner-bot"
+          git config user.email "224894074+gaseolpartner@users.noreply.github.com"
+          git add story
+          if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
+          git commit -m "이야기 글 자동 추가 ($(TZ=Asia/Seoul date +%F))"
+          git push
