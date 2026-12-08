@@ -135,6 +135,8 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
           <option value="20">20cm (좁은 발판 1장)</option><option value="30">30cm</option><option value="40" selected>40cm (기준)</option><option value="60">60cm (자재를 둘 때 기준)</option></select></div>
         <div class="row"><label for="matIn">발판 위에 둔 자재</label><select id="matIn">
           <option value="0" selected>없음</option><option value="20">한쪽에 쌓아 둠 (폭 20cm, 가정)</option></select></div>
+        <div class="row"><label for="harIn">안전대 (위 부착설비에 걸기)</label><select id="harIn">
+          <option value="0" selected>걸지 않음</option><option value="1">걸고 작업</option></select></div>
         <p class="note">자재를 들어 발밑이 안 보이면 발 디딤이 걸음마다 좌우로 벗어납니다(최대 15cm, 가정). 안전난간을 잠시 뗀 구간이라고 가정했습니다. 자재를 쌓아 두면 그 폭만큼 걸을 수 있는 폭이 줄어듭니다.</p>
       </div>
       <div id="cUp" hidden>
@@ -183,6 +185,7 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
       <p class="note">교육용 단순화: 작업자 75kg, 장선 간격 1.5m, 발판 무게(8·15·25kg), 물건의 크기·무게는 모두 가정한 예시 값입니다. 발판 길이 = 장선 간격 + 양쪽 내민 길이. 뒤집힘은 바깥 장선을 받침점으로 한 시소처럼 보고, 작업자가 발판 끝에서 10cm 안쪽에 섰을 때의 힘만 비교했습니다 — 뒤집으려는 힘 = 75 × 9.81 × (내민 길이 − 0.1m), 버티는 힘 = 발판 무게 × 9.81 × 0.75m(발판 가운데까지 거리). 실제로는 끝까지 가기 전에 뒤집히거나 발판이 미끄러져 빠질 수 있습니다. 고정한 발판은 고정 철물이 버틴다고 가정했습니다. 물건은 크기가 틈보다 크면 걸리고, 틈과 같거나 작으면 빠진다고 보았습니다. 떨어지는 속도·에너지는 발판 높이를 기준으로 공기저항을 무시한 값(속도 = √(2×9.81×높이), 에너지 = 무게×9.81×높이)입니다. 발판이 잘 보이도록 안전난간·가새 등은 그리지 않았고, 떨어지는 물건은 눈에 띄게 실제보다 크게 그렸습니다(「틈 확대」 창은 실제 크기).</p>
       <p class="note">③ 발판 폭(2026-11-19 추가) — 교육용 단순화: 자재를 들고 걸으면 발 디딤이 걸음마다 발판 가운데에서 좌우로 3·6·9·12·15cm씩 벗어난다고 가정했습니다. 발 가운데가 발판 끝(폭의 절반)을 넘으면 헛디뎌 떨어진다고 보았습니다. 숫자는 모두 가정 값이고, 안전난간이 없는 구간을 가정했습니다(제56조 제4호 — 추락 위험이 있는 장소에는 안전난간 설치).</p>
       <p class="note">③ 자재를 둘 때(2026-12-01 추가): KCS 21 60 15(작업발판 및 통로) 3.1 (3) — 작업발판의 전체 폭은 0.4m 이상이어야 하고, 재료를 저장할 때는 폭이 최소한 0.6m 이상이어야 한다. 쌓아 둔 자재의 폭 20cm는 가정 값이고, 자재 쪽으로 벗어난 걸음은 자재에 막힌다고 보았습니다(교육용 단순화).</p>
+      <p class="note">③ 안전대(2026-12-08 추가): 산업안전보건기준에 관한 규칙 제57조 제1항 — 높이 5미터 이상의 비계를 조립·해체하거나 변경하는 작업에서 비계재료의 연결·해체작업을 하는 경우에는 폭 20센티미터 이상의 발판을 설치하고 근로자로 하여금 안전대를 사용하도록 하는 등 추락을 방지하기 위한 조치를 할 것(제5호). 교육용 단순화: 안전대는 머리 위로 걸친 줄(부착설비, 가정)에 걸고, 헛디디면 약 1.1m 떨어진 뒤 줄에 매달려 멈춘다고 보았습니다. 멈출 때 몸에 걸리는 충격·매달린 뒤 구조는 미반영입니다.</p>
       <p class="note">④ 공구 올리기(2026-12-01 추가): 산업안전보건기준에 관한 규칙 제57조 제1항 — 높이 5미터 이상의 비계를 조립·해체하거나 변경하는 작업에서 재료·기구 또는 공구 등을 올리거나 내리는 경우에는 근로자가 달줄 또는 달포대 등을 사용하게 할 것(제6호). 교육용 단순화: 망치 0.8kg, 위 작업자가 받다가 놓침, 던진 망치가 위 작업자 손 높이보다 15cm 더 올라갔다가 그대로 아래 작업자 머리(바닥에서 1.75m) 위로 떨어진다고 가정했습니다. 속도 = √(2×9.81×떨어진 높이), 에너지 = 0.8×9.81×떨어진 높이(공기저항 무시). 달줄로 올리면 놓쳐도 줄에 매달려 멈춘다고 보았습니다. 안전모가 막아 주는 정도는 미반영입니다.</p>
       <p class="note">교육용 시뮬레이션입니다. 실제 설치는 안전인증 제품과 작업계획서를 따르고, 작업발판 끝·개구부에는 안전난간을 설치하세요.</p>
     </div>
@@ -201,7 +204,7 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
   var $ = function (id) { return document.getElementById(id); };
   var G = 9.81, SPAN = 1.5, MAN_KG = 75, STEP_IN = 0.10, PW = 0.4, PW0 = 0.4, PT = 0.04, GAP_MAX = 3, FX = SPAN / 2, COLZ = 0.6, TX = 0.27, HAND = 0.88, SHOW = 2.6;
   var TOOLS = { clamp: { name: '강관 클램프', part: '폭', cm: 6, kg: 1, hh: 0.03 }, hammer: { name: '망치', part: '머리 폭', cm: 3.5, kg: 0.8, hh: 0.0175 }, bolt: { name: '볼트', part: '지름', cm: 2, kg: 0.1, hh: 0.01 } };
-  var S = { mode: 'fix', H: 4, wid: 40, mat: 0, up: 'rope', fix: true, ov: 20, pw: 15, gap: 3, tool: 'clamp', state: 'idle', t: 0, vHit: 0,
+  var S = { mode: 'fix', H: 4, wid: 40, mat: 0, har: false, up: 'rope', fix: true, ov: 20, pw: 15, gap: 3, tool: 'clamp', state: 'idle', t: 0, vHit: 0,
     man: { x: -0.3, y: 0, vx: 0, vy: 0, rx: 0, wr: 0, air: false }, pk: { th: 0, om: 0, ex: 0, ey: 0, vy: 0, ph: 0 }, tl: { y: HAND, vy: 0, r: 0, passed: false } };
 
   // ---------- 계산 (교육용 단순화) ----------
@@ -217,6 +220,7 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     for (i = 0; i < OFF.length; i++) if (Math.abs(OFF[i]) > half + 1e-9 && (OFF[i] < 0 || !S.mat)) { k = i; break; }
     return { half: half, free: free, zc: zc, maxOff: 0.15, slipStep: k, slipOff: k >= 0 ? Math.abs(OFF[k]) : 0, falls: k >= 0, need: S.mat ? 60 : 40 }; }
   var UPH = { kg: 0.8, over: 0.15, head: 1.75, hand: 1.40, z: 0.68, x: 0.27 };   // ④ 공구 올리기 (가정)
+  var HAR = { y: 1.95, back: 1.15, drop: 1.1 };   // ③ 안전대(2026-12-08): 부착설비 높이(발판 위)·등 고리 높이·멈출 때까지 떨어지는 거리 (가정)
   function upCalc() { var top = S.H + UPH.hand + UPH.over, h = top - UPH.head; return { top: top, h: h, v: Math.sqrt(2 * G * h), E: UPH.kg * G * h }; }
   function tool() { return TOOLS[S.tool]; }
   function toolFalls() { return tool().cm <= S.gap; }   // 크기가 틈과 같거나 작으면 빠짐
@@ -226,7 +230,7 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
   function ovNow() { return (S.mode === 'gap' ? 20 : S.ov) / 100; }
 
   // ---------- 3D ----------
-  var scene, camera, cam2, renderer, controls, clock, bay, pkA, pkB, toolG, carry, man, body, legL, legR, armL, armR, lower, lowerP, rope, bag, pile, M = {};
+  var scene, camera, cam2, renderer, controls, clock, bay, pkA, pkB, toolG, carry, lany, man, body, legL, legR, armL, armR, lower, lowerP, rope, bag, pile, M = {};
   var UP = new THREE.Vector3(0, 1, 0), _d = new THREE.Vector3();
   function V3(x, y, z) { return new THREE.Vector3(x, y, z); }
   function mat(c, o) { return new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.6, metalness: 0.2 }, o || {})); }
@@ -276,6 +280,7 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     toolG = new THREE.Group(); scene.add(toolG);
     rope = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 1, 6), mat(0xF5E6B0, { metalness: 0, emissive: 0x332a10 })); rope.visible = false; scene.add(rope);
     bag = box(0.2, 0.26, 0.16, mat(0x3E6B48, { metalness: 0 }), 0, 0, 0); bag.visible = false; scene.add(bag);
+    lany = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1, 6), mat(0x2E7DFF, { metalness: 0, emissive: 0x0A2050 })); lany.visible = false; scene.add(lany);   // 안전대 죔줄
     clock = new THREE.Clock();
     build(); resize(); window.addEventListener('resize', resize);
     if (window.ResizeObserver) new ResizeObserver(resize).observe(view);
@@ -323,6 +328,10 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     pkA = plankGroup(L, ov, fixed, wid ? S.wid / 100 : PW0); pkB = plankGroup(L, ov, fixed);
     bay.add(pkA); bay.add(pkB);
     pkB.position.set(FX + ov, H, -zc); pkB.visible = !wid && !up;
+    if (wid && S.har) { // 안전대 부착설비 (머리 위로 걸친 줄 — 가정)
+      var hy = H + HAR.y, hx0 = X0W - 0.6, hx1 = FX + 1.3, hM = mat(0x2E7DFF, { metalness: 0.2, emissive: 0x0A2050 });
+      bay.add(rod(V3(hx0, hy, 0), V3(hx1, hy, 0), 0.016, hM)); bay.add(rod(V3(hx0, H, 0.24), V3(hx0, hy + 0.05, 0), 0.02, M.led)); bay.add(rod(V3(hx1, H, 0.24), V3(hx1, hy + 0.05, 0), 0.02, M.led));
+    }
     if (wid && S.mat) { pile = new THREE.Group(); for (k = 0; k < 3; k++) pile.add(box(1.7, 0.07, S.mat / 100 - 0.02, k % 2 ? M.wood : M.clip, -L / 2, 0.036 + k * 0.072, S.wid / 200 - S.mat / 200)); pkA.add(pile); }   // 한쪽에 쌓아 둔 자재 (폭 20cm, 각재·판재)
     lower.visible = S.mode === 'gap' || up; toolG.visible = S.mode === 'gap' || up; carry.visible = wid;
     rope.visible = bag.visible = false;
@@ -366,12 +375,13 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
       var w = widCalc();
       $('tryNote').textContent = '작업자가 자재를 들고 발판 위를 걸어갑니다. 발밑이 안 보여 걸음마다 발 디딤이 좌우로 벗어납니다(가정).';
       $('hA').textContent = '폭 ' + S.wid + 'cm' + (S.mat ? ' · 자재 ' + S.mat + 'cm' : ''); $('hA2').textContent = S.mat ? '자재를 두면 60cm 이상 · 걸을 폭 ' + w.free + 'cm' : '기준 40cm 이상 · 자재 들고 이동';
+      if (S.har) $('hA2').textContent = '안전대 걸고 작업 · 자재 들고 이동';
       $('hBt').textContent = '발 디딤 벗어남 / 발판 끝까지'; $('hB').textContent = (S.state === 'idle' || S.st < 1 ? '최대 15' : fmt(Math.abs(OFF[Math.min(S.st, OFF.length) - 1]) * 100, 0)) + ' / ' + fmt(w.half * 100, 0) + ' cm';
       $('hGw').hidden = false; $('hB2').hidden = true;
       r = 0.15 / w.half; gi.style.width = Math.min(100, r * 50) + '%'; gi.style.background = w.falls ? '#FF6369' : (r > 0.9 ? '#F2B705' : '#4CC38A');
       $('rWid').innerHTML = S.wid + 'cm' + (S.mat ? ' (자재를 두면 60cm 이상)' : '') + badge(S.wid >= w.need);
       $('rStep').innerHTML = '최대 15cm / ' + fmt(w.half * 100, 0) + 'cm' + (w.falls ? ' <span class="badge ng">헛디딤</span>' : badge(true));
-      $('rStepS').textContent = (S.mat ? '자재가 ' + S.mat + 'cm를 차지해 걸을 수 있는 폭은 ' + w.free + 'cm입니다. ' : '') + (w.falls ? (w.slipStep + 1) + '번째 걸음에서 ' + fmt(w.slipOff * 100, 0) + 'cm 벗어나 발판 끝(' + fmt(w.half * 100, 0) + 'cm)을 넘습니다 → 헛디뎌 떨어집니다.' : '15cm 벗어나도 발판 끝(' + fmt(w.half * 100, 0) + 'cm) 안쪽을 밟습니다.');
+      $('rStepS').textContent = (S.mat ? '자재가 ' + S.mat + 'cm를 차지해 걸을 수 있는 폭은 ' + w.free + 'cm입니다. ' : '') + (w.falls ? (w.slipStep + 1) + '번째 걸음에서 ' + fmt(w.slipOff * 100, 0) + 'cm 벗어나 발판 끝(' + fmt(w.half * 100, 0) + 'cm)을 넘습니다 → 헛디뎌 ' + (S.har ? '떨어지지만 안전대 줄에 매달려 멈춥니다(약 ' + fmt(HAR.drop, 1) + 'm, 가정).' : '떨어집니다.') : '15cm 벗어나도 발판 끝(' + fmt(w.half * 100, 0) + 'cm) 안쪽을 밟습니다.');
       $('rV2').textContent = fmt(dropV(), 1) + ' m/s (시속 약 ' + fmt(dropV() * 3.6, 0) + 'km)';
     } else if (upm) {
       var u = upCalc(), tossing = S.up === 'toss';
@@ -417,6 +427,8 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     if (S.mode === 'up' && st === 'hit') { txt = '놓친 망치가 아래 작업자에게'; cls = 'ng'; sub = '던져 올린 망치를 놓쳐 ' + fmt(u.h, 1) + 'm 아래 작업자 머리로 떨어졌습니다. ' + fmt(u.v, 1) + 'm/s · ' + fmt(u.E, 0) + 'J'; }
     else if (S.mode === 'up' && st === 'hang') { txt = '놓쳐도 줄에 매달림'; cls = 'ok'; sub = '달줄로 끌어올린 공구는 손에서 놓쳐도 아래로 떨어지지 않습니다.'; }
     else if (S.mode === 'up' && (st === 'toss' || st === 'pull')) { txt = '진행 중'; cls = 'warn'; }
+    else if (S.mode === 'wid' && st === 'held2') { txt = '안전대에 매달려 멈춤'; cls = 'ok'; sub = '발 디딤이 ' + fmt(widCalc().slipOff * 100, 0) + 'cm 벗어나 헛디뎠지만, 위 부착설비에 건 안전대가 약 ' + fmt(HAR.drop, 1) + 'm(가정)에서 잡았습니다. 충격·구조는 미반영.'; }
+    else if (S.mode === 'wid' && st === 'slip' && S.har) { txt = '헛디딤'; cls = 'warn'; }
     else if (S.mode === 'wid' && (st === 'slip' || st === 'fell')) { var w = widCalc(); txt = '헛디뎌 추락'; cls = 'ng'; sub = (S.mat ? '자재가 ' + S.mat + 'cm를 차지해 걸을 폭이 ' + w.free + 'cm뿐입니다. ' : '') + '발 디딤이 ' + fmt(w.slipOff * 100, 0) + 'cm 벗어나 폭 ' + S.wid + 'cm 발판(가운데에서 끝까지 ' + fmt(w.half * 100, 0) + 'cm) 밖을 밟았습니다. 떨어지는 속도 ' + fmt(dropV(), 1) + 'm/s (높이 ' + fmt(S.H, 0) + 'm)'; }
     else if (st === 'crossed') { txt = '안전하게 건넜습니다'; cls = 'ok'; sub = '발 디딤이 최대 15cm 벗어나도 ' + (S.mat ? '걸을 수 있는 폭 ' + widCalc().free + 'cm(가운데에서 끝까지 ' + fmt(widCalc().half * 100, 0) + 'cm)' : '폭 ' + S.wid + 'cm 발판(가운데에서 끝까지 ' + fmt(S.wid / 2, 0) + 'cm)') + ' 안입니다.'; }
     else if (st === 'carry') { txt = '진행 중'; cls = 'warn'; }
@@ -430,6 +442,7 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     $('rNow').textContent = txt; $('rNow').className = 'v ' + cls; $('rNowS').textContent = sub;
     if (S.mode === 'up' && st === 'hit') { b.className = ''; b.style.display = 'block'; b.textContent = '⚠ 던져 올린 망치를 놓침 — ' + fmt(u.h, 1) + 'm 낙하 · ' + fmt(u.v, 1) + 'm/s'; }
     else if (S.mode === 'up' && st === 'hang') { b.className = 'okb'; b.style.display = 'block'; b.textContent = '✔ 달줄 — 놓쳐도 줄에 매달림'; }
+    else if (st === 'held2' && S.mode === 'wid') { b.className = 'okb'; b.style.display = 'block'; b.textContent = '✔ 헛디뎠지만 안전대에 매달려 멈춤 — 높이 ' + fmt(S.H, 0) + 'm'; }
     else if (st === 'fell' && S.mode === 'wid') { b.className = ''; b.style.display = 'block'; b.textContent = S.mat ? '⚠ 자재를 쌓아 좁아진 발판에서 헛디뎌 추락 — ' + fmt(S.H, 0) + 'm · ' + fmt(dropV(), 1) + 'm/s' : '⚠ 좁은 발판에서 헛디뎌 추락 — 높이 ' + fmt(S.H, 0) + 'm · ' + fmt(dropV(), 1) + 'm/s'; }
     else if (st === 'crossed') { b.className = 'okb'; b.style.display = 'block'; b.textContent = S.mat ? '✔ 폭 ' + S.wid + 'cm 발판 — 자재를 두고도 안전하게 건넘' : '✔ 폭 ' + S.wid + 'cm 발판 — 안전하게 건넘'; }
     else if (st === 'fell') { b.className = ''; b.style.display = 'block'; b.textContent = '⚠ 발판이 뒤집혀 추락 — 높이 ' + fmt(S.H, 0) + 'm · ' + fmt(dropV(), 1) + 'm/s'; }
@@ -483,7 +496,12 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
         m.rz = Math.min(Math.PI / 2, m.rz + (m.rz * 4 + 1.6) * dt);
         m.vy -= G * dt; m.y += m.vy * dt; m.z += m.vz * dt;
         legL.rotation.x = 0.4; legR.rotation.x = -0.3; armL.rotation.x = armR.rotation.x = -2.4;
-        if (H + m.y <= 0.15) { m.y = -H + 0.15; m.rz = Math.PI / 2; S.vHit = dropV(); still(); armL.rotation.x = armR.rotation.x = -2.6; setState('fell'); }
+        if (S.har && m.y <= -HAR.drop) { m.y = -HAR.drop; m.vy = 0; m.vz = 0; m.t2 = 0; m.z0 = m.z; m.rz0 = m.rz; setState('held2'); }
+        else if (H + m.y <= 0.15) { m.y = -H + 0.15; m.rz = Math.PI / 2; S.vHit = dropV(); still(); armL.rotation.x = armR.rotation.x = -2.6; setState('fell'); }
+      } else if (S.state === 'held2') { // 줄에 매달려 출렁이다 멈춤 (화면용)
+        m.t2 += dt; var e2 = Math.exp(-m.t2 * 2.2);
+        m.y = -HAR.drop + 0.12 * Math.sin(m.t2 * 9) * e2; var zs = (m.z0 < 0 ? -1 : 1) * 0.3; m.z = zs + (m.z0 - zs) * e2 * Math.cos(m.t2 * 3); m.rz = m.rz0 * e2 * Math.cos(m.t2 * 3) * 0.6;   // 발판 옆에 매달림
+        legL.rotation.x = 0.3; legR.rotation.x = -0.2; armL.rotation.x = armR.rotation.x = -2.0;
       }
     } else if (S.mode === 'fix') {
       if (S.state === 'walk') {
@@ -539,8 +557,13 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
       return;
     }
     rope.visible = bag.visible = false;
+    lany.visible = S.mode === 'wid' && S.har;
     if (S.mode === 'wid') {
       man.rotation.y = Math.PI / 2; man.position.set(m.x, H + m.y, m.z); body.rotation.x = 0; body.rotation.z = m.rz;
+      if (lany.visible) { // 등 고리 → 머리 위 부착설비 (고리는 걸음을 따라 미끄러짐)
+        var la = V3(m.x - 0.15, H + m.y + HAR.back, m.z - Math.sin(m.rz) * HAR.back), lb = V3(m.x - 0.15, H + HAR.y, 0); _d.subVectors(lb, la); var lL = _d.length() || 1e-3;
+        lany.position.copy(la).addScaledVector(_d, 0.5); lany.scale.set(1, lL, 1); lany.quaternion.setFromUnitVectors(UP, _d.multiplyScalar(1 / lL));
+      }
       pkA.position.set(FX + 0.2, H, 0); pkA.rotation.z = 0;
     } else if (S.mode === 'fix') {
       man.rotation.y = Math.PI / 2; man.position.set(m.x, H + m.y, zc); body.rotation.x = m.rx; body.rotation.z = 0;
@@ -584,6 +607,7 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     $('expIn').onchange = function () { S.mode = this.value === 'gap' || this.value === 'wid' || this.value === 'up' ? this.value : 'fix'; build(); reset(); };
     $('widIn').onchange = function () { S.wid = parseFloat(this.value); build(); reset(); };
     $('matIn').onchange = function () { S.mat = parseFloat(this.value) || 0; build(); reset(); };
+    $('harIn').onchange = function () { S.har = this.value === '1'; build(); reset(); };
     $('upIn').onchange = function () { S.up = this.value === 'toss' ? 'toss' : 'rope'; build(); reset(); };
     $('bUp').onclick = function () { setMode('up'); reset(); buildTool(); setState(S.up === 'toss' ? 'toss' : 'pull'); };
     $('bCarry').onclick = function () { setMode('wid'); reset(); setState('carry'); };
@@ -596,11 +620,11 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     $('bWalk').onclick = function () { setMode('fix'); reset(); setState('walk'); };
     $('bDropTool').onclick = function () { setMode('gap'); reset(); setState('drop'); };
     $('bReset').onclick = function () {
-      $('fixIn').value = '1'; $('ovIn').value = '20'; $('pwIn').value = '15'; $('gapIn').value = '3'; $('toolIn').value = 'clamp'; $('hIn').value = 4; $('widIn').value = '40'; $('matIn').value = '0'; $('upIn').value = 'rope';
-      S.wid = 40; S.mat = 0; S.up = 'rope'; S.fix = true; S.ov = 20; S.pw = 15; S.gap = 3; S.tool = 'clamp'; S.H = 4; build(); reset();
+      $('fixIn').value = '1'; $('ovIn').value = '20'; $('pwIn').value = '15'; $('gapIn').value = '3'; $('toolIn').value = 'clamp'; $('hIn').value = 4; $('widIn').value = '40'; $('matIn').value = '0'; $('harIn').value = '0'; $('upIn').value = 'rope';
+      S.wid = 40; S.mat = 0; S.har = false; S.up = 'rope'; S.fix = true; S.ov = 20; S.pw = 15; S.gap = 3; S.tool = 'clamp'; S.H = 4; build(); reset();
     };
   }
-  window.GPPlank = { S: S, widCalc: widCalc, upCalc: upCalc, calc: calc, tool: tool, toolFalls: toolFalls, dropV: dropV, dropE: dropE, update: update, TOOLS: TOOLS };
+  window.GPPlank = { S: S, HAR: HAR, widCalc: widCalc, upCalc: upCalc, calc: calc, tool: tool, toolFalls: toolFalls, dropV: dropV, dropE: dropE, update: update, TOOLS: TOOLS };
   bind(); init(); update(); animate();
 })();
 </script>
@@ -630,7 +654,9 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     plankstock: { msg: '영상과 같은 조건: <b>높이 4m · 발판 폭 40cm · 한쪽에 자재를 쌓아 둠(폭 20cm, 가정) · 자재를 들고 지나감</b>. 「▶ 자재 들고 지나가기」를 눌러 보세요. (발판 폭을 60cm로 바꿔 비교해 보세요)',
       run: function (set, click) { click('bReset'); set('expIn', 'wid'); set('widIn', '40'); set('matIn', '20'); } },
     toss: { msg: '영상과 같은 조건: <b>비계 조립 중 · 발판 높이 5m · 망치(0.8kg, 가정)를 아래에서 던져 올림 · 위 작업자가 놓침(가정)</b>. 「▶ 공구 올려 보내기」를 눌러 보세요. (올리는 방법을 「달줄·달포대」로 바꿔 비교해 보세요)',
-      run: function (set, click) { click('bReset'); set('expIn', 'up'); set('hIn', 5, 'input'); set('upIn', 'toss'); } }
+      run: function (set, click) { click('bReset'); set('expIn', 'up'); set('hIn', 5, 'input'); set('upIn', 'toss'); } },
+    plankbelt: { msg: '영상과 같은 조건: <b>비계 해체 중 · 발판 높이 5m · 폭 20cm 발판 · 해체한 자재를 들고 지나감(발 디딤 최대 15cm 벗어남, 가정) · 안전대 걸지 않음</b>. 「▶ 자재 들고 지나가기」를 눌러 보세요. (안전대를 「걸고 작업」으로 바꿔 비교해 보세요)',
+      run: function (set, click) { click('bReset'); set('expIn', 'wid'); set('hIn', 5, 'input'); set('widIn', '20'); set('harIn', '0'); } }
   };
   function go() {
     var h = decodeURIComponent((window.GP_HASH0 || location.hash || '').replace('#', '')); window.GP_HASH0 = '';

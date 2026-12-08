@@ -9,6 +9,10 @@
   // [영상 파일, 제목, 길이(초), 같은 조건으로 열 시뮬레이터 주소, 유튜브 쇼츠 주소, 유튜브 링크로 바꿀 날짜(한국시간 0시부터)]
   // 예약 공개 영상은 공개 다음 날부터 유튜브로 연결 (그 전에는 시뮬레이터로)
   var NEW = [
+    ['horsebox', '말비계 발판 위 말통', '17', 'horse-scaffold-simulator.html#horsebox', '', ''],
+    ['gasbox', '가스 용기 줄 하나로 인양', '17', 'rigging-simulator.html#gasbox', '', ''],
+    ['plankbelt', '비계 해체 중 안전대', '17.5', 'plank-simulator.html#plankbelt', '', ''],
+    ['netdump', '30m에서 자재 던지기', '18', 'debris-net-simulator.html#netdump', '', ''],
     ['covercart', '사람용 덮개 위 운반 대차', '17.5', 'opening-cover-simulator.html#covercart', '', ''],
     ['rampsteep', '마른 발판 30도 경사로', '19', 'ramp-simulator.html#rampsteep', '', ''],
     ['formbrace', '버팀목 없이 세워 둔 거푸집', '20.5', 'formwork-pressure-simulator.html#formbrace', '', ''],

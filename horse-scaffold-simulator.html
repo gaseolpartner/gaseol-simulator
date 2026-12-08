@@ -101,7 +101,8 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
       <h2>체험 선택</h2>
       <div class="row wide"><select id="expIn" aria-label="체험 선택">
         <option value="end" selected>① 올라서는 위치 — 끝에 서면 넘어질까?</option>
-        <option value="spread">② 보조부재·미끄럼 방지 — 다리가 벌어질까?</option></select></div>
+        <option value="spread">② 보조부재·미끄럼 방지 — 다리가 벌어질까?</option>
+        <option value="box">③ 발판 위 받침대 — 말통 올려 밟으면?</option></select></div>
     </div>
 
     <div class="sec">
@@ -109,6 +110,7 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
       <div class="btns">
         <button class="btn" id="bWalk" type="button">▶ 작업 위치로 걸어가기</button>
         <button class="btn" id="bWork" type="button" hidden>▶ 올라서서 작업하기</button>
+        <button class="btn" id="bReach" type="button" hidden>▶ 옆으로 손 뻗어 작업하기</button>
         <button class="btn line" id="bReset" type="button">↺ 처음으로</button>
       </div>
       <p class="note" id="tryNote">작업자가 발판 가운데에서 고른 작업 위치까지 걸어갑니다.</p>
@@ -132,6 +134,11 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
           <option value="75" selected>75도</option><option value="70">70도</option><option value="60">60도</option></select></div>
         <p class="note">마찰계수는 고무 받침 0.5, 매끄러운 바닥 0.2로 가정했습니다. 작업자는 발판 가운데에 섭니다.</p>
       </div>
+      <div id="cBox" hidden>
+        <div class="row"><label for="boxIn">작업자가 딛는 곳</label><select id="boxIn">
+          <option value="0" selected>발판 위에 바로 섬</option><option value="1">발판 위에 받침대(빈 말통) 놓고 섬</option></select></div>
+        <p class="note">작업자는 발판 가운데에서 옆(벽 쪽)으로 손을 뻗어 작업합니다. 손을 뻗으면 몸이 25cm 옮겨 가고, 손 높이(발에서 1.5m 위)에 옆으로 미는 작업 힘 40N이 걸린다고 가정했습니다(이동식 사다리 시뮬레이터와 같은 가정). 받침대는 빈 말통(높이 45cm·바닥 지름 30cm·2kg, 가정)입니다.</p>
+      </div>
       <div class="row"><label for="hIn">말비계 높이 (발판 윗면)</label><select id="hIn">
         <option value="1.2">1.2m</option><option value="1.8" selected>1.8m</option><option value="2.5">2.5m</option></select></div>
       <div class="row"><label for="pwIn">작업발판 폭</label><select id="pwIn">
@@ -143,6 +150,9 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
       <div class="res"><div class="k">기준 확인 (제67조)</div><div class="s" id="rChk"></div></div>
       <div id="rEndBox">
         <div class="res"><div class="k">작업자가 선 곳 (넘어지는 축 = 바깥 지주 발)</div><div class="v" id="rMom">-</div><div class="s" id="rMomS"></div></div>
+      </div>
+      <div id="rBxBox" hidden>
+        <div class="res"><div class="k">손 뻗어 작업할 때 (넘어지는 축)</div><div class="v" id="rBx">-</div><div class="s" id="rBxS"></div></div>
       </div>
       <div id="rSpBox" hidden>
         <div class="res"><div class="k">다리 1개가 바깥으로 벌어지려는 힘</div><div class="v" id="rT">-</div><div class="s" id="rTS"></div></div>
@@ -156,6 +166,7 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
       <p class="note">기준: 산업안전보건기준에 관한 규칙 제67조(말비계) — 말비계를 조립하여 사용하는 경우 ① 지주부재의 하단에는 미끄럼 방지장치를 하고, 근로자가 양측 끝부분에 올라서서 작업하지 않도록 할 것(제1호) ② 지주부재와 수평면의 기울기를 75도 이하로 하고, 지주부재와 지주부재 사이를 고정시키는 보조부재를 설치할 것(제2호) ③ 말비계의 높이가 2미터를 초과하는 경우에는 작업발판의 폭을 40센티미터 이상으로 할 것(제3호).</p>
       <p class="note">교육용 단순화: 작업자 75kg, 말비계와 발판 25kg, 발판 길이 1.8m·지주 사이 1.2m, 마찰계수(고무 받침 0.5·매끄러운 바닥 0.2)는 모두 가정한 예시 값입니다. ① 넘어짐은 바깥 지주의 발을 축으로 보고 넘기려는 힘 = 75 × 9.81 × (작업자 위치 − 지주 위치), 버티는 힘 = 25 × 9.81 × 0.6m(말비계 가운데까지 거리)를 비교했습니다. ② 다리 벌어짐은 지주 1개가 받는 힘 = (75 + 25) × 9.81 ÷ 4, 바깥으로 벌어지려는 힘 = 그 힘 ÷ tan(기울기), 잡아 주는 힘 = 마찰계수 × 그 힘으로 비교했고, 보조부재를 설치하면 보조부재가 벌어지는 힘을 잡는다고 보았습니다. 실제로는 몸의 흔들림·작업 반력이 더해져 더 쉽게 넘어지거나 미끄러질 수 있습니다. 떨어지는 속도는 발판 높이를 기준으로 공기저항을 무시한 값(√(2×9.81×높이))입니다. 발판이 잘 보이도록 일부 부재는 단순하게 그렸습니다.</p>
       <p class="note">바닥 기울기(2026-12-01 추가): KCS 21 60 10(비계) 3.6.2 말비계 (2) — 말비계는 수평을 유지하여 한쪽으로 기울지 않도록 하여야 한다. 교육용 단순화: 바닥이 기운 만큼 말비계 전체가 낮은 쪽으로 기울고, 작업자는 똑바로 선다고 보았습니다. 넘기려는 힘 = 75 × 9.81 × (작업자 발이 낮은 쪽 지주 발보다 바깥으로 나온 거리 = (작업자 위치 − 0.6m) × cos 기울기 + 발판 높이 × sin 기울기), 버티는 힘 = 25 × 9.81 × (0.6m × cos 기울기 − 발판 높이의 절반 × sin 기울기). 기울기·무게는 가정 값이고, 실제로는 다리가 미끄러지거나 몸이 흔들려 더 쉽게 넘어질 수 있습니다.</p>
+      <p class="note">발판 위 받침대(2026-12-08 추가): KCS 21 60 10(비계) 3.6.2 말비계 (7) — 작업발판 위에서 받침대나 사다리를 사용하지 않아야 한다. 교육용 단순화: 손을 뻗어 작업할 때 넘기려는 힘 = 75 × 9.81 × 0.25m(몸이 옮겨 간 거리) + 40N × 손 높이(축에서 손까지 높이), 버티는 힘 = (작업자 + 딛고 선 것의 무게) × 9.81 × 축에서 가운데까지 거리로 비교했습니다. 발판 위에 바로 서면 축은 말비계 다리 발(가운데에서 약 0.62m), 받침대 위에 서면 축은 받침대 바닥 끝(가운데에서 0.15m)입니다. 받침대 크기·무게·몸이 옮겨 가는 거리·작업 힘은 가정한 값이고, 몸의 흔들림·받침대 미끄러짐은 계산에 넣지 않았습니다(실제로는 더 쉽게 넘어질 수 있음). 떨어지는 높이는 받침대 윗면(발판 높이 + 0.45m) 기준입니다.</p>
       <p class="note">교육용 시뮬레이션입니다. 실제 사용은 안전인증 제품의 사용설명서와 작업계획서를 따르세요.</p>
     </div>
 
@@ -174,7 +185,8 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
   var $ = function (id) { return document.getElementById(id); };
   var G = 9.81, LP = 1.8, FX = 0.6, OV = 0.3, MAN_KG = 75, WS = 25, PT = 0.04, TW = 0.15, MU_PAD = 0.5, MU_BARE = 0.2;
   var POS = { in: { x: 0.45, name: '지주 안쪽', sub: '끝에서 45cm' }, end: { x: 0.85, name: '발판 끝', sub: '끝에서 5cm' } };
-  var S = { mode: 'end', H: 1.8, pos: 'in', tilt: 0, brace: true, pad: true, ang: 75, pw: 40, state: 'idle', t: 0,
+  var BX = { h: 0.45, r: 0.15, kg: 2, F: 40, reach: 0.25, hand: 1.5 };   // ③ 받침대(빈 말통)·손 뻗기 — 가정 (2026-12-08)
+  var S = { mode: 'end', H: 1.8, pos: 'in', tilt: 0, brace: true, pad: true, ang: 75, pw: 40, box: false, state: 'idle', t: 0, bx: { a: 0, w: 0, air: false },
     man: { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, rx: 0, rz: 0, air: false }, tip: { a: 0, w: 0 }, sp: { th: 75 * Math.PI / 180, w: 0 } };
 
   // ---------- 계산 (교육용 단순화) ----------
@@ -193,11 +205,20 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     var th = S.ang * Math.PI / 180, V = (MAN_KG + WS) * G / 4, T = V / Math.tan(th), mu = S.pad ? MU_PAD : MU_BARE, Fr = mu * V;
     return { V: V, T: T, mu: mu, Fr: Fr, slips: !S.brace && T > Fr };
   }
-  function fallV() { return Math.sqrt(2 * G * S.H); }
+  function legZ() { return TW + legLen() * Math.cos(S.ang * Math.PI / 180); }
+  function calcBox() { // ③ 손 뻗어 작업: 받침대 위면 받침대 바닥 끝, 아니면 말비계 다리 발이 축
+    var b = S.box ? BX.r : legZ(), kg = MAN_KG + (S.box ? BX.kg : WS);
+    var hand = (S.box ? BX.h : S.H) + BX.hand;
+    var Mo = MAN_KG * G * BX.reach + BX.F * hand, Mr = kg * G * b;
+    var horse = { Mo: MAN_KG * G * BX.reach + BX.F * (S.H + (S.box ? BX.h : 0) + BX.hand), Mr: (MAN_KG + WS + (S.box ? BX.kg : 0)) * G * legZ() };
+    return { box: S.box, b: b, kg: kg, hand: hand, Mo: Mo, Mr: Mr, tips: Mo > Mr, horse: horse, fallH: fallH() };
+  }
+  function fallH() { return S.H + (S.mode === 'box' && S.box ? BX.h : 0); }
+  function fallV() { return Math.sqrt(2 * G * fallH()); }
   function legLen() { return (S.H - PT) / Math.sin(S.ang * Math.PI / 180); }
 
   // ---------- 3D ----------
-  var scene, camera, renderer, controls, clock, pivot, rig, slope, plankG, legs = [], braces = [], tops = [], pads = [], man, body, legL, legR, armL, armR, M = {};
+  var bucket, scene, camera, renderer, controls, clock, pivot, rig, slope, plankG, legs = [], braces = [], tops = [], pads = [], man, body, legL, legR, armL, armR, M = {};
   var UP = new THREE.Vector3(0, 1, 0), _d = new THREE.Vector3();
   function V3(x, y, z) { return new THREE.Vector3(x, y, z); }
   function mat(c, o) { return new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.6, metalness: 0.2 }, o || {})); }
@@ -240,6 +261,10 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
       bare: mat(0x8E959C, { metalness: 0.6 }), endM: mat(0xFF6369, { metalness: 0.1, transparent: true, opacity: 0.55 }),
       vest: mat(0xFF7A1A, { metalness: 0 }), pants: mat(0x2F3A4A, { metalness: 0 }), boot: mat(0x1A1A1A, { metalness: 0 }), skin: mat(0xE0B990, { metalness: 0 }),
       helm: mat(0xF2B705, { metalness: 0.1 }) };
+    bucket = new THREE.Group(); var bm = mat(0x2F7FD8, { metalness: 0.05, roughness: 0.7 });
+    var bc = new THREE.Mesh(new THREE.CylinderGeometry(BX.r * 0.92, BX.r, BX.h, 20), bm); bc.position.y = BX.h / 2; bucket.add(bc);
+    var rim = new THREE.Mesh(new THREE.CylinderGeometry(BX.r * 0.95, BX.r * 0.95, 0.03, 20), mat(0x1E5FAA, { metalness: 0.05 })); rim.position.y = BX.h - 0.015; bucket.add(rim);
+    bucket.visible = false; scene.add(bucket);
     var p = person(); man = p.g; body = p.b; legL = p.lL; legR = p.lR; armL = p.aL; armR = p.aR; scene.add(man);
     clock = new THREE.Clock();
     build(); resize(); window.addEventListener('resize', resize);
@@ -294,11 +319,12 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
   }
   function frame() {
     if (!camera) return;
-    var H = S.H, a = camera.aspect, tall = a < 0.8, sp = S.mode === 'spread';
+    var H = S.H, a = camera.aspect, tall = a < 0.8, sp = S.mode !== 'end';
     var vh = $('view').clientHeight || 600;
     var needV = (H + 2.4) * (tall ? 1.9 : 1.2 + 200 / vh), needW = sp ? 4.2 : 6.8;
     var d = Math.max(needV / 0.828, needW / (0.828 * a)), ty = (H + (tall ? 1.6 : 1.4)) / 2;
-    if (sp) { controls.target.set(0, ty, 0.3); camera.position.set(d * 0.95, ty + d * 0.28, 0.3 + d * 0.22); }
+    if (S.mode === 'box') { d = Math.max(needV / 0.828, 5.6 / (0.828 * a)); controls.target.set(0, ty, 1.0); camera.position.set(d * 0.95, ty + d * 0.28, 1.0 + d * 0.22); }
+    else if (sp) { controls.target.set(0, ty, 0.3); camera.position.set(d * 0.95, ty + d * 0.28, 0.3 + d * 0.22); }
     else { controls.target.set(1.5, ty, 0); camera.position.set(1.5 + d * 0.22, ty + d * 0.28, d * 0.95); }
     controls.update();
   }
@@ -309,17 +335,25 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
   function badge(ok) { return ' <span class="badge ' + (ok ? 'ok">OK' : 'ng">NG') + '</span>'; }
   function chkLine(t, ok) { return t + badge(ok); }
   function update() {
-    var e = calcEnd(), c = calcSpread(), sp = S.mode === 'spread', gi = $('hG'), r, pwOk = S.H <= 2 || S.pw >= 40;
+    var e = calcEnd(), c = calcSpread(), sp = S.mode === 'spread', bx = S.mode === 'box', q = calcBox(), gi = $('hG'), r, pwOk = S.H <= 2 || S.pw >= 40;
     $('hH').textContent = num(S.H);
-    $('cEnd').hidden = $('rEndBox').hidden = $('bWalk').hidden = sp; $('cSpread').hidden = $('rSpBox').hidden = $('bWork').hidden = !sp;
-    $('tryNote').textContent = sp ? '작업자가 발판 가운데에 올라서서 작업합니다. 체중이 다리를 바깥으로 벌리려고 합니다.' : '작업자가 발판 가운데에서 고른 작업 위치까지 걸어갑니다.';
+    $('cEnd').hidden = $('rEndBox').hidden = $('bWalk').hidden = sp || bx; $('cSpread').hidden = $('rSpBox').hidden = $('bWork').hidden = !sp;
+    $('cBox').hidden = $('rBxBox').hidden = $('bReach').hidden = !bx;
+    $('tryNote').textContent = bx ? '작업자가 발판 가운데에 서서 옆(벽 쪽)으로 손을 뻗어 작업합니다.' : sp ? '작업자가 발판 가운데에 올라서서 작업합니다. 체중이 다리를 바깥으로 벌리려고 합니다.' : '작업자가 발판 가운데에서 고른 작업 위치까지 걸어갑니다.';
     $('rChk').innerHTML = [
       chkLine('미끄럼 방지장치: ' + (S.pad ? '있음' : '없음'), S.pad),
-      chkLine('양측 끝부분에 올라서기: ' + (!sp && S.pos === 'end' ? '올라섬' : '안 함'), sp || S.pos !== 'end'),
+      chkLine('양측 끝부분에 올라서기: ' + (S.mode === 'end' && S.pos === 'end' ? '올라섬' : '안 함'), S.mode !== 'end' || S.pos !== 'end'),
       chkLine('다리 기울기 ' + S.ang + '도 (75도 이하)', S.ang <= 75),
       chkLine('보조부재: ' + (S.brace ? '설치' : '없음'), S.brace),
-      chkLine('발판 폭 ' + S.pw + 'cm (높이 2m 초과면 40cm 이상)', pwOk)].concat(!sp ? [chkLine('말비계 수평: ' + (S.tilt ? S.tilt + '도 기울어짐' : '수평') + ' (KCS 21 60 10)', !S.tilt)] : []).join('<br>');
-    if (!sp) {
+      chkLine('발판 폭 ' + S.pw + 'cm (높이 2m 초과면 40cm 이상)', pwOk)].concat(bx ? [chkLine('작업발판 위 받침대·사다리: ' + (S.box ? '사용함' : '안 씀') + ' (KCS 21 60 10)', !S.box)] : S.mode === 'end' ? [chkLine('말비계 수평: ' + (S.tilt ? S.tilt + '도 기울어짐' : '수평') + ' (KCS 21 60 10)', !S.tilt)] : []).join('<br>');
+    if (bx) {
+      $('hA').textContent = S.box ? '받침대(말통) 위에서 작업' : '발판 위에 바로 서서 작업'; $('hA2').textContent = '옆으로 손 뻗어 작업 · 몸 25cm · 작업 힘 40N';
+      $('hBt').textContent = '넘기려는 힘 / 버티는 힘'; $('hB').textContent = fmt(q.Mo, 0) + ' / ' + fmt(q.Mr, 0) + ' N·m';
+      r = q.Mo / q.Mr; gi.style.width = Math.min(100, r * 50) + '%'; gi.style.background = q.tips ? '#FF6369' : (r > 0.7 ? '#F2B705' : '#4CC38A');
+      $('rBx').innerHTML = (S.box ? '받침대 바닥 끝 축' : '말비계 다리 발 축') + ' — 넘기려는 힘 ' + fmt(q.Mo, 0) + ' N·m'; $('rBx').className = 'v ' + (q.tips ? 'ng' : '');
+      $('rBxS').textContent = '75kg × 9.81 × 0.25m + 40N × 손 높이 ' + num(q.hand) + 'm = ' + fmt(q.Mo, 0) + ', 버티는 힘 ' + num(q.kg) + 'kg × 9.81 × ' + fmt(q.b, 2) + 'm = ' + fmt(q.Mr, 0) + ' N·m → ' +
+        (q.tips ? '받침대 바닥이 좁아 버티는 힘보다 커서 받침대째 넘어집니다. (말비계 자체는 ' + fmt(q.horse.Mo, 0) + ' < ' + fmt(q.horse.Mr, 0) + ' 로 버팀)' : '다리 발까지 거리가 넓어 버팁니다.');
+    } else if (!sp) {
       $('hA').textContent = POS[S.pos].name + '에서 작업'; $('hA2').textContent = POS[S.pos].sub + (S.tilt ? ' · 바닥 ' + S.tilt + '도 기울어짐' : ' · 작업자 75kg · 말비계 25kg');
       $('hBt').textContent = '넘기려는 힘 / 버티는 힘'; $('hB').textContent = fmt(e.Mo, 0) + ' / ' + fmt(e.Mr, 0) + ' N·m';
       r = e.Mo / e.Mr; gi.style.width = Math.min(100, r * 50) + '%'; gi.style.background = e.tips ? '#FF6369' : (r > 0.7 ? '#F2B705' : '#4CC38A');
@@ -340,14 +374,19 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
   }
   function refreshNow() {
     var txt, cls, sub = '', b = $('banner'), st = S.state, e = calcEnd(), c = calcSpread();
-    if ((st === 'tip' || st === 'fell') && e.tilt) { txt = '말비계가 넘어져 추락'; cls = 'ng'; sub = '바닥이 ' + e.tilt + '도 기운 채 지주 안쪽에 섰는데도 낮은 쪽 지주 발을 축으로 넘어졌습니다. 넘기려는 힘 ' + fmt(e.Mo, 0) + ' > 버티는 힘 ' + fmt(e.Mr, 0) + ' N·m'; }
+    var q = calcBox();
+    if (S.mode === 'box' && (st === 'btip' || st === 'bfell')) { txt = '받침대가 넘어져 추락'; cls = 'ng'; sub = '손을 뻗자 받침대 바닥 끝을 축으로 받침대째 넘어졌습니다. 넘기려는 힘 ' + fmt(q.Mo, 0) + ' > 버티는 힘 ' + fmt(q.Mr, 0) + ' N·m. 높이 ' + fmt(q.fallH, 2) + 'm에서 떨어짐.'; }
+    else if (S.mode === 'box' && st === 'held') { txt = '말비계가 버텼습니다'; cls = 'ok'; sub = '발판 위에 바로 서면 축(다리 발)까지 거리가 넓어 버팁니다. 넘기려는 힘 ' + fmt(q.Mo, 0) + ' < 버티는 힘 ' + fmt(q.Mr, 0) + ' N·m'; }
+    else if (st === 'reach') { txt = '진행 중'; cls = 'warn'; }
+    else if ((st === 'tip' || st === 'fell') && e.tilt) { txt = '말비계가 넘어져 추락'; cls = 'ng'; sub = '바닥이 ' + e.tilt + '도 기운 채 지주 안쪽에 섰는데도 낮은 쪽 지주 발을 축으로 넘어졌습니다. 넘기려는 힘 ' + fmt(e.Mo, 0) + ' > 버티는 힘 ' + fmt(e.Mr, 0) + ' N·m'; }
     else if (st === 'tip' || st === 'fell') { txt = '말비계가 넘어져 추락'; cls = 'ng'; sub = '발판 끝에 서자 바깥 지주 발을 축으로 말비계가 넘어졌습니다. 넘기려는 힘 ' + fmt(e.Mo, 0) + ' > 버티는 힘 ' + fmt(e.Mr, 0) + ' N·m'; }
     else if (st === 'spread' || st === 'down') { txt = '다리가 벌어져 주저앉음'; cls = 'ng'; sub = '벌어지려는 힘 ' + fmt(c.T, 0) + 'N이 마찰 ' + fmt(c.Fr, 0) + 'N보다 커서 다리가 미끄러졌습니다.'; }
     else if (st === 'held') { txt = S.mode === 'spread' ? '다리가 버텼습니다' : '말비계가 버텼습니다'; cls = 'ok'; sub = S.mode === 'spread' ? (S.brace ? '보조부재가 다리 사이를 잡아 줍니다.' : '마찰이 버텼지만 보조부재가 없으면 기준에 어긋납니다.') : (e.tilt ? '바닥이 ' + e.tilt + '도 기울었지만 이번에는 버텼습니다(넘기려는 힘 ' + fmt(e.Mo, 0) + ' < 버티는 힘 ' + fmt(e.Mr, 0) + ' N·m). 말비계는 수평을 유지해야 합니다.' : '지주 안쪽에 서면 말비계를 넘기려는 힘이 생기지 않습니다.'); if ((S.mode === 'spread' && !S.brace) || (S.mode === 'end' && e.tilt)) cls = 'warn'; }
     else if (st === 'walk' || st === 'work') { txt = '진행 중'; cls = 'warn'; }
     else { txt = '대기 중'; cls = 'ok'; sub = '①에서 버튼을 눌러 보세요.'; }
     $('rNow').textContent = txt; $('rNow').className = 'v ' + cls; $('rNowS').textContent = sub;
-    if (st === 'fell' && e.tilt) { b.className = ''; b.style.display = 'block'; b.textContent = '⚠ 기운 바닥에서 말비계 전도 — ' + e.tilt + '도 · ' + fmt(fallV(), 1) + 'm/s'; }
+    if (st === 'bfell') { b.className = ''; b.style.display = 'block'; b.textContent = '⚠ 받침대째 넘어져 추락 — 높이 ' + fmt(q.fallH, 2) + 'm · ' + fmt(fallV(), 1) + 'm/s'; }
+    else if (st === 'fell' && e.tilt) { b.className = ''; b.style.display = 'block'; b.textContent = '⚠ 기운 바닥에서 말비계 전도 — ' + e.tilt + '도 · ' + fmt(fallV(), 1) + 'm/s'; }
     else if (st === 'fell') { b.className = ''; b.style.display = 'block'; b.textContent = '⚠ 말비계 전도 — 높이 ' + num(S.H) + 'm · ' + fmt(fallV(), 1) + 'm/s'; }
     else if (st === 'down') { b.className = ''; b.style.display = 'block'; b.textContent = '⚠ 다리가 벌어져 주저앉음 — 높이 ' + num(S.H) + 'm'; }
     else if (st === 'held' && cls === 'warn') { b.className = ''; b.style.display = 'block'; b.textContent = S.mode === 'end' && e.tilt ? '⚠ 이번에는 버텼지만 — 말비계가 기울어 있음' : '⚠ 이번에는 버텼지만 — 보조부재 없음'; }
@@ -361,6 +400,7 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
   function still() { legL.rotation.x = legR.rotation.x = armL.rotation.x = armR.rotation.x = 0; }
   function step(dt) {
     var m = S.man, tp = S.tip, H = S.H, e, k, yTop, wx, wy;
+    if (S.mode === 'box') { stepBox(dt); return; }
     if (S.mode === 'end') {
       if (S.state === 'walk') {
         S.t += dt; e = calcEnd(); m.x += 1.0 * dt; walk(S.t, 0.45);
@@ -398,8 +438,46 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
       }
     }
   }
+  function stepBox(dt) { // ③ 손 뻗기 → 받침대 바닥 끝을 축으로 넘어짐 → 떨어짐
+    var m = S.man, bx = S.bx, q, base = S.H + (S.box ? BX.h : 0), lean0 = Math.asin(BX.reach / 1.0);
+    if (S.state === 'reach') {
+      S.t += dt; var k = Math.min(1, S.t / 1.0);
+      m.lean = lean0 * k; armR.rotation.x = -2.2 * k; armL.rotation.x = -1.2 * k;
+      if (S.t >= 1.0) { q = calcBox(); if (q.tips) { bx.w = 0.2; setState('btip'); } else { setState('held'); } }
+    }
+    if (S.state === 'btip' || S.state === 'bfell') {
+      if (bx.a < Math.PI / 2 && !bx.fall) { bx.w += (7.0 * Math.sin(bx.a + 0.35) + 0.5) * dt; bx.a = Math.min(Math.PI / 2, bx.a + bx.w * dt); }
+      else if (!bx.fall) { bx.fall = true; bx.vy = 0; bx.y = S.H; }
+      if (bx.fall && bx.y > 0) { bx.vy -= G * dt; bx.y = Math.max(0, bx.y + bx.vy * dt); bx.z = Math.min(0.75, (bx.z || 0) + 0.6 * dt); }
+    }
+    if (S.state === 'btip') {
+      if (!m.air) {
+        var a = bx.a, py = S.H, pz = BX.r, ry = BX.h, rz = -BX.r;   // 받침대 윗면 가운데 → 축 기준으로 돌림
+        m.wy = py + ry * Math.cos(a) - rz * Math.sin(a); m.wz = pz + ry * Math.sin(a) + rz * Math.cos(a); m.rx = m.lean + a;
+        armL.rotation.x = -1.2 - Math.min(1.4, a * 3);
+        if (a >= 0.55) { m.air = true; m.vy = 0.4; m.vz = 0.5; }
+      } else {
+        m.vy -= G * dt; m.wy += m.vy * dt; m.wz += m.vz * dt; m.rx = Math.min(Math.PI / 2, m.rx + 2.6 * dt);
+        if (m.wy <= 0.15) { m.wy = 0.15; m.rx = Math.PI / 2; m.vz = 0; still(); armL.rotation.x = armR.rotation.x = -2.6; setState('bfell'); }
+      }
+    }
+  }
   function place() {
     var m = S.man;
+    if (S.mode === 'box') {
+      var bx = S.bx;
+      pivot.rotation.z = 0; man.rotation.set(0, 0, 0);
+      bucket.visible = S.box;
+      if (bx.fall) { bucket.rotation.set(Math.PI / 2, 0, 0); bucket.position.set(0, bx.y + BX.r, BX.r + (bx.z || 0)); }
+      else { // 바닥 끝(z = +r, y = H)을 축으로 a 만큼 돌림
+        var a = bx.a; bucket.rotation.set(a, 0, 0);
+        bucket.position.set(0, S.H + BX.r * Math.sin(a), BX.r - BX.r * Math.cos(a));
+      }
+      if (S.state === 'btip' || S.state === 'bfell') { man.position.set(0, m.wy, m.wz); body.rotation.set(m.rx, 0, 0); }
+      else { man.position.set(0, S.H + (S.box ? BX.h : 0), 0); body.rotation.set(m.lean || 0, 0, 0); }
+      return;
+    }
+    bucket.visible = false;
     if (S.mode === 'end') {
       var A0 = tiltR();
       pivot.rotation.z = -(S.tip.a + A0);
@@ -422,12 +500,14 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
   function reset() {
     S.state = 'idle'; S.t = 0;
     S.man = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, rx: 0, rz: 0, air: false, wx: 0, wy: S.H }; S.tip = { a: 0, w: 0, max: 1 };
-    S.sp.th = S.ang * Math.PI / 180; S.sp.w = 0; if (pivot) pose();
+    S.sp.th = S.ang * Math.PI / 180; S.sp.w = 0; S.bx = { a: 0, w: 0, fall: false, y: 0, vy: 0, z: 0 }; S.man.lean = 0; if (pivot) pose();
     still(); update();
   }
   function setMode(mo) { if (S.mode === mo) return; S.mode = mo; $('expIn').value = mo; build(); reset(); }
   function bind() {
-    $('expIn').onchange = function () { S.mode = this.value === 'spread' ? 'spread' : 'end'; build(); reset(); };
+    $('expIn').onchange = function () { S.mode = this.value === 'spread' || this.value === 'box' ? this.value : 'end'; build(); reset(); };
+    $('boxIn').onchange = function () { S.box = this.value === '1'; reset(); };
+    $('bReach').onclick = function () { setMode('box'); reset(); setState('reach'); };
     $('posIn').onchange = function () { S.pos = POS[this.value] ? this.value : 'in'; reset(); };
     $('tiltIn').onchange = function () { S.tilt = parseFloat(this.value) || 0; build(); reset(); };
     $('brIn').onchange = function () { S.brace = this.value === '1'; build(); reset(); };
@@ -438,11 +518,11 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     $('bWalk').onclick = function () { setMode('end'); reset(); setState('walk'); };
     $('bWork').onclick = function () { setMode('spread'); reset(); setState('work'); };
     $('bReset').onclick = function () {
-      $('posIn').value = 'in'; $('tiltIn').value = '0'; S.tilt = 0; $('brIn').value = '1'; $('slIn').value = '1'; $('angIn').value = '75'; $('hIn').value = '1.8'; $('pwIn').value = '40';
+      $('posIn').value = 'in'; $('tiltIn').value = '0'; S.tilt = 0; $('brIn').value = '1'; $('slIn').value = '1'; $('angIn').value = '75'; $('hIn').value = '1.8'; $('pwIn').value = '40'; $('boxIn').value = '0'; S.box = false;
       S.pos = 'in'; S.brace = true; S.pad = true; S.ang = 75; S.H = 1.8; S.pw = 40; build(); reset();
     };
   }
-  window.GPHorse = { S: S, calcEnd: calcEnd, calcSpread: calcSpread, fallV: fallV, update: update, POS: POS };
+  window.GPHorse = { S: S, calcEnd: calcEnd, calcSpread: calcSpread, calcBox: calcBox, fallV: fallV, fallH: fallH, update: update, POS: POS, BX: BX };
   bind(); init(); reset(); animate();
 })();
 </script>
@@ -461,6 +541,8 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     document.body.appendChild(d); setTimeout(function () { if (d.parentNode) d.remove(); }, 9000);
   }
   var P = {
+    horsebox: { msg: '영상과 같은 조건: <b>높이 1.8m 말비계 · 발판 위에 받침대(빈 말통 45cm, 가정)를 놓고 올라서서 옆으로 손 뻗어 작업(몸 25cm·작업 힘 40N 가정)</b>. 「▶ 옆으로 손 뻗어 작업하기」를 눌러 보세요. (딛는 곳을 「발판 위에 바로 섬」으로 바꿔 비교해 보세요)',
+      run: function (set, click) { click('bReset'); set('expIn', 'box'); set('hIn', '1.8'); set('boxIn', '1'); } },
     horsetilt: { msg: '영상과 같은 조건: <b>높이 1.8m · 지주 안쪽(끝에서 45cm)에서 작업 · 바닥이 10도 기울어짐</b>. 「▶ 작업 위치로 걸어가기」를 눌러 보세요. (바닥 기울기를 「수평」으로 바꿔 비교해 보세요)',
       run: function (set, click) { click('bReset'); set('expIn', 'end'); set('posIn', 'in'); set('hIn', '1.8'); set('tiltIn', '10'); } },
     horseend: { msg: '영상과 같은 조건: <b>높이 1.8m 말비계 · 발판 끝(끝에서 5cm)에 섬</b>. 「▶ 작업 위치로 걸어가기」를 눌러 보세요. (작업 위치를 「지주 안쪽」으로 바꿔 비교해 보세요)',
