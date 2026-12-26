@@ -117,6 +117,7 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
       <div class="row"><label for="dIn">와이어로프 (6×24)</label><select id="dIn">
         <option value="44">φ10 · 파단 44kN</option><option value="63" selected>φ12 · 파단 63kN</option><option value="86">φ14 · 파단 86kN</option><option value="113">φ16 · 파단 113kN</option>
         <option value="143">φ18 · 파단 143kN</option><option value="176">φ20 · 파단 176kN</option><option value="213">φ22 · 파단 213kN</option><option value="253">φ24 · 파단 253kN</option><option value="custom">직접 입력</option></select></div>
+      <div class="row"><label for="dmgIn">와이어 상태</label><select id="dmgIn"><option value="1" selected>정상</option><option value="0.5">꺾임(킹크)·소선 끊어짐 — 버티는 힘 절반으로 가정</option></select></div>
       <div class="row"><label for="latchIn">훅 해지장치</label><select id="latchIn"><option value="1" selected>사용 (훅 입구를 막음)</option><option value="0">없음 (떼어 냄)</option></select></div>
       <div class="row"><label for="pullIn">들어 올릴 때 훅 위치</label><select id="pullIn"><option value="0" selected>자재 바로 위 (수직 인양)</option><option value="1.5">옆으로 1.5m (비스듬히 끌어 올림)</option></select></div>
       <div class="row"><label for="rbIn">자재 · 묶는 곳</label><select id="rbIn"><option value="box" selected>강재 묶음 (기본)</option><option value="rb2">철근 다발 6m — 두 군데 묶음</option><option value="rb1">철근 다발 6m — 한 군데 묶음</option><option value="gas2">가스 용기 4개 — 보관함에 담아 매달기</option><option value="gas1">가스 용기 4개 — 줄로 한 군데 묶어 매달기</option></select></div>
@@ -134,6 +135,7 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
       <div class="res"><div class="k" id="rRk">철근 묶는 곳 (두 군데 이상 묶어 수평으로)</div><div class="v" id="rR">-</div><div class="s" id="rRs"></div></div>
       <div class="res"><div class="k">지금 상태</div><div class="v" id="rNow">-</div><div class="s" id="rNowS"></div></div>
       <p class="note">1줄 장력 = 무게 ÷ (하중을 받는 줄 수 × cos(끼인각/2)).<br>화물을 직접 지지하는 달기 와이어로프의 안전계수는 5 이상(산업안전보건기준에 관한 규칙 제163조).<br>수평각 30° 미만(끼인각 120° 초과)으로 쓰지 않도록 하는 것은 KOSHA 줄걸이 작업 지침의 기준입니다.<br>크레인으로 짐을 운반할 때는 해지장치를 사용해야 합니다(산업안전보건기준에 관한 규칙 제137조, 이동식 크레인은 제149조). 「옆으로 옮기다 멈추기」는 훅을 2m 옮기다 갑자기 멈춰 자재가 출렁이게 하고, 해지장치가 없으면 출렁임이 가장 클 때 줄이 순간 느슨해져 훅에서 벗겨진다고 본 교육용 단순화입니다(흔들림 크기는 가정). 떨어지는 속도는 공기저항을 무시한 값입니다.<br>크레인으로 들어 올릴 때는 하물을 바닥에서 끌어당기거나 밀어내지 않아야 합니다(산업안전보건기준에 관한 규칙 제146조 제1항 제1호). 「옆에 작업자 두고 들어올리기」는 훅이 자재 바로 위에 있지 않으면 바닥을 떠나는 순간 훅 아래로 쏠리며 흔들린다는 것을 보여 줍니다 — 훅을 매단 점으로 하는 진자(반지름 = 훅~자재 아래, 약 3.1m)로 보고 가장 빠른 속도 = √(2 × 9.81 × 반지름 × (1 − cos 처음 각도)), 마찰·공기저항은 무시한 교육용 단순화입니다. 작업자 위치(자재 끝에서 1.8m)는 가정입니다.<br>양중기로 철근을 운반할 때는 두 군데 이상 묶어서 수평으로 운반해야 합니다(산업안전보건기준에 관한 규칙 제333조 제2항 제1호). 「철근 다발 6m」은 D22 철근 약 33개(약 0.6톤, 가정)를 묶은 다발입니다. 한 군데만 묶으면 묶은 곳이 무게중심에서 5cm만 벗어나도(가정) 무게중심 쪽 끝이 내려가며 기울고, 기울기가 마찰로 잡을 수 있는 각도(마찰계수 0.3 가정 → 약 17°)를 넘으면 철근이 묶음에서 미끄러져 빠진다고 본 교육용 단순화입니다. 실제로는 묶는 방법·철근 표면·흔들림에 따라 더 일찍 또는 늦게 빠질 수 있습니다.<br>크레인으로 유류드럼이나 가스통 등 운반 도중에 떨어져 폭발하거나 누출될 가능성이 있는 위험물 용기는 보관함(또는 보관고)에 담아 안전하게 매달아 운반해야 합니다(산업안전보건기준에 관한 규칙 제146조 제1항 제2호). 「가스 용기 4개」(2026-12-08 추가)는 길이 1.4m 용기 4개 묶음(약 0.4톤, 가정)입니다. 줄로 한 군데만 감아 들면 철근 다발과 같은 방식으로 계산했습니다 — 묶은 곳이 무게중심에서 5cm 벗어남·용기 표면과 줄의 마찰계수 0.3은 가정이고, 기울기가 약 17°를 넘으면 용기가 미끄러져 빠진다고 본 교육용 단순화입니다. 떨어진 용기의 밸브 파손·가스 누출·폭발은 계산하지 않았습니다(미반영). 보관함은 용기가 빠지지 않는 틀로 그렸고 강도는 다루지 않습니다.<br>4줄 걸이는 무게중심이 치우치거나 줄 길이가 다르면 2줄에 거의 모든 하중이 걸릴 수 있어, 2줄로 계산하는 것을 기본으로 했습니다.</p>
+      <p class="note">와이어 상태(2026-12-26 추가): 산업안전보건기준에 관한 규칙 제166조(이음매가 있는 와이어로프 등의 사용 금지) — 양중기에 제63조 제1항 제1호를 준용: 이음매가 있는 것, 한 꼬임에서 끊어진 소선이 10% 이상인 것, 지름 감소가 공칭지름의 7%를 넘는 것, 꼬인 것, 심하게 변형·부식된 것, 열·전기충격으로 손상된 것은 사용 금지. 손상된 와이어가 버티는 힘을 절반으로 둔 것은 교육용 가정이며 실제 남은 강도는 손상 정도에 따라 다릅니다.</p>
       <p class="note">교육용 시뮬레이션입니다. 실제 인양 작업은 작업계획서와 장비·줄걸이 용구의 사용하중을 따르세요.</p>
     </div>
 
@@ -150,7 +152,7 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var SF = 5;
-  var S = { ang: 60, W: 2, legs: 2, n4: 2, mbf: 63, lift: 0, lifting: false, opening: false, state: 'ok', fall: { v: 0, a: 0, w: 0 }, broken: -1, latch: true, hx: 0, phi: 0, sw: null, unhook: false, fallH: 0, pull: 0, pk: null, hit: null, rb: 'box', rbs: null };
+  var S = { ang: 60, W: 2, legs: 2, n4: 2, mbf: 63, mbf0: 63, dmg: 1, lift: 0, lifting: false, opening: false, state: 'ok', fall: { v: 0, a: 0, w: 0 }, broken: -1, latch: true, hx: 0, phi: 0, sw: null, unhook: false, fallH: 0, pull: 0, pk: null, hit: null, rb: 'box', rbs: null };
   var RB = { L: 6, e: 0.05, mu: 0.3, W: 0.6, h: 0.16, a: 1.8, top: 4.5 };   // 철근 다발(2026-12-01, 제333조 제2항 제1호): 길이·치우침·마찰계수·무게는 가정
   var GS = { L: 1.4, e: 0.05, mu: 0.3, W: 0.4, h: 0.62, a: 0.6, top: 4.5 };   // 가스 용기 4개 묶음(2026-12-08, 제146조 제1항 제2호): 길이·치우침·마찰계수·무게는 가정
   function isGas() { return S.rb === 'gas1' || S.rb === 'gas2'; }
@@ -353,7 +355,7 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
       else if (i === S.broken) { h = p.clone().lerp(h, 0.35); }
       else if (S.state === 'fall') { s.visible = false; return; }
       placeRod(s, p, h);
-      s.userData.m.color.setHex(S.unhook ? 0xFF4D4F : i === S.broken ? 0xFF4D4F : ratio >= 1 ? 0xFF4D4F : ratio * SF >= 1 ? 0xFF9F1C : 0xC9CED6);
+      s.userData.m.color.setHex(S.dmg < 1 && i === 0 && S.state !== 'fall' ? 0x8B5A2B : S.unhook ? 0xFF4D4F : i === S.broken ? 0xFF4D4F : ratio >= 1 ? 0xFF4D4F : ratio * SF >= 1 ? 0xFF9F1C : 0xC9CED6);
     });
   }
 
@@ -381,7 +383,8 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     $('rL').innerHTML = S.latch ? '사용 <span class="badge ok">OK</span>' : '없음 <span class="badge ng">NG</span>';
     $('rLs').textContent = S.latch ? '흔들리거나 출렁여도 와이어 고리가 훅 입구로 빠지지 않습니다.' : '줄이 순간 느슨해지면 와이어 고리가 훅 입구로 빠질 수 있습니다 (제137조 위반).';
     if (S.state === 'fall' && S.unhook) { txt = '훅에서 벗겨져 자재 낙하'; cls = 'ng'; sub = '해지장치가 없어 출렁일 때 와이어가 훅에서 빠졌습니다. 높이 ' + fmt(S.fallH, 1) + 'm에서 떨어지는 속도 ' + fmt(Math.sqrt(2 * 9.81 * S.fallH), 1) + 'm/s'; }
-    else if (S.state === 'fall') { txt = '와이어 파단 · 자재 낙하'; cls = 'ng'; sub = '1줄 장력 ' + fmt(T, 1) + 'kN 이 파단하중 ' + fmt(S.mbf, 0) + 'kN 을 넘었습니다.'; }
+    else if (S.state === 'fall') { txt = '와이어 파단 · 자재 낙하'; cls = 'ng'; sub = '1줄 장력 ' + fmt(T, 1) + 'kN 이 ' + (S.dmg < 1 ? '손상된 와이어가 버티는 힘(가정) ' + fmt(S.mbf, 1) : '파단하중 ' + fmt(S.mbf, 0)) + 'kN 을 넘었습니다.' + (S.dmg < 1 ? ' 정상 와이어였다면 ' + fmt(S.mbf0, 0) + 'kN까지 버팁니다.' : ''); }
+    else if (S.dmg < 1) { txt = '사용하면 안 되는 와이어 (안전계수 ' + fmt(S.mbf / T, 1) + ')'; cls = 'ng'; sub = '꺾이거나 소선이 끊어진 와이어는 쓰면 안 됩니다. 버티는 힘을 절반(' + fmt(S.mbf, 1) + 'kN)으로 가정하면 안전계수 ' + fmt(S.mbf / T, 1) + ' — 정상이면 ' + fmt(S.mbf0 / T, 1) + '입니다.'; }
     else if (T > wll) { txt = '안전계수 부족 (' + fmt(S.mbf / T, 1) + ')'; cls = r >= 0.8 ? 'ng' : 'warn'; sub = '안전계수 5 이상이어야 합니다. 각도를 줄이거나 와이어를 굵게 하세요.'; }
     else if (S.ang > 120) { txt = '각도 기준 초과'; cls = 'warn'; sub = '장력은 사용하중 안이지만 끼인각 120°를 넘었습니다.'; }
     else if (!S.latch) { txt = '해지장치 없음'; cls = 'warn'; sub = '안전계수 ' + fmt(S.mbf / T, 1) + '이지만, 흔들리면 와이어가 훅에서 벗겨질 수 있습니다.'; }
@@ -508,9 +511,10 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     $('n4In').onchange = function () { S.n4 = parseInt(this.value, 10); update(); };
     $('dIn').onchange = function () {
       var c = this.value === 'custom'; $('customRow').hidden = !c;
-      S.mbf = c ? parseFloat($('mbfIn').value) || 63 : parseFloat(this.value); update();
+      S.mbf0 = c ? parseFloat($('mbfIn').value) || 63 : parseFloat(this.value); S.mbf = S.mbf0 * S.dmg; update();
     };
-    $('mbfIn').oninput = function () { var v = parseFloat(this.value); if (v > 0) { S.mbf = v; update(); } };
+    $('mbfIn').oninput = function () { var v = parseFloat(this.value); if (v > 0) { S.mbf0 = v; S.mbf = v * S.dmg; update(); } };
+    $('dmgIn').onchange = function () { S.dmg = parseFloat(this.value) === 0.5 ? 0.5 : 1; S.mbf = S.mbf0 * S.dmg; reset(); };
     $('bLift').onclick = function () {
       if (S.rb !== 'box') { // 철근 다발 들어올리기 (2026-12-01)
         if (S.rbs) { reset(); frameRb(); return; }
@@ -526,7 +530,7 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
       if (S.lift < 0.05) { S.lifting = true; $('bLift').textContent = '⏸ 인양 중'; }
       S.opening = !S.opening; this.textContent = S.opening ? '⏸ 멈추기' : '각도 점점 벌리기';
     };
-    $('bReset').onclick = function () { S.ang = 60; $('aIn').value = 60; S.latch = true; $('latchIn').value = '1'; S.pull = 0; $('pullIn').value = '0'; if (S.rb !== 'box') { S.rb = 'box'; $('rbIn').value = 'box'; frame(); } reset(); };
+    $('bReset').onclick = function () { S.dmg = 1; $('dmgIn').value = '1'; S.mbf = S.mbf0; S.ang = 60; $('aIn').value = 60; S.latch = true; $('latchIn').value = '1'; S.pull = 0; $('pullIn').value = '0'; if (S.rb !== 'box') { S.rb = 'box'; $('rbIn').value = 'box'; frame(); } reset(); };
     $('latchIn').onchange = function () { S.latch = this.value === '1'; reset(); };
     $('pullIn').onchange = function () { S.pull = parseFloat(this.value) || 0; reset(); };
     $('rbIn').onchange = function () {
@@ -552,7 +556,7 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
       // 무게에 비해 가는 와이어(φ10) + 각도를 점점 벌림 → 파단
       S.W = 4; $('wIn').value = 4; $('wLbl').textContent = '4.0 톤';
       S.legs = 2; $('nIn').value = '2'; $('n4In').disabled = true;
-      $('dIn').value = '44'; $('customRow').hidden = true; S.mbf = 44;
+      $('dIn').value = '44'; $('customRow').hidden = true; S.mbf0 = 44; S.dmg = 1; $('dmgIn').value = '1'; S.mbf = 44;
       S.ang = 60; $('aIn').value = 60; reset();
       S.lifting = true; $('bLift').textContent = '⏸ 인양 중';
       S.opening = true; $('bOpen').textContent = '⏸ 멈추기';
@@ -587,6 +591,8 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
       run: function (set, click) { click('bReset'); set('dIn', '63'); set('aIn', 60, 'input'); set('rbIn', 'rb1'); } },
     gasbox: { msg: '영상과 같은 조건: <b>가스 용기 4개 묶음(약 0.4톤, 가정)을 줄로 한 군데만 감아 매달기 · 묶은 곳이 무게중심에서 5cm 치우침·마찰계수 0.3(가정)</b>. 「▶ 들어올리기」를 눌러 보세요. (「자재 · 묶는 곳」을 「보관함에 담아 매달기」로 바꿔 비교해 보세요)',
       run: function (set, click) { click('bReset'); set('dIn', '63'); set('aIn', 60, 'input'); set('rbIn', 'gas1'); } },
+    wirekink: { msg: '영상과 같은 조건: <b>2.2톤 · φ12 와이어 2줄 · 끼인각 60° · 한 줄이 꺾이고 소선이 끊어진 와이어(버티는 힘 절반으로 가정)</b>. 「각도 점점 벌리기」를 눌러 보세요. (와이어 상태를 「정상」으로 바꿔 비교해 보세요)',
+      run: function (set, click) { click('bReset'); set('wIn', 2.2, 'input'); set('dIn', '63'); set('nIn', '2'); set('aIn', 60, 'input'); set('dmgIn', '0.5'); } },
     fourleg: { msg: '영상과 같은 조건: <b>8톤 · φ10 와이어 4줄, 2줄이 받는다고 계산</b>. 「▶ 들어올리기」를 눌러 보세요. (계산을 「4줄이 고르게」로 바꿔 비교해 보세요)',
       run: function (set, click) { click('bReset'); set('wIn', 8, 'input'); set('dIn', '44'); set('nIn', '4'); set('n4In', '2'); set('aIn', 60, 'input'); } }
   };
