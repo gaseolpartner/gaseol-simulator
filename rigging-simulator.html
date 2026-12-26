@@ -596,10 +596,18 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     fourleg: { msg: '영상과 같은 조건: <b>8톤 · φ10 와이어 4줄, 2줄이 받는다고 계산</b>. 「▶ 들어올리기」를 눌러 보세요. (계산을 「4줄이 고르게」로 바꿔 비교해 보세요)',
       run: function (set, click) { click('bReset'); set('wIn', 8, 'input'); set('dIn', '44'); set('nIn', '4'); set('n4In', '2'); set('aIn', 60, 'input'); } }
   };
+  function autoPlay(p) { // 안내문 「▶ …」에 적힌 버튼을 찾아 눌러 줌 — 버튼이 없는 장면(바로 시작)은 그대로 둠
+    var m = (p.msg || '').match(/「([^」]+)」[^「]*눌러/); if (!m) return;
+    var want = m[1].replace(/[▶⏸↺\s]/g, '');
+    var bs = document.querySelectorAll('button'), i, t;
+    for (i = 0; i < bs.length; i++) { t = (bs[i].textContent || '').replace(/[▶⏸↺\s]/g, ''); if (t === want && bs[i].offsetParent !== null) { setTimeout(function (b) { b.click(); }.bind(null, bs[i]), 900); return; } }
+    for (i = 0; i < bs.length; i++) { t = (bs[i].textContent || '').replace(/[▶⏸↺\s]/g, ''); if (t && t === want) { setTimeout(function (b) { b.click(); }.bind(null, bs[i]), 900); return; } }
+  }
   function go() {
-    var h = decodeURIComponent((window.GP_HASH0 || location.hash || '').replace('#', '')); window.GP_HASH0 = '';
+    var raw = decodeURIComponent((window.GP_HASH0 || location.hash || '').replace('#', '')); window.GP_HASH0 = '';
+    var parts = raw.split('&'), h = parts[0], play = parts.indexOf('play') > 0;   // #이름&play = 녹화용: 안내창 없이 버튼까지 자동으로 누름 (2026-12-26)
     var p = P[h]; if (!p) return;
-    try { p.run(set, click); toast(p.msg); } catch (e) { console.error(e); }
+    try { p.run(set, click); if (play) autoPlay(p); else toast(p.msg); } catch (e) { console.error(e); }
   }
   if (document.readyState === 'complete') setTimeout(go, 300); else window.addEventListener('load', function () { setTimeout(go, 300); });
   window.addEventListener('hashchange', go);

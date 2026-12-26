@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>추락방호망 시뮬레이터 | 가설파트너</title>
+<meta name="description" content="추락방호망을 작업면에서 너무 아래 치거나, 팽팽하게 치거나, 짧게 내밀면 어떻게 되는지 3D로 보는 안전교육 시뮬레이터. 산업안전보건기준에 관한 규칙 제42조 기준.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="gp-sim-quality.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<style>
+html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pretendard,'Malgun Gothic',sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+#app{position:fixed;left:0;right:0;bottom:0;top:40px;display:flex}
+#view{position:relative;flex:1;min-width:0;background:#15171A;overflow:hidden}
+#view canvas{display:block;width:100%;height:100%;touch-action:none}
+#panel{width:370px;flex:none;overflow-y:auto;background:#222222;border-left:1px solid #3A3A3A;padding:18px 18px 32px}
+#panel h1{font-size:20px;margin:0 0 6px;color:#FFFFFF;font-weight:800}
+#panel .lead{margin:0 0 16px;color:#BBBBBB;font-size:13.5px;line-height:1.6}
+.sec{border-top:1px solid #3A3A3A;padding-top:14px;margin-top:14px}
+.sec h2{font-size:14px;margin:0 0 10px;color:#F2B705;font-weight:800;letter-spacing:-.2px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}
+.row label{font-size:13.5px;color:#DDDDDD;flex:1}
+.row select,.row input[type=number]{width:170px;background:#1B1B1B;color:#FFFFFF;border:1px solid #444444;border-radius:8px;padding:7px 8px;font:inherit;font-size:13.5px}
+.slider{margin:6px 0 10px}
+.slider .top{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px;color:#DDDDDD}
+.slider .top b{color:#FFFFFF;font-size:16px}
+.slider input[type=range]{width:100%;accent-color:#F2B705;margin:6px 0 0}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.btn{background:#F2B705;color:#1B1B1B;border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.btn:hover{background:#D9A300}
+.btn.line{background:transparent;color:#FFFFFF;border:1px solid #555555}
+.btn.line:hover{border-color:#F2B705;color:#F2B705}
+.note{font-size:12.5px;color:#999999;line-height:1.6;margin:6px 0 0}
+.res{background:#1B1B1B;border:1px solid #3A3A3A;border-radius:12px;padding:12px 14px;margin:8px 0}
+.res .k{font-size:12.5px;color:#AAAAAA}
+.res .v{font-size:18px;font-weight:800;color:#FFFFFF;margin-top:2px}
+.res .s{font-size:12.5px;color:#BBBBBB;margin-top:3px;line-height:1.5}
+.ok{color:#4CC38A !important}.warn{color:#F2B705 !important}.ng{color:#FF6369 !important}
+.badge{display:inline-block;font-size:12px;font-weight:800;border-radius:6px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+.badge.ok{background:rgba(76,195,138,.15)}.badge.ng{background:rgba(255,99,105,.15)}.badge.warn{background:rgba(242,183,5,.15)}
+.links a{display:block;color:#F2B705;text-decoration:none;font-size:13.5px;margin:6px 0}
+.links a:hover{text-decoration:underline}
+#hud{position:absolute;left:14px;top:12px;right:14px;pointer-events:none;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.hcard{background:rgba(0,0,0,.72);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 14px;min-width:220px}
+.hcard .t{font-size:12px;color:#BBBBBB}
+.hcard .n{font-size:22px;font-weight:800;color:#FFFFFF}
+.gauge{height:10px;border-radius:6px;background:#333333;overflow:hidden;margin-top:6px}
+.gauge i{display:block;height:100%;width:0;background:#4CC38A;transition:width .15s,background .15s}
+#banner{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);background:rgba(0,0,0,.8);border:1px solid #FF6369;color:#FFFFFF;border-radius:12px;padding:12px 18px;font-weight:800;font-size:16px;display:none;text-align:center;max-width:92%;pointer-events:none}
+#banner.okb{border-color:#4CC38A}
+#hint{position:absolute;right:14px;bottom:14px;font-size:12px;color:#999999;background:rgba(0,0,0,.5);padding:6px 10px;border-radius:8px;pointer-events:none}
+@media(max-width:800px){
+  #app{flex-direction:column}
+  #view{flex:none;height:50%}
+  #panel{width:auto;flex:1;border-left:0;border-top:1px solid #3A3A3A;padding:14px 16px 28px}
+  .hcard{min-width:0;padding:8px 10px}.hcard .n{font-size:18px}
+  .hcard{flex:1}.hcard .t{font-size:11px}
+  #hint{display:none}
+  #banner{font-size:14px;bottom:10px}
+  .row select{width:150px}
+}
+</style>
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="가설파트너">
+<meta property="og:title" content="추락방호망 시뮬레이터 | 가설파트너">
+<meta property="og:description" content="추락방호망을 작업면에서 너무 아래 치거나, 팽팽하게 치거나, 짧게 내밀면 어떻게 되는지 3D로 보는 안전교육 시뮬레이터. 산업안전보건기준에 관한 규칙 제42조 기준.">
+<meta property="og:url" content="https://gaseolpartner.github.io/gaseol-simulator/fall-net-simulator.html">
+<meta property="og:image" content="https://gaseolpartner.github.io/gaseol-simulator/icons/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="gp-common.css">
+
+</head>
+<body>
+<div class="gp-topbar gp-topbar-3d"><div class="gp-topbar-inner"><div class="gp-tb-left"><a class="gp-logo gp-logo-mini" href="index.html" aria-label="가설파트너"><span class="gp-li"></span><span class="gp-lt"><b>가설파트너</b><small>GASEOL PARTNER</small></span></a><a class="gp-back" href="index.html">← 시뮬레이터 목록</a><span class="gp-tb-title gp-hide-m">추락방호망 시뮬레이터</span></div><div class="gp-tb-left"><a class="gp-hide-m" href="https://gaseolpartner.com"><span class="dot"></span>가설파트너 홈페이지 ↗</a><span class="gp-copy gp-hide-m">ⓒ Gaseolpartner.</span></div></div></div>
+
+<div id="app">
+  <div id="view">
+    <div id="hud">
+      <div class="hcard"><div class="t">추락방호망 (작업면 → 망 <span id="hDist">5</span>m)</div><div class="n" id="hA">-</div><div class="t" id="hA2">-</div></div>
+      <div class="hcard"><div class="t" id="hBt">-</div><div class="n" id="hB">-</div><div class="gauge"><i id="hG"></i></div></div>
+    </div>
+    <div id="banner"></div>
+    <div id="hint">마우스 끌기: 돌리기 · 휠: 확대</div>
+  </div>
+  <aside id="panel">
+    <h1>추락방호망 시뮬레이터</h1>
+    <p class="lead">작업발판을 설치하기 어려운 곳에는 추락방호망을 칩니다. 망을 쳤어도 위치·처짐·내민 길이가 기준에 맞지 않으면 떨어진 사람을 제대로 받지 못합니다.</p>
+
+    <div class="sec">
+      <h2>체험 선택</h2>
+      <div class="row"><select id="expIn" aria-label="체험 선택" style="width:100%">
+        <option value="dist" selected>① 망을 너무 아래에 치면? (10m 이내)</option>
+        <option value="sag">② 망을 팽팽하게 치면? (처짐 12% 이상)</option>
+        <option value="reach">③ 망이 짧게 나와 있으면? (내민 길이 3m 이상)</option></select></div>
+    </div>
+
+    <div class="sec">
+      <h2>① 해 보기</h2>
+      <div class="btns">
+        <button class="btn" id="bFall" type="button">▶ 발을 헛디뎌 떨어짐</button>
+        <button class="btn line" id="bReset" type="button">↺ 처음으로</button>
+      </div>
+      <p class="note">작업자가 슬래브 끝에서 발을 헛디뎌 바깥으로 떨어집니다. 안전대는 걸지 않은 상황입니다.</p>
+    </div>
+
+    <div class="sec">
+      <h2>② 조건</h2>
+      <div id="cDist">
+        <div class="row"><label for="dIn">작업면에서 망까지</label><select id="dIn">
+          <option value="3">3m</option><option value="5">5m</option><option value="10">10m</option><option value="12" selected>12m (기준 초과)</option></select></div>
+      </div>
+      <div id="cSag" hidden>
+        <div class="row"><label for="sIn">망의 처짐 (짧은 변 6m 기준)</label><select id="sIn">
+          <option value="12">12% — 72cm 처지게 침</option><option value="2" selected>2% — 12cm, 팽팽하게 침</option></select></div>
+      </div>
+      <div id="cReach" hidden>
+        <div class="row"><label for="rIn">벽에서 망이 나온 길이</label><select id="rIn">
+          <option value="3">3m</option><option value="1.5" selected>1.5m (기준 미달)</option></select></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2>③ 결과</h2>
+      <div class="res"><div class="k">기준 확인 (제42조 제2항)</div><div class="s" id="rChk"></div></div>
+      <div class="res"><div class="k">망에 닿을 때 속도</div><div class="v" id="rV">-</div><div class="s" id="rVs"></div></div>
+      <div class="res"><div class="k" id="rKk">-</div><div class="v" id="rK">-</div><div class="s" id="rKs"></div></div>
+      <div class="res"><div class="k">지금 상태</div><div class="v" id="rNow">-</div><div class="s" id="rNowS"></div></div>
+    </div>
+
+    <div class="sec">
+      <h2>기준</h2>
+      <p class="note">산업안전보건기준에 관한 규칙 제42조(추락의 방지) ② 작업발판을 설치하기 곤란한 경우 다음 기준에 맞는 추락방호망을 설치해야 한다. 1. 설치위치는 가능하면 작업면으로부터 가까운 지점에 설치하여야 하며, 작업면으로부터 망의 설치지점까지의 수직거리는 10미터를 초과하지 아니할 것 2. 추락방호망은 수평으로 설치하고, 망의 처짐은 짧은 변 길이의 12퍼센트 이상이 되도록 할 것 3. 건축물 등의 바깥쪽으로 설치하는 경우 추락방호망의 내민 길이는 벽면으로부터 3미터 이상 되도록 할 것. ③ 한국산업표준에서 정하는 성능기준에 적합한 추락방호망을 사용하여야 한다.</p>
+      <p class="note">교육용 단순화(모두 가정): 작업자 75kg. ① 망은 작업면에서 10m 떨어진 사람을 받는 힘(약 7.4kJ)까지 버틴다고 보고, 그보다 크면 찢어진다고 둠. ② 몸에 걸리는 충격 = (떨어진 높이 + 멈추는 거리) ÷ 멈추는 거리, 멈추는 거리 = 처짐 + 망이 더 늘어나는 30cm(평균값, 실제 순간 값은 더 큼). ③ 헛디디며 바깥으로 1.8m/s로 몸이 나간다고 봄(①②는 0.6m/s). 실제 성능은 한국산업표준 인증 제품 기준을 따르세요.</p>
+      <p class="note">교육용 시뮬레이션입니다. 실제 설치는 작업계획서와 제품 설명서를 따르세요.</p>
+    </div>
+
+    <div class="sec links">
+      <h2>더 알아보기</h2>
+      <a href="quiz.html">✅ 체험 확인 퀴즈 5문항 · 확인서 받기 →</a>
+      <a href="harness-simulator.html">안전대 추락 시뮬레이터 →</a>
+      <a href="debris-net-simulator.html">낙하물 방지망 시뮬레이터 →</a>
+    </div>
+  </aside>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var G = 9.81, KG = 75, NET_Y = 3, SHORT = 6, EXTRA = 0.3, E_CAP = KG * G * 10, VX = 1.8, X0 = -0.3, NW = 6;
+  var S = { mode: 'dist', dist: 12, sag: 2, reach: 1.5, state: 'idle', y: 0, x: X0, vy: 0, vx: 0, rz: 0, dip: 0, dv: 0, tear: false, t: 0 };
+
+  // ---------- 계산 (교육용 단순화) ----------
+  function dist() { return S.mode === 'dist' ? S.dist : 5; }
+  function sagM() { return (S.mode === 'sag' ? S.sag : 12) / 100 * SHORT; }
+  function reachM() { return S.mode === 'reach' ? S.reach : 3; }
+  function H() { return NET_Y + dist(); }
+  function vx() { return S.mode === 'reach' ? VX : 0.6; }   // ①② 는 망 가운데쯤으로 떨어지게 (가정)
+  function calc() {
+    var h = dist(), v = Math.sqrt(2 * G * h), E = KG * G * h, stop = sagM() + EXTRA, g = (h + stop) / stop;
+    var tN = Math.sqrt(2 * h / G), land = vx() * tN + 0.35, miss = land > reachM();
+    var tears = S.mode === 'dist' && E > E_CAP + 1;
+    return { h: h, v: v, E: E, stop: stop, g: g, land: land, miss: miss, tears: tears, fallV: Math.sqrt(2 * G * H()) };
+  }
+
+  // ---------- 3D ----------
+  var scene, camera, renderer, controls, clock, world, man, body, legL, legR, armL, armR, net, netBase, M = {};
+  var UP = new THREE.Vector3(0, 1, 0), _d = new THREE.Vector3();
+  function V3(x, y, z) { return new THREE.Vector3(x, y, z); }
+  function mat(c, o) { return new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.6, metalness: 0.2 }, o || {})); }
+  function rodMesh(r, m) { return new THREE.Mesh(new THREE.CylinderGeometry(r, r, 1, 10), m); }
+  function setRod(o, a, b) {
+    _d.subVectors(b, a); var L = _d.length() || 1e-4;
+    o.position.copy(a).addScaledVector(_d, 0.5); o.scale.set(1, L, 1); o.quaternion.setFromUnitVectors(UP, _d.clone().multiplyScalar(1 / L)); return o;
+  }
+  function box(w, h, d, m, x, y, z) { var o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); return o; }
+  function person() {
+    var g = new THREE.Group(), b = new THREE.Group(); g.add(b);
+    var lL = new THREE.Group(), lR = new THREE.Group(), aL = new THREE.Group(), aR = new THREE.Group();
+    lL.position.set(-0.11, 0.86, 0); lR.position.set(0.11, 0.86, 0);
+    lL.add(box(0.15, 0.84, 0.17, M.pants, 0, -0.42, 0)); lR.add(box(0.15, 0.84, 0.17, M.pants, 0, -0.42, 0));
+    lL.add(box(0.15, 0.08, 0.28, M.boot, 0, -0.82, 0.05)); lR.add(box(0.15, 0.08, 0.28, M.boot, 0, -0.82, 0.05));
+    b.add(lL); b.add(lR);
+    b.add(box(0.42, 0.58, 0.24, M.vest, 0, 1.15, 0));
+    aL.position.set(-0.27, 1.40, 0); aR.position.set(0.27, 1.40, 0);
+    aL.add(box(0.11, 0.6, 0.12, M.vest, 0, -0.3, 0)); aR.add(box(0.11, 0.6, 0.12, M.vest, 0, -0.3, 0));
+    b.add(aL); b.add(aR);
+    var head = new THREE.Mesh(new THREE.SphereGeometry(0.115, 16, 12), M.skin); head.position.set(0, 1.56, 0); b.add(head);
+    var hm = new THREE.Mesh(new THREE.SphereGeometry(0.135, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), M.helm); hm.position.set(0, 1.6, 0); b.add(hm);
+    return { g: g, b: b, lL: lL, lR: lR, aL: aL, aR: aR };
+  }
+  function init() {
+    var view = $('view');
+    renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    renderer.setClearColor(0x15171A); view.insertBefore(renderer.domElement, view.firstChild);
+    scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x15171A, 40, 110);
+    camera = new THREE.PerspectiveCamera(45, 1, 0.05, 200);
+    controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.495; controls.minDistance = 2; controls.maxDistance = 60;
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x30343a, 0.85));
+    var dl = new THREE.DirectionalLight(0xffffff, 0.75); dl.position.set(8, 20, 10); scene.add(dl);
+    var ground = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.MeshStandardMaterial({ color: 0x2A2D31, roughness: 1 }));
+    ground.rotation.x = -Math.PI / 2; scene.add(ground);
+    var gh = new THREE.GridHelper(30, 30, 0x3A3E44, 0x30343A); gh.position.y = 0.005; scene.add(gh);
+    M = { slab: mat(0x8E959C, { metalness: 0.05, roughness: 0.9 }), slabE: mat(0x6F757C, { metalness: 0.05, roughness: 0.9 }), steel: mat(0xF2B705, { metalness: 0.3 }),
+      net: new THREE.MeshBasicMaterial({ color: 0x4CC38A, wireframe: true }), netNg: new THREE.MeshBasicMaterial({ color: 0xFF6369, wireframe: true }),
+      vest: mat(0xFF7A1A, { metalness: 0 }), pants: mat(0x2F3A4A, { metalness: 0 }), boot: mat(0x1A1A1A, { metalness: 0 }), skin: mat(0xE0B990, { metalness: 0 }),
+      helm: mat(0xF2B705, { metalness: 0.1 }), mark: mat(0xFF6369, { metalness: 0, transparent: true, opacity: 0.5 }) };
+    var p = person(); man = p.g; body = p.b; legL = p.lL; legR = p.lR; armL = p.aL; armR = p.aR; scene.add(man);
+    clock = new THREE.Clock();
+    build(); resize(); window.addEventListener('resize', resize);
+    if (window.ResizeObserver) new ResizeObserver(resize).observe(view);
+  }
+  function build() {
+    if (world) { scene.remove(world); world.traverse(function (o) { if (o.geometry) o.geometry.dispose(); }); }
+    world = new THREE.Group(); scene.add(world);
+    var h = H(), L = reachM(), i;
+    world.add(box(6, h, 8, M.slab, -3, h / 2, 0));                                   // 건물 (슬래브 끝 = x 0)
+    for (i = 1; i * 3 < h; i++) world.add(box(6.02, 0.04, 8.02, M.slabE, -3, i * 3, 0));
+    // 망 받침 (벽에서 바깥으로 내민 까치발 + 바깥 테두리)
+    [-NW / 2, NW / 2].forEach(function (z) {
+      world.add(setRod(rodMesh(0.035, M.steel), V3(0, NET_Y, z), V3(L, NET_Y, z)));
+      world.add(setRod(rodMesh(0.03, M.steel), V3(0, NET_Y - 1.2, z), V3(L * 0.75, NET_Y, z)));
+    });
+    world.add(setRod(rodMesh(0.03, M.steel), V3(L, NET_Y, -NW / 2), V3(L, NET_Y, NW / 2)));
+    // 망 (가운데가 처진 모양)
+    var geo = new THREE.PlaneGeometry(L, NW, Math.max(6, Math.round(L * 6)), 36); geo.rotateX(-Math.PI / 2); geo.translate(L / 2, NET_Y, 0);
+    var pos = geo.attributes.position, s = sagM(), short = Math.min(L, NW);
+    netBase = new Float32Array(pos.array.length);
+    for (i = 0; i < pos.count; i++) {
+      var x = pos.getX(i), z = pos.getZ(i), u = x / L, w = (z + NW / 2) / NW;
+      pos.setY(i, NET_Y - s * (short / SHORT) * 16 * u * (1 - u) * w * (1 - w));
+    }
+    netBase.set(pos.array); pos.needsUpdate = true;
+    net = new THREE.Mesh(geo, M.net); world.add(net);
+    if (S.mode === 'dist') world.add(box(0.06, 0.06, 0.06, M.mark, 0, NET_Y, 0));
+    frame();
+  }
+  function deformNet() {
+    var pos = net.geometry.attributes.position, i, cx = Math.max(0.3, Math.min(S.x + 0.85 * Math.sin(S.rz), reachM() - 0.3));   // 몸 가운데
+    for (i = 0; i < pos.count; i++) {
+      var bx = netBase[i * 3], by = netBase[i * 3 + 1], bz = netBase[i * 3 + 2];
+      var r2 = (bx - cx) * (bx - cx) + bz * bz, f = Math.exp(-r2 / 1.2);
+      pos.setY(i, by - S.dip * f);
+      if (S.tear && r2 < 0.5) pos.setY(i, by - 0.6 * Math.sqrt(Math.max(0, 0.5 - r2)) - S.dip * f);
+    }
+    pos.needsUpdate = true;
+  }
+  function resize() {
+    var v = $('view'), w = v.clientWidth, h = v.clientHeight; if (!w || !h) return;
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); frame();
+  }
+  function frame() {
+    if (!camera) return;
+    var h = H(), a = camera.aspect, needV = h + 2.5, needW = 8;
+    var d = Math.max(needV / 0.828, needW / (0.828 * a)) * 1.25, ty = (h + 1.5) / 2 - 1.4;   // 바닥(떨어진 곳)이 아래 알림창 위로 보이게
+    controls.target.set(1.2, ty, 0); camera.position.set(1.2 + d * 0.55, ty + d * 0.15, d * 0.82); controls.update();
+  }
+
+  // ---------- 화면 ----------
+  function fmt(n, d) { return n.toLocaleString('ko-KR', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  function badge(ok) { return ' <span class="badge ' + (ok ? 'ok">OK' : 'ng">NG') + '</span>'; }
+  function update() {
+    var c = calc(), gi = $('hG'), r;
+    $('cDist').hidden = S.mode !== 'dist'; $('cSag').hidden = S.mode !== 'sag'; $('cReach').hidden = S.mode !== 'reach';
+    $('hDist').textContent = c.h;
+    $('hA').textContent = S.mode === 'dist' ? '망까지 ' + c.h + 'm' : S.mode === 'sag' ? '처짐 ' + (S.mode === 'sag' ? S.sag : 12) + '%' : '내민 길이 ' + fmt(reachM(), 1).replace(/\.0$/, '') + 'm';
+    $('hA2').textContent = '처짐 ' + fmt(sagM() * 100, 0) + 'cm · 내민 길이 ' + fmt(reachM(), 1).replace(/\.0$/, '') + 'm';
+    $('rChk').innerHTML = ['작업면→망 ' + c.h + 'm (10m 이하)' + badge(c.h <= 10), '처짐 ' + fmt(sagM() / SHORT * 100, 0) + '% (짧은 변의 12% 이상)' + badge(sagM() / SHORT >= 0.12 - 1e-6),
+      '내민 길이 ' + fmt(reachM(), 1).replace(/\.0$/, '') + 'm (3m 이상)' + badge(reachM() >= 3)].join('<br>');
+    $('rV').textContent = fmt(c.v, 1) + ' m/s (시속 약 ' + fmt(c.v * 3.6, 0) + 'km)'; $('rVs').textContent = c.h + 'm 떨어진 뒤 · 공기저항 무시';
+    if (S.mode === 'dist') {
+      $('hBt').textContent = '망이 받는 에너지 / 버티는 에너지(가정)'; $('hB').textContent = fmt(c.E / 1000, 1) + ' / ' + fmt(E_CAP / 1000, 1) + ' kJ';
+      r = c.E / E_CAP; $('rKk').textContent = '망이 받는 에너지'; $('rK').textContent = fmt(c.E / 1000, 1) + ' kJ'; $('rK').className = 'v ' + (c.tears ? 'ng' : '');
+      $('rKs').textContent = '75kg × 9.81 × ' + c.h + 'm · 망은 10m 낙하(' + fmt(E_CAP / 1000, 1) + 'kJ)까지 받는다고 가정 → ' + (c.tears ? '넘어서 찢어짐' : '받아 냄');
+    } else if (S.mode === 'sag') {
+      $('hBt').textContent = '몸에 걸리는 충격 (몸무게의 몇 배)'; $('hB').textContent = '약 ' + fmt(c.g, 0) + '배';
+      r = c.g / 10; $('rKk').textContent = '몸에 걸리는 충격 (평균, 교육용 계산)'; $('rK').textContent = '몸무게의 약 ' + fmt(c.g, 0) + '배'; $('rK').className = 'v ' + (S.sag < 12 ? 'ng' : '');
+      $('rKs').textContent = '(떨어진 ' + c.h + 'm + 멈추는 거리 ' + fmt(c.stop, 2) + 'm) ÷ ' + fmt(c.stop, 2) + 'm. 멈추는 거리가 짧을수록 몸에 걸리는 충격이 커집니다.';
+    } else {
+      $('hBt').textContent = '몸이 망 높이에 닿는 곳 / 망 끝'; $('hB').textContent = fmt(c.land, 1) + ' / ' + fmt(reachM(), 1) + ' m';
+      r = c.land / reachM() / 2; $('rKk').textContent = '벽에서 몸이 떨어지는 거리'; $('rK').textContent = fmt(c.land, 1) + ' m'; $('rK').className = 'v ' + (c.miss ? 'ng' : '');
+      $('rKs').textContent = '바깥으로 1.8m/s(가정) × ' + fmt(Math.sqrt(2 * c.h / G), 2) + '초 + 몸 폭 → 망 끝 ' + fmt(reachM(), 1) + 'm ' + (c.miss ? '바깥으로 떨어짐' : '안에 떨어짐');
+    }
+    gi.style.width = Math.min(100, r * 100) + '%'; gi.style.background = r >= 1 ? '#FF6369' : r > 0.7 ? '#F2B705' : '#4CC38A';
+    refreshNow();
+  }
+  function refreshNow() {
+    var c = calc(), txt, cls, sub = '', b = $('banner'), st = S.state;
+    if (st === 'fall') { txt = '떨어지는 중'; cls = 'warn'; }
+    else if (st === 'held' && S.mode === 'sag' && S.sag < 12) { txt = '망에 걸렸지만 큰 충격'; cls = 'ng'; sub = '팽팽한 망은 ' + fmt(c.stop, 2) + 'm 만에 멈춰 몸무게의 약 ' + fmt(c.g, 0) + '배 충격이 걸렸습니다(교육용 계산). 12% 처지게 치면 약 ' + fmt((c.h + 0.72 + EXTRA) / (0.72 + EXTRA), 0) + '배로 줄어듭니다.'; }
+    else if (st === 'held') { txt = '추락방호망이 받아 냄'; cls = 'ok'; sub = c.h + 'm 떨어졌지만 망이 ' + fmt(c.stop, 2) + 'm 늘어나며 받았습니다. 몸에 걸린 충격은 몸무게의 약 ' + fmt(c.g, 0) + '배(교육용 계산).'; }
+    else if (st === 'ground' && c.tears) { txt = '망이 찢어져 바닥까지 추락'; cls = 'ng'; sub = '망까지 ' + c.h + 'm를 떨어져 ' + fmt(c.E / 1000, 1) + 'kJ로 부딪혀, 버티는 에너지(가정 ' + fmt(E_CAP / 1000, 1) + 'kJ)를 넘었습니다. 망은 작업면에서 10m 이내에 쳐야 합니다.'; }
+    else if (st === 'ground' && c.miss) { txt = '망 바깥으로 떨어져 추락'; cls = 'ng'; sub = '몸이 벽에서 ' + fmt(c.land, 1) + 'm 나가 떨어졌는데 망은 ' + fmt(reachM(), 1) + 'm만 나와 있었습니다. 바깥쪽 망은 벽면에서 3m 이상 내밀어야 합니다.'; }
+    else { txt = '대기 중'; cls = 'ok'; sub = '「▶ 발을 헛디뎌 떨어짐」을 눌러 보세요.'; }
+    $('rNow').textContent = txt; $('rNow').className = 'v ' + cls; $('rNowS').textContent = sub;
+    if (st === 'held' && cls === 'ok') { b.className = 'okb'; b.style.display = 'block'; b.textContent = '✔ 추락방호망이 받아 냄 — ' + c.h + 'm'; }
+    else if (st === 'held') { b.className = ''; b.style.display = 'block'; b.textContent = '⚠ 팽팽한 망 — 몸무게의 약 ' + fmt(c.g, 0) + '배 충격'; }
+    else if (st === 'ground') { b.className = ''; b.style.display = 'block'; b.textContent = '⚠ ' + txt + ' — 높이 ' + fmt(H(), 0) + 'm'; }
+    else b.style.display = 'none';
+  }
+  function setState(s) { S.state = s; refreshNow(); }
+
+  // ---------- 움직임 ----------
+  function still() { legL.rotation.x = legR.rotation.x = armL.rotation.x = armR.rotation.x = 0; }
+  function step(dt) {
+    if (S.state !== 'fall') return;
+    var c = calc(), h = H();
+    if (S.x < 0.15 && S.y === 0) { S.x += 1.2 * dt; S.rz = Math.min(0.4, S.rz + 1.5 * dt); return; }
+    S.vy += G * dt; S.y += S.vy * dt; S.x += vx() * dt * (S.dip > 0 ? 0.2 : 1); if (S.tear) S.x = Math.min(S.x, reachM() * 0.5);
+    S.rz = Math.min(Math.PI / 2, S.rz + 1.3 * dt);
+    armL.rotation.x = armR.rotation.x = -Math.min(2.6, S.y);
+    var bodyY = h - S.y, netY = NET_Y - sagM() * 0.6;
+    var onNet = !c.miss && S.x < reachM() - 0.1, man0 = 0;
+    if (onNet && !S.tear && bodyY <= netY) { // 망에 닿음
+      if (c.tears) { S.tear = true; S.vy *= 0.6; M.net && (net.material = M.netNg); }
+      else { // 멈추는 거리 동안 일정하게 감속
+        var stop = c.stop - sagM() * 0.6, v0 = Math.sqrt(2 * G * c.h), dec = v0 * v0 / (2 * Math.max(0.05, stop)) + G;
+        S.vy = Math.max(0, S.vy - dec * dt); S.dip = Math.min(c.stop, netY - bodyY + sagM() * 0.6);
+        if (S.vy <= 0) { S.vy = 0; S.rz = Math.PI / 2; setState('held'); }
+      }
+    }
+    if (S.tear) S.dip = Math.min(0.9, S.dip + 2 * dt);
+    if (bodyY <= 0.15) { S.y = h - 0.15; S.rz = Math.PI / 2; still(); armL.rotation.x = armR.rotation.x = -2.6; setState('ground'); }
+  }
+  function place() {
+    man.rotation.set(0, Math.PI / 2, 0);
+    man.position.set(S.state === 'idle' ? X0 : S.x, H() - S.y + (S.dip > 0 && !S.tear ? 0.14 : 0), 0.4);   // 망 위에 눕게 살짝 올림
+    body.rotation.set(S.rz, 0, 0);
+    deformNet();
+  }
+  function animate() {
+    requestAnimationFrame(animate);
+    var dt = Math.min(clock.getDelta(), 0.1), n = Math.ceil(dt / 0.01), i;
+    for (i = 0; i < n; i++) step(dt / n);
+    place(); controls.update(); renderer.render(scene, camera);
+  }
+  function reset() { S.state = 'idle'; S.y = 0; S.x = X0; S.vy = 0; S.rz = 0; S.dip = 0; S.tear = false; if (net) net.material = M.net; still(); update(); }
+  function bind() {
+    $('expIn').onchange = function () { S.mode = ['dist', 'sag', 'reach'].indexOf(this.value) >= 0 ? this.value : 'dist'; build(); reset(); };
+    $('dIn').onchange = function () { S.dist = parseFloat(this.value) || 12; build(); reset(); };
+    $('sIn').onchange = function () { S.sag = parseFloat(this.value) === 12 ? 12 : 2; build(); reset(); };
+    $('rIn').onchange = function () { S.reach = parseFloat(this.value) === 3 ? 3 : 1.5; build(); reset(); };
+    $('bFall').onclick = function () { reset(); setState('fall'); };
+    $('bReset').onclick = function () { $('dIn').value = '12'; $('sIn').value = '2'; $('rIn').value = '1.5'; S.dist = 12; S.sag = 2; S.reach = 1.5; build(); reset(); };
+  }
+  window.GPNet = { S: S, calc: calc, update: update };
+  bind(); init(); reset(); animate();
+})();
+</script>
+<script>
+/* 쇼츠 영상과 같은 조건으로 열기: 주소 끝 #이름 (예: …html#netlow). #이름&play 는 녹화용 자동 재생 — 2026-12 */
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function set(id, v, ev) { var e = $(id); if (!e) return; e.value = String(v); e.dispatchEvent(new Event(ev || 'change')); }
+  function click(id) { var e = $(id); if (e) e.click(); }
+  function toast(t) {
+    var d = document.createElement('div');
+    d.setAttribute('role', 'status');
+    d.style.cssText = 'position:fixed;left:12px;right:12px;top:70px;margin:0 auto;width:max-content;max-width:min(560px,calc(100vw - 24px));z-index:9999;background:#1B1B1B;color:#fff;border:2px solid #F2B705;border-radius:12px;padding:12px 16px;font:600 14px/1.5 Pretendard,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.5);cursor:pointer';
+    d.innerHTML = '🎬 ' + t + ' <span style="color:#8a8f96;font-weight:500">(눌러서 닫기)</span>';
+    d.onclick = function () { d.remove(); };
+    document.body.appendChild(d); setTimeout(function () { if (d.parentNode) d.remove(); }, 9000);
+  }
+  var P = {
+    netlow: { msg: '영상과 같은 조건: <b>작업면에서 12m 아래에 친 추락방호망 (기준 10m 이내)</b>. 「▶ 발을 헛디뎌 떨어짐」을 눌러 보세요. (거리를 10m로 바꿔 비교해 보세요)',
+      run: function (set, click) { click('bReset'); set('expIn', 'dist'); set('dIn', '12'); } },
+    nettight: { msg: '영상과 같은 조건: <b>작업면에서 5m · 처짐 2%로 팽팽하게 친 망 (기준 12% 이상)</b>. 「▶ 발을 헛디뎌 떨어짐」을 눌러 보세요. (처짐을 12%로 바꿔 비교해 보세요)',
+      run: function (set, click) { click('bReset'); set('expIn', 'sag'); set('sIn', '2'); } },
+    netshort: { msg: '영상과 같은 조건: <b>작업면에서 5m · 벽에서 1.5m만 나온 망 (기준 3m 이상)</b>. 「▶ 발을 헛디뎌 떨어짐」을 눌러 보세요. (내민 길이를 3m로 바꿔 비교해 보세요)',
+      run: function (set, click) { click('bReset'); set('expIn', 'reach'); set('rIn', '1.5'); } }
+  };
+  function autoPlay(p) {
+    var m = (p.msg || '').match(/「([^」]+)」[^「]*눌러/); if (!m) return;
+    var want = m[1].replace(/[▶⏸↺\s]/g, ''), bs = document.querySelectorAll('button'), i;
+    for (i = 0; i < bs.length; i++) if ((bs[i].textContent || '').replace(/[▶⏸↺\s]/g, '') === want) { setTimeout(function (b) { b.click(); }.bind(null, bs[i]), 900); return; }
+  }
+  function go() {
+    var raw = decodeURIComponent((window.GP_HASH0 || location.hash || '').replace('#', '')); window.GP_HASH0 = '';
+    var parts = raw.split('&'), h = parts[0], play = parts.indexOf('play') > 0;
+    var p = P[h]; if (!p) return;
+    try { p.run(set, click); if (play) autoPlay(p); else toast(p.msg); } catch (e) { console.error(e); }
+  }
+  if (document.readyState === 'complete') setTimeout(go, 300); else window.addEventListener('load', function () { setTimeout(go, 300); });
+  window.addEventListener('hashchange', go);
+  window.GPPresets = P;
+})();
+</script>
+<script>(function(){var y=new Date().getFullYear();document.querySelectorAll('.gp-year').forEach(function(e){e.textContent=y});})();</script>
+</body>
+</html>
