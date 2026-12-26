@@ -260,6 +260,7 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
       <div class="slider big"><div class="top"><span>작업자가 미는(당기는) 힘</span><b id="mFLbl">0 N</b></div><input type="range" id="mFIn" min="0" max="400" step="5" value="0"></div>
       <p class="note" style="margin-top:0">천장 드릴 작업, 배관을 당기기, 벽을 밀기 같은 반력입니다. 100N ≈ 10kg을 옆으로 미는 힘.</p>
       <div class="btns">
+        <button class="btn" id="mRamp" type="button">▶ 점점 세게 밀기</button>
         <button class="btn line" id="mEx" type="button">위험 예시 보기</button>
         <button class="btn line" id="mReset" type="button">↺ 처음으로</button>
       </div>
@@ -269,6 +270,7 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
       <div class="slider"><div class="top"><span>단수 (1단 1.7m)</span><b id="mLLbl">2단</b></div><input type="range" id="mLIn" min="1" max="6" step="1" value="2"></div>
       <div class="row"><label for="mLock">바퀴 잠금</label><select id="mLock"><option value="1">잠금</option><option value="0">안 잠금</option></select></div>
       <div class="row"><label for="mOut">아웃트리거</label><select id="mOut"><option value="1">설치</option><option value="0">설치 안 함</option></select></div>
+      <div class="row"><label for="mLad">작업발판 위 사다리</label><select id="mLad"><option value="0">안 씀</option><option value="1">사다리(1.2m) 놓고 올라섬</option></select></div>
       <div class="row"><label for="mPpl">작업자 수 (1인 75kg 가정)</label><select id="mPpl"><option>1</option><option>2</option><option>3</option></select></div>
       <div class="slider"><div class="top"><span>발판 위 자재</span><b id="mMLbl">0 kg</b></div><input type="range" id="mMIn" min="0" max="300" step="10" value="0"></div>
       <div class="slider"><div class="top"><span>작업자 위치 (가운데 → 난간 쪽)</span><b id="mELbl">가운데</b></div><input type="range" id="mEIn" min="0" max="100" step="5" value="0"></div>
@@ -281,6 +283,8 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
       <div class="res"><div class="k">지금 상태</div><div class="v" id="mNow">-</div><div class="s" id="mNows"></div></div>
       <p class="note">넘어지려는 힘 = 미는 힘 × (발판 높이 + 1m) · 버티는 힘 = 무게 × 넘어지는 쪽 모서리까지 거리<br>가정: 밑변 1.2m × 1.8m, 비계 자중 약 50kg/단, 아웃트리거는 양쪽으로 0.6m씩 넓힘. 제품마다 다르니 실제는 제조사 사용설명서를 따르세요.</p>
       <p class="note">높이 4배·적재 250kg·바퀴 잠금·아웃트리거·안전난간은 이동식 비계 안전 기준(산업안전보건기준에 관한 규칙 제68조 및 KOSHA 지침)에 나오는 내용입니다.</p>
+      <p class="note">제68조(이동식비계) 원문 요지: 1. 바퀴는 브레이크·쐐기 등으로 고정한 다음 비계 일부를 견고한 시설물에 고정하거나 아웃트리거를 설치 3. 최상부 작업 시 안전난간 설치 4. 작업발판은 항상 수평, 안전난간을 딛거나 받침대·사다리를 사용하여 작업하지 않도록 할 것 5. 작업발판 최대적재하중 250kg 이하. (높이 4배는 KOSHA 지침의 권고)</p>
+      <p class="note">사다리 위 작업(2026-12-26 추가, 교육용 가정): 사다리 1.2m·8kg, 사다리 위에서 버틸 수 있는 발 폭 30cm(축까지 15cm), 손 높이는 발에서 1.45m. 미는 힘의 반대 힘이 몸을 뒤로 밉니다. 발이 난간(1m)보다 높아 난간이 몸을 막지 못합니다.</p>
     </div>
     <div class="sec links">
       <h2>더 알아보기</h2>
@@ -1023,15 +1027,18 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
   // 3) 이동식 비계
   // =====================================================================
   var MB = { B: 1.2, Lz: 1.8, fh: 1.7, kgPerLv: 50, outReach: 0.6 };
-  var MT = { lv: 2, lock: true, out: true, ppl: 1, mat: 0, e: 0, F: 0, state: 'ok', a: 0, w: 0, x: 0 };
+  var MT = { lv: 2, lock: true, out: true, lad: false, ppl: 1, mat: 0, e: 0, F: 0, state: 'ok', a: 0, w: 0, x: 0, mf: null };
+  var LAD = { h: 1.2, kg: 8, half: 0.15, hand: 1.45 };   // 발판 위 사다리 — 교육용 가정 (2026-12-26)
   var MA = null, MO = null;
   function mobCalc() {
     var hp = MT.lv * MB.fh, beff = MT.out ? MB.B + 2 * MB.outReach : MB.B;
     var Wt = (MB.kgPerLv * MT.lv + 30) * 9.81 / 1000, Wm = MT.mat * 9.81 / 1000, Wp = MT.ppl * 75 * 9.81 / 1000;
     var ex = MT.e * (MB.B / 2 - 0.15);
     var Mr = (Wt + Wm) * beff / 2 + Wp * (beff / 2 - ex);
-    var arm = hp + 1.0, Mot = MT.F / 1000 * arm;
-    return { hp: hp, beff: beff, Mr: Mr, Mot: Mot, r: Mot / Math.max(Mr, 1e-6), Fmax: Mr / arm * 1000, load: MT.ppl * 75 + MT.mat, ex: ex };
+    var arm = hp + 1.0 + (MT.lad ? LAD.h : 0), Mot = MT.F / 1000 * arm;
+    if (MT.lad) Mr += LAD.kg * 9.81 / 1000 * (beff / 2 - ex);
+    var Fman = MT.lad ? (75 + LAD.kg) * 9.81 * LAD.half / (LAD.h + LAD.hand) : Infinity;   // 사다리 위 몸이 뒤로 넘어가는 힘
+    return { hp: hp, beff: beff, Mr: Mr, Mot: Mot, r: Mot / Math.max(Mr, 1e-6), Fmax: Mr / arm * 1000, load: MT.ppl * 75 + MT.mat + (MT.lad ? LAD.kg : 0), ex: ex, Fman: Fman };
   }
   function mobBuild() {
     dispose(MO && MO.root);
@@ -1068,20 +1075,25 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
       g.add(box(0.12, 0.03, 0.12, M.out, x + sx * MB.outReach, 0.015, z + sz * 0.35));
     }); });
     // 작업자
-    var py = y0 + hp + 0.06, people = [];
+    var py = y0 + hp + 0.06, people = [], ladder = null;
+    if (MT.lad) { // A형 사다리 (발판 위)
+      ladder = new THREE.Group(); var lm = MA.M.out;
+      [-1, 1].forEach(function (sx) { [-0.2, 0.2].forEach(function (z) { ladder.add(rod(V3(sx * 0.32, 0, z), V3(sx * 0.06, LAD.h, z), 0.016, lm, 6)); }); for (var k = 1; k <= 3; k++) { var yy = LAD.h * k / 4; ladder.add(rod(V3(sx * (0.32 - 0.26 * k / 4), yy, -0.2), V3(sx * (0.32 - 0.26 * k / 4), yy, 0.2), 0.012, lm, 6)); } });
+      ladder.add(box(0.16, 0.03, 0.44, lm, 0, LAD.h, 0)); ladder.position.set(c.ex, py, 0); g.add(ladder);
+    }
     for (i = 0; i < MT.ppl; i++) {
       var p = new THREE.Group();
       p.add(rod(V3(0, 0, 0), V3(0, 0.85, 0), 0.11, M.body)); p.add(rod(V3(0, 0.85, 0), V3(0, 1.4, 0), 0.16, M.body));
       var head = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 12), M.skin); head.position.y = 1.55; p.add(head);
       var hel = new THREE.Mesh(new THREE.SphereGeometry(0.125, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), M.helm); hel.position.y = 1.58; p.add(hel);
       p.add(rod(V3(0.05, 1.3, 0), V3(0.5, 1.45, 0), 0.04, M.body));
-      p.position.set(c.ex, py, (i - (MT.ppl - 1) / 2) * 0.45); g.add(p); people.push(p);
+      p.position.set(c.ex, py + (MT.lad && i === 0 ? LAD.h + 0.015 : 0), (i - (MT.ppl - 1) / 2) * 0.45); g.add(p); people.push(p);
     }
     if (MT.mat > 0) { var mb = box(0.5, 0.1 + MT.mat / 600, 0.4, M.matl, -B / 2 + 0.35, py + (0.1 + MT.mat / 600) / 2, Lz / 2 - 0.3); g.add(mb); }
-    var arrow = new THREE.ArrowHelper(V3(1, 0, 0), V3(c.ex + 0.55, py + 1.45, 0), 1, 0xFF6369, 0.25, 0.15);
+    var arrow = new THREE.ArrowHelper(V3(1, 0, 0), V3(c.ex + 0.55, py + 1.45 + (MT.lad ? LAD.h : 0), 0), 1, 0xFF6369, 0.25, 0.15);
     g.add(arrow);
-    MO = { root: root, mover: mover, pivot: pivot, g: g, arrow: arrow, beff: c.beff };
-    MT.a = 0; MT.w = 0; MT.x = 0; MT.state = 'ok';
+    MO = { root: root, mover: mover, pivot: pivot, g: g, arrow: arrow, beff: c.beff, man: people[0], py: py };
+    MT.a = 0; MT.w = 0; MT.x = 0; MT.state = 'ok'; MT.mf = null; MT.hit = false;
     // 넘어진 뒤 모습(+x 쪽)까지 보이게
     var d = (hp + 9) / Math.min(1, MA.camera.aspect * 0.95);
     MA.controls.target.set(hp * 0.35, hp * 0.4, 0);
@@ -1101,8 +1113,9 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     $('mH1').textContent = fmt(c.hp, 1) + ' m'; $('mH1s').textContent = '적재 ' + c.load + 'kg';
     $('mH2').textContent = fmt(c.r * 100, 0) + ' %'; gaugeSet($('mHG'), c.r);
     var t, cls, sub;
-    if (MT.state === 'falling' || MT.state === 'down') { t = '이동식 비계 전도'; cls = 'ng'; sub = '미는 힘 ' + MT.F + 'N 이 버티는 힘(' + fmt(c.Fmax, 0) + 'N)을 넘었습니다.'; banner('mBan', '⚠ 이동식 비계 전도 — ' + (MT.out ? '' : '아웃트리거 없음, ') + '높이 ' + fmt(c.hp, 1) + 'm'); }
-    else if (!MT.lock && MT.F > 20) { t = '바퀴가 굴러감'; cls = 'ng'; sub = '바퀴를 잠그지 않아 미는 힘에 비계가 밀려갑니다. 작업자 추락 위험.'; banner('mBan', '⚠ 바퀴 잠금 안 함 — 비계가 밀려갑니다'); }
+    if (MT.state === 'manfall' || MT.state === 'mandown') { t = '사다리 위에서 난간 밖으로 추락'; cls = 'ng'; sub = '미는 힘 ' + MT.F + 'N의 반대 힘이 몸을 뒤로 밀었습니다. 사다리 위에서 버티는 힘은 약 ' + fmt(c.Fman, 0) + 'N(≈' + fmt(c.Fman / 9.81, 0) + 'kg 힘)뿐이고, 발이 난간(1m)보다 ' + fmt(LAD.h - 1.0, 1) + 'm 높아 난간이 막지 못했습니다. 추락 높이 약 ' + fmt(c.hp + 0.18 + LAD.h, 1) + 'm.'; banner('mBan', '⚠ 발판 위 사다리 — 난간 밖으로 추락, 높이 ' + fmt(c.hp + 0.18 + LAD.h, 1) + 'm'); }
+    else if (MT.state === 'falling' || MT.state === 'down') { t = '이동식 비계 전도'; cls = 'ng'; sub = '미는 힘 ' + MT.F + 'N 이 버티는 힘(' + fmt(c.Fmax, 0) + 'N)을 넘었습니다.'; banner('mBan', '⚠ 이동식 비계 전도 — ' + (MT.out ? '' : '아웃트리거 없음, ') + '높이 ' + fmt(c.hp, 1) + 'm'); }
+    else if (!MT.lock && MT.F > 20) { t = '바퀴가 굴러감'; cls = 'ng'; sub = '바퀴를 잠그지 않아 미는 힘에 비계가 밀려갑니다.' + (MT.hit ? ' 발밑이 갑자기 움직여 작업자가 균형을 잃고 반대쪽 난간에 부딪혔습니다. 난간이 낮거나 빠져 있으면 그대로 추락합니다.' : ' 작업자 추락 위험.'); banner('mBan', MT.hit ? '⚠ 바퀴 잠금 안 함 — 비계가 밀려 작업자가 휘청' : '⚠ 바퀴 잠금 안 함 — 비계가 밀려갑니다'); }
     else if (c.r >= 0.8) { t = '한계 근접 (' + fmt(c.r * 100, 0) + '%)'; cls = 'warn'; sub = '조금만 더 세게 밀면 넘어집니다.'; banner('mBan', ''); }
     else { t = '버티는 중 (' + fmt(c.r * 100, 0) + '%)'; cls = 'ok'; sub = '넘어지려는 힘 ' + fmt(c.Mot, 2) + ' / 버티는 힘 ' + fmt(c.Mr, 2) + ' kN·m'; banner('mBan', !hOk || !wOk ? '⚠ 기준 위반: ' + (!hOk ? '높이 초과 ' : '') + (!wOk ? '적재 초과' : '') : '', true); }
     setRes('mNow', t, cls); $('mNows').textContent = sub;
@@ -1113,9 +1126,26 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     var c = mobCalc();
     if (MT.state === 'ok') {
       if (c.r >= 1) { MT.state = 'falling'; MT.w = 0.05; MT.a = 0.01; mobUpdate(); }
-      else if (!MT.lock && MT.F > 20 && MT.x < 4) { MT.x += (MT.F / 250) * dt; MO.mover.position.x = MT.x; }
+      else if (MT.lad && MT.F >= c.Fman && MO.man) { MT.state = 'manfall'; MT.mf = { a: 0, w: 0.3, air: false }; mobUpdate(); }
+      else if (!MT.lock && MT.F > 20 && MT.x < 4) {
+        MT.x += (MT.F / 250) * dt; MO.mover.position.x = MT.x;
+        if (MO.man && !MT.lad) { // 발밑이 갑자기 움직여 작업자가 뒤(-x)로 휘청 → 반대쪽 난간에 부딪힘 (모습만, 계산 없음)
+          var k = Math.min(1, MT.x / 0.6), m0 = MO.man, ex0 = mobCalc().ex;
+          m0.position.x = ex0 + (-MB.B / 2 + 0.28 - ex0) * k; m0.rotation.z = 0.4 * k + 0.08 * Math.sin(MA.clock.elapsedTime * 9) * (1 - k);
+          if (k >= 1 && !MT.hit) { MT.hit = true; mobUpdate(); }
+        }
+      }
       // 작은 흔들림
       MO.pivot.rotation.z = -0.004 * c.r * c.r * (1 + Math.sin(MA.clock.elapsedTime * 7));
+    } else if (MT.state === 'manfall' && MO.man) { // 사다리 위 작업자: 발 끝을 축으로 뒤(-x)로 넘어간 뒤 난간 밖으로 떨어짐
+      var f = MT.mf, m = MO.man, top = MO.py + LAD.h + 0.015;
+      if (!f.air) {
+        f.w += 6.0 * Math.sin(f.a + 0.12) * dt; f.a += f.w * dt; m.rotation.z = f.a; m.position.y = top; m.position.x = mobCalc().ex - 0.1 * Math.sin(f.a);
+        if (f.a >= 0.9) { f.air = true; f.vx = -1.6; f.vy = 0.6; }
+      } else {
+        f.vy -= 9.81 * dt; m.position.x += f.vx * dt; m.position.y += f.vy * dt; m.rotation.z = Math.min(Math.PI / 2, m.rotation.z + 2.5 * dt);
+        if (m.position.y <= 0.15) { m.position.y = 0.15; m.rotation.z = Math.PI / 2; MT.state = 'mandown'; mobUpdate(); }
+      }
     } else if (MT.state === 'falling') {
       var Leff = Math.max(1.5, c.hp * 0.6), n = Math.ceil(dt / 0.01), h = dt / n;
       for (var s = 0; s < n && MT.state === 'falling'; s++) {
@@ -1132,10 +1162,21 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     $('mLIn').oninput = function () { MT.lv = parseInt(this.value, 10); $('mLLbl').textContent = MT.lv + '단'; reb(); };
     $('mLock').onchange = function () { MT.lock = this.value === '1'; reb(); };
     $('mOut').onchange = function () { MT.out = this.value === '1'; reb(); };
+    $('mLad').onchange = function () { MT.lad = this.value === '1'; reb(); };
     $('mPpl').onchange = function () { MT.ppl = parseInt(this.value, 10); reb(); };
     $('mMIn').oninput = function () { MT.mat = parseFloat(this.value); $('mMLbl').textContent = MT.mat + ' kg'; reb(); };
     $('mEIn').oninput = function () { MT.e = parseFloat(this.value) / 100; $('mELbl').textContent = MT.e === 0 ? '가운데' : MT.e >= 1 ? '난간에 붙음' : Math.round(MT.e * 100) + '%'; reb(); };
-    $('mReset').onclick = function () { MT.F = 0; $('mFIn').value = 0; $('mFLbl').textContent = '0 N'; reb(); };
+    $('mReset').onclick = function () { if (rampT) { clearInterval(rampT); rampT = null; } MT.F = 0; $('mFIn').value = 0; $('mFLbl').textContent = '0 N'; reb(); };
+    var rampT = null;
+    $('mRamp').onclick = function () { // 지금 조건 그대로 미는 힘을 5N씩 올림 — 넘어지거나 굴러가거나 400N이 되면 멈춤
+      if (rampT) { clearInterval(rampT); rampT = null; }
+      MT.F = 0; $('mFIn').value = 0; reb(); var f = 0;
+      rampT = setInterval(function () {
+        if (MT.state !== 'ok' || f >= 400 || (!MT.lock && MT.x >= 4)) { clearInterval(rampT); rampT = null; return; }
+        if (!MT.lock && f >= 60) return;
+        f += 5; MT.F = f; $('mFIn').value = f; $('mFLbl').textContent = f + ' N'; mobUpdate();
+      }, 40);
+    };
     $('mEx').onclick = function () {
       MT.lv = 4; $('mLIn').value = 4; $('mLLbl').textContent = '4단';
       MT.out = false; $('mOut').value = '0'; MT.lock = true; $('mLock').value = '1';
@@ -1203,8 +1244,15 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     work: { msg: '영상과 같은 조건: <b>높이 14m · 깔목 · 바깥줄 되메운 흙 · 돌붙임 공사(3.5kN/㎡)</b>. 「▶ 작업 진행」을 눌러 보세요. (작업 하중을 경작업 1.0으로, 받침을 깔판으로 바꿔 비교해 보세요)',
       run: function (set, click) { GPMode.set('settle'); set('sType', 'system'); set('sHIn', 14, 'input'); set('sBase', 'block'); set('sGin', '300'); set('sGout', '50'); set('sWork', '3.5'); } },
     rain: { msg: '영상과 같은 조건: <b>높이 14m · 깔목 · 경작업(1.0kN/㎡) · 비 온 뒤 바깥줄에 물이 고임(물 고인 흙 25, 참고값)</b>. 「▶ 작업 진행」을 눌러 보세요. (바깥쪽 줄 지반을 되메운 흙 50으로 바꿔 비교해 보세요)',
-      run: function (set, click) { GPMode.set('settle'); set('sType', 'system'); set('sHIn', 14, 'input'); set('sBase', 'block'); set('sGin', '300'); set('sGout', '25'); set('sWork', '1'); } }
+      run: function (set, click) { GPMode.set('settle'); set('sType', 'system'); set('sHIn', 14, 'input'); set('sBase', 'block'); set('sGin', '300'); set('sGout', '25'); set('sWork', '1'); } },
+    mobilelock: { msg: '영상과 같은 조건: <b>이동식 비계 2단(발판 3.4m) · 아웃트리거 설치 · 바퀴를 잠그지 않음</b>. 「▶ 점점 세게 밀기」를 눌러 보세요. (바퀴 잠금을 「잠금」으로 바꿔 비교해 보세요)',
+      run: function (set, click) { mobDef(set, click); set('mLock', '0'); } },
+    mobileladder: { msg: '영상과 같은 조건: <b>이동식 비계 2단(발판 3.4m) · 바퀴 잠금 · 아웃트리거 설치 · 작업발판 위에 사다리(1.2m)를 놓고 올라섬</b>. 「▶ 점점 세게 밀기」를 눌러 보세요. (사다리를 「안 씀」으로 바꿔 비교해 보세요)',
+      run: function (set, click) { mobDef(set, click); set('mLad', '1'); } },
+    mobilehigh: { msg: '영상과 같은 조건: <b>이동식 비계 4단(발판 6.8m, 기준 4.8m 초과) · 바퀴 잠금 · 아웃트리거 없음</b>. 「▶ 점점 세게 밀기」를 눌러 보세요. (아웃트리거를 「설치」로, 또는 2단으로 바꿔 비교해 보세요)',
+      run: function (set, click) { mobDef(set, click); set('mLIn', 4, 'input'); set('mOut', '0'); } }
   };
+  function mobDef(set, click) { GPMode.set('mobile'); click('mReset'); set('mLIn', 2, 'input'); set('mLock', '1'); set('mOut', '1'); set('mLad', '0'); set('mPpl', '1'); set('mMIn', 0, 'input'); set('mEIn', 0, 'input'); }
   function go() {
     var h = decodeURIComponent((window.GP_HASH0 || location.hash || '').replace('#', '')); window.GP_HASH0 = '';
     var p = P[h]; if (!p) return;

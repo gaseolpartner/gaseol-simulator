@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>안전대 추락 시뮬레이터 | 가설파트너</title>
+<meta name="description" content="안전대를 어디에 거느냐에 따라 떨어지는 거리가 어떻게 달라지는지, 안전난간이나 날카로운 모서리에 걸면 왜 위험한지 3D로 보는 안전교육 시뮬레이터.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="gp-sim-quality.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<style>
+html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pretendard,'Malgun Gothic',sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+#app{position:fixed;left:0;right:0;bottom:0;top:40px;display:flex}
+#view{position:relative;flex:1;min-width:0;background:#15171A;overflow:hidden}
+#view canvas{display:block;width:100%;height:100%;touch-action:none}
+#panel{width:370px;flex:none;overflow-y:auto;background:#222222;border-left:1px solid #3A3A3A;padding:18px 18px 32px}
+#panel h1{font-size:20px;margin:0 0 6px;color:#FFFFFF;font-weight:800}
+#panel .lead{margin:0 0 16px;color:#BBBBBB;font-size:13.5px;line-height:1.6}
+.sec{border-top:1px solid #3A3A3A;padding-top:14px;margin-top:14px}
+.sec h2{font-size:14px;margin:0 0 10px;color:#F2B705;font-weight:800;letter-spacing:-.2px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}
+.row label{font-size:13.5px;color:#DDDDDD;flex:1}
+.row select,.row input[type=number]{width:170px;background:#1B1B1B;color:#FFFFFF;border:1px solid #444444;border-radius:8px;padding:7px 8px;font:inherit;font-size:13.5px}
+.slider{margin:6px 0 10px}
+.slider .top{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px;color:#DDDDDD}
+.slider .top b{color:#FFFFFF;font-size:16px}
+.slider input[type=range]{width:100%;accent-color:#F2B705;margin:6px 0 0}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.btn{background:#F2B705;color:#1B1B1B;border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.btn:hover{background:#D9A300}
+.btn.line{background:transparent;color:#FFFFFF;border:1px solid #555555}
+.btn.line:hover{border-color:#F2B705;color:#F2B705}
+.note{font-size:12.5px;color:#999999;line-height:1.6;margin:6px 0 0}
+.res{background:#1B1B1B;border:1px solid #3A3A3A;border-radius:12px;padding:12px 14px;margin:8px 0}
+.res .k{font-size:12.5px;color:#AAAAAA}
+.res .v{font-size:18px;font-weight:800;color:#FFFFFF;margin-top:2px}
+.res .s{font-size:12.5px;color:#BBBBBB;margin-top:3px;line-height:1.5}
+.ok{color:#4CC38A !important}.warn{color:#F2B705 !important}.ng{color:#FF6369 !important}
+.badge{display:inline-block;font-size:12px;font-weight:800;border-radius:6px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+.badge.ok{background:rgba(76,195,138,.15)}.badge.ng{background:rgba(255,99,105,.15)}.badge.warn{background:rgba(242,183,5,.15)}
+.links a{display:block;color:#F2B705;text-decoration:none;font-size:13.5px;margin:6px 0}
+.links a:hover{text-decoration:underline}
+#hud{position:absolute;left:14px;top:12px;right:14px;pointer-events:none;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.hcard{background:rgba(0,0,0,.72);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 14px;min-width:220px}
+.hcard .t{font-size:12px;color:#BBBBBB}
+.hcard .n{font-size:22px;font-weight:800;color:#FFFFFF}
+.gauge{height:10px;border-radius:6px;background:#333333;overflow:hidden;margin-top:6px}
+.gauge i{display:block;height:100%;width:0;background:#4CC38A;transition:width .15s,background .15s}
+#banner{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);background:rgba(0,0,0,.8);border:1px solid #FF6369;color:#FFFFFF;border-radius:12px;padding:12px 18px;font-weight:800;font-size:16px;display:none;text-align:center;max-width:92%;pointer-events:none}
+#banner.okb{border-color:#4CC38A}
+#hint{position:absolute;right:14px;bottom:14px;font-size:12px;color:#999999;background:rgba(0,0,0,.5);padding:6px 10px;border-radius:8px;pointer-events:none}
+@media(max-width:800px){
+  #app{flex-direction:column}
+  #view{flex:none;height:50%}
+  #panel{width:auto;flex:1;border-left:0;border-top:1px solid #3A3A3A;padding:14px 16px 28px}
+  .hcard{min-width:0;padding:8px 10px}.hcard .n{font-size:18px}
+  .hcard{flex:1}.hcard .t{font-size:11px}
+  #hint{display:none}
+  #banner{font-size:14px;bottom:10px}
+  .row select{width:150px}
+}
+</style>
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="가설파트너">
+<meta property="og:title" content="안전대 추락 시뮬레이터 | 가설파트너">
+<meta property="og:description" content="안전대를 어디에 거느냐에 따라 떨어지는 거리가 어떻게 달라지는지, 안전난간이나 날카로운 모서리에 걸면 왜 위험한지 3D로 보는 안전교육 시뮬레이터.">
+<meta property="og:url" content="https://gaseolpartner.github.io/gaseol-simulator/harness-simulator.html">
+<meta property="og:image" content="https://gaseolpartner.github.io/gaseol-simulator/icons/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="gp-common.css">
+
+</head>
+<body>
+<div class="gp-topbar gp-topbar-3d"><div class="gp-topbar-inner"><div class="gp-tb-left"><a class="gp-logo gp-logo-mini" href="index.html" aria-label="가설파트너"><span class="gp-li"></span><span class="gp-lt"><b>가설파트너</b><small>GASEOL PARTNER</small></span></a><a class="gp-back" href="index.html">← 시뮬레이터 목록</a><span class="gp-tb-title gp-hide-m">안전대 추락 시뮬레이터</span></div><div class="gp-tb-left"><a class="gp-hide-m" href="https://gaseolpartner.com"><span class="dot"></span>가설파트너 홈페이지 ↗</a><span class="gp-copy gp-hide-m">ⓒ Gaseolpartner.</span></div></div></div>
+
+<div id="app">
+  <div id="view">
+    <div id="hud">
+      <div class="hcard"><div class="t">안전대 (작업 높이 <span id="hH">4</span>m)</div><div class="n" id="hA">머리 위에 걸기</div><div class="t" id="hA2">죔줄 1.7m · 충격흡수장치</div></div>
+      <div class="hcard"><div class="t">멈출 때까지 떨어지는 거리 / 바닥까지 높이</div><div class="n" id="hD">-</div><div class="gauge"><i id="hG"></i></div></div>
+    </div>
+    <div id="banner"></div>
+    <div id="hint">마우스 끌기: 돌리기 · 휠: 확대</div>
+  </div>
+  <aside id="panel">
+    <h1>안전대 추락 시뮬레이터</h1>
+    <p class="lead">안전대는 차는 것보다 어디에 거느냐가 더 중요합니다. 거는 위치와 거는 곳에 따라 떨어지는 거리와 결과가 어떻게 달라지는지 확인해 보세요.</p>
+
+    <div class="sec">
+      <h2>체험 선택</h2>
+      <div class="row"><select id="expIn" aria-label="체험 선택" style="width:100%">
+        <option value="anchor" selected>① 거는 높이 — 머리 위·허리·발밑</option>
+        <option value="rail">② 걸 곳이 없어 안전난간에 걸면?</option>
+        <option value="edge">③ 죔줄이 날카로운 모서리 위를 지나면?</option></select></div>
+    </div>
+
+    <div class="sec">
+      <h2>① 해 보기</h2>
+      <div class="btns">
+        <button class="btn" id="bFall" type="button">▶ 발을 헛디뎌 떨어짐</button>
+        <button class="btn line" id="bReset" type="button">↺ 처음으로</button>
+      </div>
+      <p class="note" id="tryNote">작업자가 슬래브 끝에서 발을 헛디뎌 바깥으로 떨어집니다.</p>
+    </div>
+
+    <div class="sec">
+      <h2>② 조건</h2>
+      <div id="cAnchor">
+        <div class="row"><label for="anIn">안전대 거는 곳</label><select id="anIn">
+          <option value="2" selected>머리 위 부착설비 (발판 위 2.0m)</option><option value="1">허리 높이 (발판 위 1.0m)</option><option value="0">발밑 고리 (발판 높이)</option></select></div>
+      </div>
+      <div id="cRail" hidden>
+        <div class="row"><label for="rlIn">안전대 거는 곳</label><select id="rlIn">
+          <option value="rail" selected>옆 칸 안전난간 상부난간대 (1.0m)</option><option value="post">전용 부착설비 (머리 위 2.0m)</option></select></div>
+        <p class="note">자재를 받으려고 안전난간 한 칸을 떼어 낸 자리에서 작업하는 상황입니다.</p>
+      </div>
+      <div id="cEdge" hidden>
+        <div class="row"><label for="egIn">모서리 보호대</label><select id="egIn">
+          <option value="0" selected>없음 (죔줄이 슬래브 모서리에 바로 닿음)</option><option value="1">있음 (모서리에 보호대 덧댐)</option></select></div>
+        <p class="note">걸 곳이 슬래브 바닥 고리(끝에서 1m 안쪽)뿐이라 떨어지면 죔줄이 슬래브 모서리에 걸립니다.</p>
+      </div>
+      <div class="row"><label for="hIn">작업 높이 (바닥에서 슬래브 윗면)</label><select id="hIn">
+        <option value="3">3m</option><option value="4" selected>4m</option><option value="6">6m</option></select></div>
+    </div>
+
+    <div class="sec">
+      <h2>③ 결과</h2>
+      <div class="res"><div class="k">죔줄이 팽팽해질 때까지 그냥 떨어지는 거리</div><div class="v" id="rFF">-</div><div class="s" id="rFFs"></div></div>
+      <div class="res"><div class="k">발이 멈추는 곳 (충격흡수장치 늘어남 포함)</div><div class="v" id="rStop">-</div><div class="s" id="rStops"></div></div>
+      <div class="res"><div class="k">멈출 때 거는 곳에 걸리는 힘 (평균, 교육용 계산)</div><div class="v" id="rF">-</div><div class="s" id="rFs"></div></div>
+      <div class="res"><div class="k">지금 상태</div><div class="v" id="rNow">-</div><div class="s" id="rNowS"></div></div>
+    </div>
+
+    <div class="sec">
+      <h2>기준</h2>
+      <p class="note">산업안전보건기준에 관한 규칙 제44조(안전대의 부착설비 등) ① 추락할 위험이 있는 높이 2미터 이상의 장소에서 근로자에게 안전대를 착용시킨 경우 안전대를 안전하게 걸어 사용할 수 있는 설비 등을 설치하여야 한다. 지지로프 등을 설치하는 경우에는 처지거나 풀리는 것을 방지하기 위하여 필요한 조치를 하여야 한다. ② 안전대 및 부속설비의 이상 유무를 작업을 시작하기 전에 점검하여야 한다.</p>
+      <p class="note">안전난간: 같은 규칙 제13조 제7호 — 안전난간은 가장 취약한 지점에서 가장 취약한 방향으로 작용하는 100킬로그램 이상의 하중에 견딜 수 있는 구조일 것. 사람이 기대거나 부딪히는 것을 막는 기준이라, 추락하는 사람을 잡는 힘까지 정한 것은 아닙니다.</p>
+      <p class="note">교육용 단순화(모두 가정): 작업자 75kg, 등 고리 높이 발에서 1.45m, 죔줄 1.7m, 충격흡수장치는 멈추면서 1.0m 늘어남, 거는 곳은 떨어지는 길 바로 위로 봄. 걸리는 힘 = 몸무게 × (그냥 떨어진 거리 + 늘어난 거리) ÷ 늘어난 거리 (평균값, 실제 순간 힘은 더 큼). 안전난간은 기준 하중(100kg ≈ 0.98kN)까지만 버틴다고 보고, 모서리에 걸린 죔줄은 버티는 힘이 정상(15kN 가정)의 1/10로 줄어든다고 가정했습니다.</p>
+      <p class="note">교육용 시뮬레이션입니다. 실제 사용은 안전인증 제품의 사용설명서와 작업계획서를 따르세요.</p>
+    </div>
+
+    <div class="sec links">
+      <h2>더 알아보기</h2>
+      <a href="quiz.html">✅ 체험 확인 퀴즈 5문항 · 확인서 받기 →</a>
+      <a href="guardrail-simulator.html">안전난간 추락 시뮬레이터 →</a>
+      <a href="plank-simulator.html">작업발판 시뮬레이터 →</a>
+    </div>
+  </aside>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var G = 9.81, KG = 75, HD = 1.45, LN = 1.7, ST = 1.0, RAIL_KN = 100 * G / 1000, ROPE_KN = 15, EDGE_K = 0.1, EDGE_BACK = 1.0, X0 = -0.3;
+  var S = { mode: 'anchor', H: 4, an: 2, rl: 'rail', eg: false, state: 'idle', t: 0, y: 0, v: 0, rz: 0, x: X0, vx: 0, snap: false, post: 0 };
+
+  // ---------- 계산 (교육용 단순화) ----------
+  function anchorH() { // 거는 곳 높이 (발판 위)
+    if (S.mode === 'anchor') return S.an;
+    if (S.mode === 'rail') return S.rl === 'rail' ? 1.0 : 2.0;
+    return 0;
+  }
+  function calc() {
+    var ha = anchorH(), ff;
+    if (S.mode === 'edge') ff = HD + (LN - EDGE_BACK);           // 모서리까지 1m를 쓰고 남은 죔줄만큼 아래로
+    else ff = Math.max(0, LN + HD - ha);
+    var drop = ff + ST, F = KG * G * (ff + ST) / ST / 1000, v = Math.sqrt(2 * G * ff);
+    var cap = S.mode === 'rail' && S.rl === 'rail' ? RAIL_KN : S.mode === 'edge' ? ROPE_KN * (S.eg ? 1 : EDGE_K) : Infinity;
+    var fails = F > cap, ground = S.H - drop, hits = ground < 0.05;
+    return { ha: ha, ff: ff, drop: drop, F: F, v: v, cap: cap, fails: fails, ground: ground, hits: hits && !fails, fallV: Math.sqrt(2 * G * S.H) };
+  }
+  function anchorName() {
+    if (S.mode === 'anchor') return { 2: '머리 위에 걸기', 1: '허리 높이에 걸기', 0: '발밑 고리에 걸기' }[S.an];
+    if (S.mode === 'rail') return S.rl === 'rail' ? '안전난간에 걸기' : '전용 부착설비에 걸기';
+    return S.eg ? '모서리 보호대 있음' : '모서리 보호대 없음';
+  }
+
+  // ---------- 3D ----------
+  var scene, camera, renderer, controls, clock, world, man, body, legL, legR, armL, armR, rope, rope2, M = {}, railPost = null, protector = null, ringMesh = null;
+  var UP = new THREE.Vector3(0, 1, 0), _d = new THREE.Vector3();
+  function V3(x, y, z) { return new THREE.Vector3(x, y, z); }
+  function mat(c, o) { return new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.6, metalness: 0.2 }, o || {})); }
+  function rodMesh(r, m) { return new THREE.Mesh(new THREE.CylinderGeometry(r, r, 1, 10), m); }
+  function setRod(o, a, b) {
+    _d.subVectors(b, a); var L = _d.length() || 1e-4;
+    o.position.copy(a).addScaledVector(_d, 0.5); o.scale.set(1, L, 1); o.quaternion.setFromUnitVectors(UP, _d.clone().multiplyScalar(1 / L)); return o;
+  }
+  function box(w, h, d, m, x, y, z) { var o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); return o; }
+  function person() {
+    var g = new THREE.Group(), b = new THREE.Group(); g.add(b);
+    var lL = new THREE.Group(), lR = new THREE.Group(), aL = new THREE.Group(), aR = new THREE.Group();
+    lL.position.set(-0.11, 0.86, 0); lR.position.set(0.11, 0.86, 0);
+    lL.add(box(0.15, 0.84, 0.17, M.pants, 0, -0.42, 0)); lR.add(box(0.15, 0.84, 0.17, M.pants, 0, -0.42, 0));
+    lL.add(box(0.15, 0.08, 0.28, M.boot, 0, -0.82, 0.05)); lR.add(box(0.15, 0.08, 0.28, M.boot, 0, -0.82, 0.05));
+    b.add(lL); b.add(lR);
+    b.add(box(0.42, 0.58, 0.24, M.vest, 0, 1.15, 0));
+    b.add(box(0.44, 0.06, 0.26, M.belt, 0, 0.95, 0));                         // 안전대 몸통 벨트
+    b.add(box(0.06, 0.5, 0.02, M.belt, -0.12, 1.2, -0.13)); b.add(box(0.06, 0.5, 0.02, M.belt, 0.12, 1.2, -0.13));
+    aL.position.set(-0.27, 1.40, 0); aR.position.set(0.27, 1.40, 0);
+    aL.add(box(0.11, 0.6, 0.12, M.vest, 0, -0.3, 0)); aR.add(box(0.11, 0.6, 0.12, M.vest, 0, -0.3, 0));
+    b.add(aL); b.add(aR);
+    var head = new THREE.Mesh(new THREE.SphereGeometry(0.115, 16, 12), M.skin); head.position.set(0, 1.56, 0); b.add(head);
+    var hm = new THREE.Mesh(new THREE.SphereGeometry(0.135, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), M.helm); hm.position.set(0, 1.6, 0); b.add(hm);
+    return { g: g, b: b, lL: lL, lR: lR, aL: aL, aR: aR };
+  }
+  function init() {
+    var view = $('view');
+    renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    renderer.setClearColor(0x15171A); view.insertBefore(renderer.domElement, view.firstChild);
+    scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x15171A, 30, 90);
+    camera = new THREE.PerspectiveCamera(45, 1, 0.05, 200);
+    controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.495; controls.minDistance = 2; controls.maxDistance = 40;
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x30343a, 0.85));
+    var dl = new THREE.DirectionalLight(0xffffff, 0.75); dl.position.set(8, 14, 10); scene.add(dl);
+    var ground = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.MeshStandardMaterial({ color: 0x2A2D31, roughness: 1 }));
+    ground.rotation.x = -Math.PI / 2; scene.add(ground);
+    var gh = new THREE.GridHelper(30, 30, 0x3A3E44, 0x30343A); gh.position.y = 0.005; scene.add(gh);
+    M = { slab: mat(0x8E959C, { metalness: 0.05, roughness: 0.9 }), slabE: mat(0x6F757C, { metalness: 0.05, roughness: 0.9 }), steel: mat(0x5C6670, { metalness: 0.6 }),
+      rail: mat(0xF2B705, { metalness: 0.3 }), ring: mat(0xC9CED6, { metalness: 0.8, roughness: 0.3 }), rope: mat(0x2E7DFF, { metalness: 0, emissive: 0x0A2050 }),
+      ropeNg: mat(0xFF6369, { metalness: 0, emissive: 0x400A0A }), prot: mat(0xF2B705, { metalness: 0, roughness: 0.8 }), mark: mat(0x4CC38A, { metalness: 0, transparent: true, opacity: 0.35 }),
+      vest: mat(0xFF7A1A, { metalness: 0 }), pants: mat(0x2F3A4A, { metalness: 0 }), boot: mat(0x1A1A1A, { metalness: 0 }), skin: mat(0xE0B990, { metalness: 0 }),
+      helm: mat(0xF2B705, { metalness: 0.1 }), belt: mat(0x1F2A44, { metalness: 0 }) };
+    var p = person(); man = p.g; body = p.b; legL = p.lL; legR = p.lR; armL = p.aL; armR = p.aR; scene.add(man);
+    rope = rodMesh(0.016, M.rope); scene.add(rope); rope2 = rodMesh(0.016, M.rope); scene.add(rope2);
+    clock = new THREE.Clock();
+    build(); resize(); window.addEventListener('resize', resize);
+    if (window.ResizeObserver) new ResizeObserver(resize).observe(view);
+  }
+  function build() {
+    if (world) { scene.remove(world); world.traverse(function (o) { if (o.geometry) o.geometry.dispose(); }); }
+    world = new THREE.Group(); scene.add(world);
+    var H = S.H, z, i;
+    world.add(box(6, H, 5, M.slab, -3, H / 2, 0));                                   // 건물(슬래브 끝 = x 0)
+    world.add(box(0.04, 0.22, 5, M.slabE, -0.02, H - 0.11, 0));
+    for (i = 1; i * 3 < H; i++) world.add(box(6.02, 0.04, 5.02, M.slabE, -3, i * 3, 0)); // 아래층 줄눈
+    railPost = null; protector = null;
+    var ha = anchorH(), ax = anchorX();
+    if (S.mode === 'anchor' || (S.mode === 'rail' && S.rl === 'post')) {
+      if (S.mode === 'rail' || S.an === 2) { // 머리 위 부착설비 (기둥 2개 + 보)
+        [-2.0, 2.0].forEach(function (zz) { world.add(setRod(rodMesh(0.05, M.steel), V3(-1.2, H, zz), V3(-1.2, H + 2.1, zz))); world.add(setRod(rodMesh(0.04, M.steel), V3(-1.2, H + 2.05, zz), V3(ax, H + 2.05, zz))); });
+        world.add(setRod(rodMesh(0.03, M.steel), V3(ax, H + 2.05, -2.0), V3(ax, H + 2.05, 2.0)));
+      } else if (S.an === 1) { // 허리 높이 기둥
+        world.add(setRod(rodMesh(0.045, M.steel), V3(ax - 0.12, H, 0), V3(ax - 0.12, H + 1.05, 0)));
+      }
+    }
+    if (S.mode === 'rail') { // 안전난간: 한 칸(z -0.9~0.9) 떼어 냄
+      [[-2.4, -0.9], [0.9, 2.4]].forEach(function (seg) {
+        var gp = new THREE.Group(); world.add(gp);
+        [seg[0], seg[1]].forEach(function (zz) { gp.add(setRod(rodMesh(0.024, M.rail), V3(-0.08, H, zz), V3(-0.08, H + 1.0, zz))); });
+        gp.add(setRod(rodMesh(0.02, M.rail), V3(-0.08, H + 1.0, seg[0]), V3(-0.08, H + 1.0, seg[1])));
+        gp.add(setRod(rodMesh(0.018, M.rail), V3(-0.08, H + 0.5, seg[0]), V3(-0.08, H + 0.5, seg[1])));
+        gp.add(box(0.02, 0.1, Math.abs(seg[1] - seg[0]), M.rail, -0.08, H + 0.05, (seg[0] + seg[1]) / 2));
+        if (seg[0] > 0) { gp.position.set(-0.08, H, seg[0]); gp.children.forEach(function (c) { c.position.x += 0.08; c.position.y -= H; c.position.z -= seg[0]; }); railPost = gp; }
+      });
+    }
+    if (S.mode === 'edge') {
+      if (S.eg) { protector = box(0.12, 0.12, 0.5, M.prot, -0.03, H - 0.03, 0); protector.rotation.z = Math.PI / 4; world.add(protector); }
+    }
+    ringMesh = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.012, 8, 16), M.ring);
+    var rp = ringPos(); ringMesh.position.copy(rp); if (ha === 0 || S.mode === 'edge') ringMesh.rotation.x = Math.PI / 2; world.add(ringMesh);
+    world.add(box(0.5, 0.004, 1.2, M.mark, X0 + 0.05, H + 0.003, 0));
+    frame();
+  }
+  function anchorX() { return S.mode === 'edge' ? -EDGE_BACK : S.mode === 'rail' && S.rl === 'rail' ? -0.08 : X0; }
+  function ringPos() {
+    var H = S.H, ha = anchorH();
+    if (S.mode === 'rail' && S.rl === 'rail') return V3(-0.08, H + 1.0, 0.98);
+    if (S.mode === 'edge') return V3(-EDGE_BACK, H + 0.02, 0);
+    return V3(anchorX(), H + ha + (ha === 0 ? 0.02 : 0), 0);
+  }
+  function resize() {
+    var v = $('view'), w = v.clientWidth, h = v.clientHeight; if (!w || !h) return;
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); frame();
+  }
+  function frame() {
+    if (!camera) return;
+    var H = S.H, a = camera.aspect, needV = H + 3.2, needW = 7;
+    var d = Math.max(needV / 0.828, needW / (0.828 * a)) * 1.2, ty = (H + 2.4) / 2 - 0.9;   // 바닥(떨어진 곳)이 아래 알림창 위로 보이게
+    controls.target.set(0.6, ty, 0); camera.position.set(0.6 + d * 0.45, ty + d * 0.12, d * 0.88); controls.update();
+  }
+
+  // ---------- 화면 ----------
+  function fmt(n, d) { return n.toLocaleString('ko-KR', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  function update() {
+    var c = calc(), gi = $('hG');
+    $('cAnchor').hidden = S.mode !== 'anchor'; $('cRail').hidden = S.mode !== 'rail'; $('cEdge').hidden = S.mode !== 'edge';
+    $('hH').textContent = S.H; $('hA').textContent = anchorName();
+    $('hA2').textContent = S.mode === 'edge' ? '바닥 고리(끝에서 1m 안쪽) · 죔줄 1.7m' : '거는 곳 발판 위 ' + fmt(c.ha, 1) + 'm · 죔줄 1.7m';
+    $('hD').textContent = fmt(c.drop, 2) + ' m / ' + S.H + ' m';
+    var r = c.drop / S.H; gi.style.width = Math.min(100, r * 100) + '%'; gi.style.background = c.hits || c.fails ? '#FF6369' : r > 0.7 ? '#F2B705' : '#4CC38A';
+    $('rFF').textContent = fmt(c.ff, 2) + ' m'; $('rFF').className = 'v ' + (c.ff > 2 ? 'ng' : c.ff > 1.2 ? 'warn' : 'ok');
+    $('rFFs').textContent = S.mode === 'edge' ? '등 고리 높이 1.45m + 모서리 아래로 내려가는 죔줄 ' + fmt(LN - EDGE_BACK, 1) + 'm (죔줄 1.7m 중 1m는 고리~모서리)' :
+      '죔줄 1.7m + 등 고리 높이 1.45m − 거는 곳 높이 ' + fmt(c.ha, 1) + 'm · 줄이 팽팽해질 때 속도 ' + fmt(c.v, 1) + 'm/s';
+    $('rStop').textContent = c.fails ? '멈추지 못함' : c.hits ? '바닥에 부딪힘' : '바닥 위 ' + fmt(c.ground, 2) + 'm';
+    $('rStop').className = 'v ' + (c.fails || c.hits ? 'ng' : c.ground < 1 ? 'warn' : 'ok');
+    $('rStops').textContent = '그냥 떨어지는 ' + fmt(c.ff, 2) + 'm + 충격흡수장치 1.0m = ' + fmt(c.drop, 2) + 'm 내려감 · 작업 높이 ' + S.H + 'm';
+    $('rF').textContent = '약 ' + fmt(c.F, 1) + ' kN'; $('rF').className = 'v ' + (c.fails ? 'ng' : '');
+    $('rFs').textContent = c.cap === Infinity ? '부착설비는 이 힘을 버틴다고 가정' : (S.mode === 'rail' ? '안전난간 기준 하중 100kg ≈ ' + fmt(c.cap, 2) + 'kN' : '죔줄이 버티는 힘(가정) ' + fmt(c.cap, 1) + 'kN' + (S.eg ? ' (보호대로 모서리에 안 베임)' : ' (모서리에 걸려 1/10로 줄어듦)')) + ' → ' + (c.fails ? '버티지 못함' : '버팀');
+    $('tryNote').textContent = S.mode === 'rail' ? '난간 한 칸을 뗀 자리에서 작업자가 발을 헛디뎌 바깥으로 떨어집니다.' : '작업자가 슬래브 끝에서 발을 헛디뎌 바깥으로 떨어집니다.';
+    refreshNow();
+  }
+  function refreshNow() {
+    var c = calc(), txt, cls, sub = '', b = $('banner'), st = S.state;
+    if (st === 'fall') { txt = '떨어지는 중'; cls = 'warn'; }
+    else if (st === 'held') { txt = '안전대에 매달려 멈춤'; cls = 'ok'; sub = fmt(c.ff, 2) + 'm 그냥 떨어진 뒤 충격흡수장치가 늘어나며 멈췄습니다. 발이 바닥 위 ' + fmt(c.ground, 2) + 'm에 매달려 있습니다. 빨리 구조해야 합니다.'; }
+    else if (st === 'ground' && c.fails && S.mode === 'rail') { txt = '안전난간이 뽑혀 추락'; cls = 'ng'; sub = '멈출 때 걸리는 힘 약 ' + fmt(c.F, 1) + 'kN이 안전난간 기준 하중(약 ' + fmt(c.cap, 2) + 'kN)보다 훨씬 커서 난간이 버티지 못했습니다. 안전난간은 안전대 거는 곳이 아닙니다.'; }
+    else if (st === 'ground' && c.fails) { txt = '죔줄이 모서리에 끊겨 추락'; cls = 'ng'; sub = '죔줄이 날카로운 슬래브 모서리에 걸린 채 약 ' + fmt(c.F, 1) + 'kN이 걸려 끊어졌습니다(모서리에서 버티는 힘 ' + fmt(c.cap, 1) + 'kN 가정). 모서리 보호대를 덧대거나 머리 위에 거는 곳을 만들어야 합니다.'; }
+    else if (st === 'ground') { txt = '안전대를 걸었는데도 바닥에 부딪힘'; cls = 'ng'; sub = '거는 곳이 낮아 ' + fmt(c.ff, 2) + 'm를 그냥 떨어지고, 충격흡수장치가 늘어나는 1m까지 더해 ' + fmt(c.drop, 2) + 'm가 필요했지만 작업 높이는 ' + S.H + 'm였습니다.'; }
+    else { txt = '대기 중'; cls = 'ok'; sub = '①에서 「▶ 발을 헛디뎌 떨어짐」을 눌러 보세요.'; }
+    $('rNow').textContent = txt; $('rNow').className = 'v ' + cls; $('rNowS').textContent = sub;
+    if (st === 'held') { b.className = 'okb'; b.style.display = 'block'; b.textContent = '✔ 안전대에 매달려 멈춤 — 바닥 위 ' + fmt(c.ground, 2) + 'm'; }
+    else if (st === 'ground') { b.className = ''; b.style.display = 'block'; b.textContent = '⚠ ' + txt + ' — 높이 ' + S.H + 'm'; }
+    else b.style.display = 'none';
+  }
+  function setState(s) { S.state = s; refreshNow(); }
+
+  // ---------- 움직임 ----------
+  function still() { legL.rotation.x = legR.rotation.x = armL.rotation.x = armR.rotation.x = 0; }
+  function step(dt) {
+    if (S.state !== 'fall') return;
+    var c = calc(), H = S.H;
+    S.t += dt;
+    if (S.x < 0.35) { S.x += 1.2 * dt; S.rz = Math.min(0.5, S.rz + 1.2 * dt); return; }   // 발판 끝을 지나 바깥으로
+    S.v += G * dt;
+    var limit = S.snap || c.fails ? Infinity : c.drop, prev = S.y;
+    if (!S.snap && !c.fails && S.y >= c.ff) { // 충격흡수장치가 늘어나며 감속 (일정한 감속 가정)
+      var vt = Math.sqrt(2 * G * c.ff), dec = vt * vt / (2 * ST) + G; S.v = Math.max(0, S.v - dec * dt);
+    }
+    if (c.fails && !S.snap && S.y >= c.ff) { S.snap = true; S.v *= 0.85; } // 거는 곳이 버티지 못함
+    S.y = Math.min(limit, S.y + S.v * dt);
+    S.rz = Math.max(0.15, S.rz - 0.4 * dt);
+    armL.rotation.x = armR.rotation.x = -Math.min(2.6, S.y * 2);
+    if (S.snap && railPost) { S.post = Math.min(1.4, S.post + 3 * dt); }
+    var feet = H - S.y;
+    if (feet <= 0.15 && (S.snap || c.hits)) { S.y = H - 0.15; S.rz = Math.PI / 2; still(); armL.rotation.x = armR.rotation.x = -2.6; setState('ground'); return; }
+    if (!S.snap && !c.fails && (S.y >= c.drop - 1e-4 || (S.y > c.ff && S.v <= 0))) { S.v = 0; S.rz = 0.25; setState('held'); }
+  }
+  function place() {
+    var H = S.H, mx = S.state === 'idle' ? X0 : S.x;
+    man.rotation.set(0, Math.PI / 2, 0);
+    man.position.set(mx, H - S.y, 0);
+    body.rotation.set(S.state === 'ground' ? Math.PI / 2 : S.rz, 0, 0);
+    if (S.state === 'ground') man.position.set(mx + 0.05, 0.12, 0.3);
+    if (railPost) railPost.rotation.x = 0, railPost.rotation.z = -S.post;
+    // 죔줄: 등 고리(몸 뒤쪽, 발에서 1.45m) → 거는 곳 (모서리 체험은 모서리를 거쳐서)
+    var ring = ringPos(), dring = V3(man.position.x - 0.13 * Math.cos(S.rz), man.position.y + HD * Math.cos(S.state === 'ground' ? 0 : S.rz), 0);
+    if (S.state === 'ground') dring.set(man.position.x - 0.3, 0.25, 0);
+    if (S.snap && !railPost) { // 끊어진 죔줄: 위쪽 반만 남김
+      setRod(rope, ring, V3(0, H, 0)); setRod(rope2, V3(0, H, 0), V3(0.02, H - 0.35, 0)); rope.material = rope2.material = M.ropeNg; rope2.visible = true; return;
+    }
+    if (S.snap && railPost) { var pr = V3(-0.08 + Math.sin(S.post) * 1.0, H + Math.cos(S.post) * 1.0, 0.98); ring = pr; }
+    rope.material = rope2.material = M.rope;
+    var overEdge = (S.mode === 'edge') && dring.x > -0.02 && dring.y < H + 0.02;
+    if (overEdge) { var e = V3(0, H, 0); setRod(rope, ring, e); setRod(rope2, e, dring); rope2.visible = true; if (!S.eg && S.state !== 'idle') rope2.material = M.ropeNg; }
+    else { setRod(rope, ring, dring); rope2.visible = false; }
+    if (ringMesh) ringMesh.visible = !(S.snap && railPost);
+  }
+  function animate() {
+    requestAnimationFrame(animate);
+    var dt = Math.min(clock.getDelta(), 0.1), n = Math.ceil(dt / 0.01), i;
+    for (i = 0; i < n; i++) step(dt / n);
+    place(); controls.update(); renderer.render(scene, camera);
+  }
+  function reset() { S.state = 'idle'; S.t = 0; S.y = 0; S.v = 0; S.rz = 0; S.x = X0; S.snap = false; S.post = 0; still(); update(); }
+  function bind() {
+    $('expIn').onchange = function () { S.mode = ['anchor', 'rail', 'edge'].indexOf(this.value) >= 0 ? this.value : 'anchor'; build(); reset(); };
+    $('anIn').onchange = function () { S.an = parseFloat(this.value); if ([0, 1, 2].indexOf(S.an) < 0) S.an = 2; build(); reset(); };
+    $('rlIn').onchange = function () { S.rl = this.value === 'post' ? 'post' : 'rail'; build(); reset(); };
+    $('egIn').onchange = function () { S.eg = this.value === '1'; build(); reset(); };
+    $('hIn').onchange = function () { S.H = parseFloat(this.value) || 4; build(); reset(); };
+    $('bFall').onclick = function () { reset(); setState('fall'); };
+    $('bReset').onclick = function () {
+      $('anIn').value = '2'; $('rlIn').value = 'rail'; $('egIn').value = '0'; $('hIn').value = '4';
+      S.an = 2; S.rl = 'rail'; S.eg = false; S.H = 4; build(); reset();
+    };
+  }
+  window.GPHarness = { S: S, calc: calc, update: update };
+  bind(); init(); reset(); animate();
+})();
+</script>
+<script>
+/* 쇼츠 영상과 같은 조건으로 열기: 주소 끝 #이름 (예: …html#harnessfoot). 영상 설명란 링크용 — 2026-12 */
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function set(id, v, ev) { var e = $(id); if (!e) return; e.value = String(v); e.dispatchEvent(new Event(ev || 'change')); }
+  function click(id) { var e = $(id); if (e) e.click(); }
+  function toast(t) {
+    var d = document.createElement('div');
+    d.setAttribute('role', 'status');
+    d.style.cssText = 'position:fixed;left:12px;right:12px;top:70px;margin:0 auto;width:max-content;max-width:min(560px,calc(100vw - 24px));z-index:9999;background:#1B1B1B;color:#fff;border:2px solid #F2B705;border-radius:12px;padding:12px 16px;font:600 14px/1.5 Pretendard,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.5);cursor:pointer';
+    d.innerHTML = '🎬 ' + t + ' <span style="color:#8a8f96;font-weight:500">(눌러서 닫기)</span>';
+    d.onclick = function () { d.remove(); };
+    document.body.appendChild(d); setTimeout(function () { if (d.parentNode) d.remove(); }, 9000);
+  }
+  var P = {
+    harnessfoot: { msg: '영상과 같은 조건: <b>작업 높이 4m · 안전대를 발밑 고리에 걺 (죔줄 1.7m·충격흡수장치 1m 늘어남 가정)</b>. 「▶ 발을 헛디뎌 떨어짐」을 눌러 보세요. (거는 곳을 「머리 위」로 바꿔 비교해 보세요)',
+      run: function (set, click) { click('bReset'); set('expIn', 'anchor'); set('anIn', '0'); } },
+    harnessrail: { msg: '영상과 같은 조건: <b>작업 높이 4m · 난간 한 칸을 뗀 자리 · 안전대를 옆 칸 상부난간대(1.0m)에 걺</b>. 「▶ 발을 헛디뎌 떨어짐」을 눌러 보세요. (거는 곳을 「전용 부착설비」로 바꿔 비교해 보세요)',
+      run: function (set, click) { click('bReset'); set('expIn', 'rail'); set('rlIn', 'rail'); } },
+    harnessedge: { msg: '영상과 같은 조건: <b>작업 높이 4m · 바닥 고리(끝에서 1m 안쪽)에 건 죔줄이 슬래브 모서리에 바로 닿음 (모서리에서 버티는 힘 1/10 가정)</b>. 「▶ 발을 헛디뎌 떨어짐」을 눌러 보세요. (모서리 보호대를 「있음」으로 바꿔 비교해 보세요)',
+      run: function (set, click) { click('bReset'); set('expIn', 'edge'); set('egIn', '0'); } }
+  };
+  function go() {
+    var h = decodeURIComponent((window.GP_HASH0 || location.hash || '').replace('#', '')); window.GP_HASH0 = '';
+    var p = P[h]; if (!p) return;
+    try { p.run(set, click); toast(p.msg); } catch (e) { console.error(e); }
+  }
+  if (document.readyState === 'complete') setTimeout(go, 300); else window.addEventListener('load', function () { setTimeout(go, 300); });
+  window.addEventListener('hashchange', go);
+  window.GPPresets = P;
+})();
+</script>
+<script>(function(){var y=new Date().getFullYear();document.querySelectorAll('.gp-year').forEach(function(e){e.textContent=y});})();</script>
+</body>
+</html>
