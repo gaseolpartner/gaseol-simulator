@@ -484,7 +484,7 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     var want = m[1].replace(/[▶⏸↺\s]/g, '');
     var bs = document.querySelectorAll('button'), i, t;
     for (i = 0; i < bs.length; i++) { t = (bs[i].textContent || '').replace(/[▶⏸↺\s]/g, ''); if (t === want && bs[i].offsetParent !== null) { setTimeout(function (b) { b.click(); }.bind(null, bs[i]), 900); return; } }
-    for (i = 0; i < bs.length; i++) { t = (bs[i].textContent || '').replace(/[▶⏸↺\s]/g, ''); if (t && t === want) { setTimeout(function (b) { b.click(); }.bind(null, bs[i]), 900); return; } }
+    for (i = 0; i < bs.length; i++) { t = (bs[i].textContent || '').replace(/[▶⏸↺\s]/g, ''); if (t && t.indexOf(want) === 0) { setTimeout(function (b) { b.click(); }.bind(null, bs[i]), 900); return; } }
   }
   function go() {
     var raw = decodeURIComponent((window.GP_HASH0 || location.hash || '').replace('#', '')); window.GP_HASH0 = '';

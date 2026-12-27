@@ -139,6 +139,7 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
       <p class="note">계산식은 가설파트너 간편 구조계산(시스템 동바리)과 같습니다.<br>설계하중 = 두께×24kN/㎥ + 거푸집 0.4 + 작업하중(두께별 2.5~6.0) kN/㎡<br>동바리 1본 하중 = 설계하중 × 멍에 간격 × 동바리 간격</p>
       <p class="note">수평재·수평연결재: 시스템 동바리는 1.5m마다 수평재, 파이프서포트는 높이 3.5m를 넘으면 2m 이내마다 수평연결재를 두 방향으로 설치합니다. 중간 수평재·연결재가 없으면 동바리가 옆으로 휘어지는(좌굴) 길이가 2배가 됩니다. 좌굴로 버티는 힘은 길이의 제곱에 반비례하므로(오일러 좌굴식) 허용하중을 1/4로 낮춰 보여 줍니다(교육용 단순화).</p>
       <p class="note">편타설: 콘크리트를 펴지 않고 한 곳에 몰아 부으면, 타설 앞쪽 1칸에 설계 두께의 2배가 쌓인다고 가정했습니다(교육용). 타설이 끝나면 고르게 펴진 것으로 봅니다.</p>
+      <p class="note">기준: 산업안전보건기준에 관한 규칙 제331조(조립도) — 거푸집·동바리는 구조를 검토한 후 조립도를 작성하고 그에 따라 조립. 제332조(동바리 조립 시의 안전조치) — 받침목·깔판 등 침하 방지, 상하 고정·미끄러짐 방지, 상부·하부 동바리를 같은 수직선에, 강재 접속부는 볼트·클램프 등 전용철물로 연결. 제332조의2 — 파이프 서포트는 3개 이상 이어 쓰지 않고, 이을 때 4개 이상 볼트 또는 전용철물, 높이 3.5m 초과 시 2m 이내마다 수평연결재 2방향. 시스템 동바리는 수평재를 수직재와 직각으로 견고하게, 조립도에 따라 가새재 설치.</p>
       <p class="note">교육용 시뮬레이션입니다. 하중이 옆으로 넘어가는 방식은 쉽게 보여 주려고 단순하게 정했습니다(멍에 방향 양옆이 절반씩). 실제 붕괴 여부는 좌굴·접합부·지반 조건 등에 따라 달라지며, 실제 설계·시공은 구조검토서를 따르세요.</p>
     </div>
 
@@ -638,7 +639,7 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     var want = m[1].replace(/[▶⏸↺\s]/g, '');
     var bs = document.querySelectorAll('button'), i, t;
     for (i = 0; i < bs.length; i++) { t = (bs[i].textContent || '').replace(/[▶⏸↺\s]/g, ''); if (t === want && bs[i].offsetParent !== null) { setTimeout(function (b) { b.click(); }.bind(null, bs[i]), 900); return; } }
-    for (i = 0; i < bs.length; i++) { t = (bs[i].textContent || '').replace(/[▶⏸↺\s]/g, ''); if (t && t === want) { setTimeout(function (b) { b.click(); }.bind(null, bs[i]), 900); return; } }
+    for (i = 0; i < bs.length; i++) { t = (bs[i].textContent || '').replace(/[▶⏸↺\s]/g, ''); if (t && t.indexOf(want) === 0) { setTimeout(function (b) { b.click(); }.bind(null, bs[i]), 900); return; } }
   }
   function go() {
     var raw = decodeURIComponent((window.GP_HASH0 || location.hash || '').replace('#', '')); window.GP_HASH0 = '';

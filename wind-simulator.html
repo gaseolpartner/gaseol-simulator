@@ -1115,6 +1115,7 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     var t, cls, sub;
     if (MT.state === 'manfall' || MT.state === 'mandown') { t = '사다리 위에서 난간 밖으로 추락'; cls = 'ng'; sub = '미는 힘 ' + MT.F + 'N의 반대 힘이 몸을 뒤로 밀었습니다. 사다리 위에서 버티는 힘은 약 ' + fmt(c.Fman, 0) + 'N(≈' + fmt(c.Fman / 9.81, 0) + 'kg 힘)뿐이고, 발이 난간(1m)보다 ' + fmt(LAD.h - 1.0, 1) + 'm 높아 난간이 막지 못했습니다. 추락 높이 약 ' + fmt(c.hp + 0.18 + LAD.h, 1) + 'm.'; banner('mBan', '⚠ 발판 위 사다리 — 난간 밖으로 추락, 높이 ' + fmt(c.hp + 0.18 + LAD.h, 1) + 'm'); }
     else if (MT.state === 'falling' || MT.state === 'down') { t = '이동식 비계 전도'; cls = 'ng'; sub = '미는 힘 ' + MT.F + 'N 이 버티는 힘(' + fmt(c.Fmax, 0) + 'N)을 넘었습니다.'; banner('mBan', '⚠ 이동식 비계 전도 — ' + (MT.out ? '' : '아웃트리거 없음, ') + '높이 ' + fmt(c.hp, 1) + 'm'); }
+    else if (!MT.lock && MT.out && MT.F > 20) { t = '바퀴 잠금 안 함 (기준 위반)'; cls = 'warn'; sub = '바닥에 닿은 아웃트리거가 미끄러짐을 잡고 있지만, 제68조는 바퀴를 브레이크·쐐기로 먼저 고정하라고 합니다. 아웃트리거를 들고 옮기는 순간 굴러갑니다.'; banner('mBan', '⚠ 바퀴 잠금 안 함 — 아웃트리거만 버티는 중'); }
     else if (!MT.lock && MT.F > 20) { t = '바퀴가 굴러감'; cls = 'ng'; sub = '바퀴를 잠그지 않아 미는 힘에 비계가 밀려갑니다.' + (MT.hit ? ' 발밑이 갑자기 움직여 작업자가 균형을 잃고 반대쪽 난간에 부딪혔습니다. 난간이 낮거나 빠져 있으면 그대로 추락합니다.' : ' 작업자 추락 위험.'); banner('mBan', MT.hit ? '⚠ 바퀴 잠금 안 함 — 비계가 밀려 작업자가 휘청' : '⚠ 바퀴 잠금 안 함 — 비계가 밀려갑니다'); }
     else if (c.r >= 0.8) { t = '한계 근접 (' + fmt(c.r * 100, 0) + '%)'; cls = 'warn'; sub = '조금만 더 세게 밀면 넘어집니다.'; banner('mBan', ''); }
     else { t = '버티는 중 (' + fmt(c.r * 100, 0) + '%)'; cls = 'ok'; sub = '넘어지려는 힘 ' + fmt(c.Mot, 2) + ' / 버티는 힘 ' + fmt(c.Mr, 2) + ' kN·m'; banner('mBan', !hOk || !wOk ? '⚠ 기준 위반: ' + (!hOk ? '높이 초과 ' : '') + (!wOk ? '적재 초과' : '') : '', true); }
@@ -1127,7 +1128,7 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     if (MT.state === 'ok') {
       if (c.r >= 1) { MT.state = 'falling'; MT.w = 0.05; MT.a = 0.01; mobUpdate(); }
       else if (MT.lad && MT.F >= c.Fman && MO.man) { MT.state = 'manfall'; MT.mf = { a: 0, w: 0.3, air: false }; mobUpdate(); }
-      else if (!MT.lock && MT.F > 20 && MT.x < 4) {
+      else if (!MT.lock && !MT.out && MT.F > 20 && MT.x < 4) {   // 아웃트리거가 바닥을 누르고 있으면 굴러가지 않음 (2026-12-27)
         MT.x += (MT.F / 250) * dt; MO.mover.position.x = MT.x;
         if (MO.man && !MT.lad) { // 발밑이 갑자기 움직여 작업자가 뒤(-x)로 휘청 → 반대쪽 난간에 부딪힘 (모습만, 계산 없음)
           var k = Math.min(1, MT.x / 0.6), m0 = MO.man, ex0 = mobCalc().ex;
@@ -1172,8 +1173,8 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
       if (rampT) { clearInterval(rampT); rampT = null; }
       MT.F = 0; $('mFIn').value = 0; reb(); var f = 0;
       rampT = setInterval(function () {
-        if (MT.state !== 'ok' || f >= 400 || (!MT.lock && MT.x >= 4)) { clearInterval(rampT); rampT = null; return; }
-        if (!MT.lock && f >= 60) return;
+        if (MT.state !== 'ok' || f >= 400 || (!MT.lock && !MT.out && MT.x >= 4)) { clearInterval(rampT); rampT = null; return; }
+        if (!MT.lock && !MT.out && f >= 60) return;
         f += 5; MT.F = f; $('mFIn').value = f; $('mFLbl').textContent = f + ' N'; mobUpdate();
       }, 40);
     };
@@ -1245,8 +1246,8 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
       run: function (set, click) { GPMode.set('settle'); set('sType', 'system'); set('sHIn', 14, 'input'); set('sBase', 'block'); set('sGin', '300'); set('sGout', '50'); set('sWork', '3.5'); } },
     rain: { msg: '영상과 같은 조건: <b>높이 14m · 깔목 · 경작업(1.0kN/㎡) · 비 온 뒤 바깥줄에 물이 고임(물 고인 흙 25, 참고값)</b>. 「▶ 작업 진행」을 눌러 보세요. (바깥쪽 줄 지반을 되메운 흙 50으로 바꿔 비교해 보세요)',
       run: function (set, click) { GPMode.set('settle'); set('sType', 'system'); set('sHIn', 14, 'input'); set('sBase', 'block'); set('sGin', '300'); set('sGout', '25'); set('sWork', '1'); } },
-    mobilelock: { msg: '영상과 같은 조건: <b>이동식 비계 2단(발판 3.4m) · 아웃트리거 설치 · 바퀴를 잠그지 않음</b>. 「▶ 점점 세게 밀기」를 눌러 보세요. (바퀴 잠금을 「잠금」으로 바꿔 비교해 보세요)',
-      run: function (set, click) { mobDef(set, click); set('mLock', '0'); } },
+    mobilelock: { msg: '영상과 같은 조건: <b>이동식 비계 2단(발판 3.4m) · 옮긴 뒤 바퀴를 잠그지 않고 아웃트리거도 펴지 않음</b>. 「▶ 점점 세게 밀기」를 눌러 보세요. (바퀴 잠금을 「잠금」으로 바꿔 비교해 보세요)',
+      run: function (set, click) { mobDef(set, click); set('mLock', '0'); set('mOut', '0'); } },
     mobileladder: { msg: '영상과 같은 조건: <b>이동식 비계 2단(발판 3.4m) · 바퀴 잠금 · 아웃트리거 설치 · 작업발판 위에 사다리(1.2m)를 놓고 올라섬</b>. 「▶ 점점 세게 밀기」를 눌러 보세요. (사다리를 「안 씀」으로 바꿔 비교해 보세요)',
       run: function (set, click) { mobDef(set, click); set('mLad', '1'); } },
     mobilehigh: { msg: '영상과 같은 조건: <b>이동식 비계 4단(발판 6.8m, 기준 4.8m 초과) · 바퀴 잠금 · 아웃트리거 없음</b>. 「▶ 점점 세게 밀기」를 눌러 보세요. (아웃트리거를 「설치」로, 또는 2단으로 바꿔 비교해 보세요)',
@@ -1258,7 +1259,7 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     var want = m[1].replace(/[▶⏸↺\s]/g, '');
     var bs = document.querySelectorAll('button'), i, t;
     for (i = 0; i < bs.length; i++) { t = (bs[i].textContent || '').replace(/[▶⏸↺\s]/g, ''); if (t === want && bs[i].offsetParent !== null) { setTimeout(function (b) { b.click(); }.bind(null, bs[i]), 900); return; } }
-    for (i = 0; i < bs.length; i++) { t = (bs[i].textContent || '').replace(/[▶⏸↺\s]/g, ''); if (t && t === want) { setTimeout(function (b) { b.click(); }.bind(null, bs[i]), 900); return; } }
+    for (i = 0; i < bs.length; i++) { t = (bs[i].textContent || '').replace(/[▶⏸↺\s]/g, ''); if (t && t.indexOf(want) === 0) { setTimeout(function (b) { b.click(); }.bind(null, bs[i]), 900); return; } }
   }
   function go() {
     var raw = decodeURIComponent((window.GP_HASH0 || location.hash || '').replace('#', '')); window.GP_HASH0 = '';

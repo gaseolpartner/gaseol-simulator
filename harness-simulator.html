@@ -360,8 +360,10 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     }
     if (S.snap && railPost) { var pr = V3(-0.08 + Math.sin(S.post) * 1.0, H + Math.cos(S.post) * 1.0, 0.98); ring = pr; }
     rope.material = rope2.material = M.rope;
-    var overEdge = (S.mode === 'edge') && dring.x > -0.02 && dring.y < H + 0.02;
-    if (overEdge) { var e = V3(0, H, 0); setRod(rope, ring, e); setRod(rope2, e, dring); rope2.visible = true; if (!S.eg && S.state !== 'idle') rope2.material = M.ropeNg; }
+    // 거는 곳(슬래브 안쪽)과 등 고리(바깥 아래)를 곧게 이으면 슬래브를 뚫게 될 때는 모서리를 거쳐 그림 (2026-12-27)
+    var yAt0 = ring.x < 0 && dring.x > 0 ? ring.y + (dring.y - ring.y) * (0 - ring.x) / (dring.x - ring.x) : Infinity;
+    var overEdge = (S.mode === 'edge' && dring.x > -0.02 && dring.y < H + 0.02) || (yAt0 < H + 0.01);
+    if (overEdge) { var e = V3(0, H, 0); setRod(rope, ring, e); setRod(rope2, e, dring); rope2.visible = true; if (S.mode === 'edge' && !S.eg && S.state !== 'idle') rope2.material = M.ropeNg; }
     else { setRod(rope, ring, dring); rope2.visible = false; }
     if (ringMesh) ringMesh.visible = !(S.snap && railPost);
   }
@@ -415,7 +417,7 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     var want = m[1].replace(/[▶⏸↺\s]/g, '');
     var bs = document.querySelectorAll('button'), i, t;
     for (i = 0; i < bs.length; i++) { t = (bs[i].textContent || '').replace(/[▶⏸↺\s]/g, ''); if (t === want && bs[i].offsetParent !== null) { setTimeout(function (b) { b.click(); }.bind(null, bs[i]), 900); return; } }
-    for (i = 0; i < bs.length; i++) { t = (bs[i].textContent || '').replace(/[▶⏸↺\s]/g, ''); if (t && t === want) { setTimeout(function (b) { b.click(); }.bind(null, bs[i]), 900); return; } }
+    for (i = 0; i < bs.length; i++) { t = (bs[i].textContent || '').replace(/[▶⏸↺\s]/g, ''); if (t && t.indexOf(want) === 0) { setTimeout(function (b) { b.click(); }.bind(null, bs[i]), 900); return; } }
   }
   function go() {
     var raw = decodeURIComponent((window.GP_HASH0 || location.hash || '').replace('#', '')); window.GP_HASH0 = '';

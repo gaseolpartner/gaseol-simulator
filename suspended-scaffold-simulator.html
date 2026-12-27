@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>달비계 추락 시뮬레이터 | 가설파트너</title>
+<meta name="description" content="작업의자형 달비계에서 구명줄이 없거나, 같은 고정점에 묶거나, 모서리 보호 덮개가 없으면 어떻게 되는지 3D로 보는 안전교육 시뮬레이터. 산업안전보건기준에 관한 규칙 제63조 제2항 기준.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="gp-sim-quality.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<style>
+html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pretendard,'Malgun Gothic',sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+#app{position:fixed;left:0;right:0;bottom:0;top:40px;display:flex}
+#view{position:relative;flex:1;min-width:0;background:#15171A;overflow:hidden}
+#view canvas{display:block;width:100%;height:100%;touch-action:none}
+#panel{width:370px;flex:none;overflow-y:auto;background:#222222;border-left:1px solid #3A3A3A;padding:18px 18px 32px}
+#panel h1{font-size:20px;margin:0 0 6px;color:#FFFFFF;font-weight:800}
+#panel .lead{margin:0 0 16px;color:#BBBBBB;font-size:13.5px;line-height:1.6}
+.sec{border-top:1px solid #3A3A3A;padding-top:14px;margin-top:14px}
+.sec h2{font-size:14px;margin:0 0 10px;color:#F2B705;font-weight:800;letter-spacing:-.2px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}
+.row label{font-size:13.5px;color:#DDDDDD;flex:1}
+.row select,.row input[type=number]{width:170px;background:#1B1B1B;color:#FFFFFF;border:1px solid #444444;border-radius:8px;padding:7px 8px;font:inherit;font-size:13.5px}
+.slider{margin:6px 0 10px}
+.slider .top{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px;color:#DDDDDD}
+.slider .top b{color:#FFFFFF;font-size:16px}
+.slider input[type=range]{width:100%;accent-color:#F2B705;margin:6px 0 0}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.btn{background:#F2B705;color:#1B1B1B;border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.btn:hover{background:#D9A300}
+.btn.line{background:transparent;color:#FFFFFF;border:1px solid #555555}
+.btn.line:hover{border-color:#F2B705;color:#F2B705}
+.note{font-size:12.5px;color:#999999;line-height:1.6;margin:6px 0 0}
+.res{background:#1B1B1B;border:1px solid #3A3A3A;border-radius:12px;padding:12px 14px;margin:8px 0}
+.res .k{font-size:12.5px;color:#AAAAAA}
+.res .v{font-size:18px;font-weight:800;color:#FFFFFF;margin-top:2px}
+.res .s{font-size:12.5px;color:#BBBBBB;margin-top:3px;line-height:1.5}
+.ok{color:#4CC38A !important}.warn{color:#F2B705 !important}.ng{color:#FF6369 !important}
+.badge{display:inline-block;font-size:12px;font-weight:800;border-radius:6px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+.badge.ok{background:rgba(76,195,138,.15)}.badge.ng{background:rgba(255,99,105,.15)}.badge.warn{background:rgba(242,183,5,.15)}
+.links a{display:block;color:#F2B705;text-decoration:none;font-size:13.5px;margin:6px 0}
+.links a:hover{text-decoration:underline}
+#hud{position:absolute;left:14px;top:12px;right:14px;pointer-events:none;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.hcard{background:rgba(0,0,0,.72);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 14px;min-width:220px}
+.hcard .t{font-size:12px;color:#BBBBBB}
+.hcard .n{font-size:22px;font-weight:800;color:#FFFFFF}
+.gauge{height:10px;border-radius:6px;background:#333333;overflow:hidden;margin-top:6px}
+.gauge i{display:block;height:100%;width:0;background:#4CC38A;transition:width .15s,background .15s}
+#banner{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);background:rgba(0,0,0,.8);border:1px solid #FF6369;color:#FFFFFF;border-radius:12px;padding:12px 18px;font-weight:800;font-size:16px;display:none;text-align:center;max-width:92%;pointer-events:none}
+#banner.okb{border-color:#4CC38A}
+#hint{position:absolute;right:14px;bottom:14px;font-size:12px;color:#999999;background:rgba(0,0,0,.5);padding:6px 10px;border-radius:8px;pointer-events:none}
+@media(max-width:800px){
+  #app{flex-direction:column}
+  #view{flex:none;height:50%}
+  #panel{width:auto;flex:1;border-left:0;border-top:1px solid #3A3A3A;padding:14px 16px 28px}
+  .hcard{min-width:0;padding:8px 10px}.hcard .n{font-size:18px}
+  .hcard{flex:1}.hcard .t{font-size:11px}
+  #hint{display:none}
+  #banner{font-size:14px;bottom:10px}
+  .row select{width:150px}
+}
+</style>
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="가설파트너">
+<meta property="og:title" content="달비계 추락 시뮬레이터 | 가설파트너">
+<meta property="og:description" content="작업의자형 달비계에서 구명줄이 없거나, 같은 고정점에 묶거나, 모서리 보호 덮개가 없으면 어떻게 되는지 3D로 보는 안전교육 시뮬레이터. 산업안전보건기준에 관한 규칙 제63조 제2항 기준.">
+<meta property="og:url" content="https://gaseolpartner.github.io/gaseol-simulator/suspended-scaffold-simulator.html">
+<meta property="og:image" content="https://gaseolpartner.github.io/gaseol-simulator/icons/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="gp-common.css">
+
+</head>
+<body>
+<div class="gp-topbar gp-topbar-3d"><div class="gp-topbar-inner"><div class="gp-tb-left"><a class="gp-logo gp-logo-mini" href="index.html" aria-label="가설파트너"><span class="gp-li"></span><span class="gp-lt"><b>가설파트너</b><small>GASEOL PARTNER</small></span></a><a class="gp-back" href="index.html">← 시뮬레이터 목록</a><span class="gp-tb-title gp-hide-m">달비계 추락 시뮬레이터</span></div><div class="gp-tb-left"><a class="gp-hide-m" href="https://gaseolpartner.com"><span class="dot"></span>가설파트너 홈페이지 ↗</a><span class="gp-copy gp-hide-m">ⓒ Gaseolpartner.</span></div></div></div>
+
+<div id="app">
+  <div id="view">
+    <div id="hud">
+      <div class="hcard"><div class="t">달비계 (작업 높이 <span id="hH">12</span>m)</div><div class="n" id="hA">-</div><div class="t" id="hA2">-</div></div>
+      <div class="hcard"><div class="t" id="hBt">떨어지면 바닥에 닿는 속도</div><div class="n" id="hB">-</div><div class="gauge"><i id="hG"></i></div></div>
+    </div>
+    <div id="banner"></div>
+    <div id="hint">마우스 끌기: 돌리기 · 휠: 확대</div>
+  </div>
+  <aside id="panel">
+    <h1>달비계 추락 시뮬레이터</h1>
+    <p class="lead">외벽 도장·코킹에 쓰는 작업의자형 달비계는 줄 하나에 몸을 맡깁니다. 그 줄이 풀리거나 끊어졌을 때, 구명줄과 고정점이 어떻게 되어 있느냐가 생사를 가릅니다.</p>
+
+    <div class="sec">
+      <h2>체험 선택</h2>
+      <div class="row"><select id="expIn" aria-label="체험 선택" style="width:100%">
+        <option value="life" selected>① 구명줄 없이 작업하면?</option>
+        <option value="anchor">② 작업로프와 구명줄을 같은 곳에 묶으면?</option>
+        <option value="edge">③ 옥상 모서리에 보호 덮개가 없으면?</option></select></div>
+    </div>
+
+    <div class="sec">
+      <h2>① 해 보기</h2>
+      <div class="btns">
+        <button class="btn" id="bGo" type="button">▶ 작업로프 고정점이 풀림</button>
+        <button class="btn line" id="bReset" type="button">↺ 처음으로</button>
+      </div>
+      <p class="note" id="tryNote">-</p>
+    </div>
+
+    <div class="sec">
+      <h2>② 조건</h2>
+      <div id="cLife">
+        <div class="row"><label for="lfIn">구명줄·안전대</label><select id="lfIn">
+          <option value="0" selected>구명줄 없음</option><option value="1">구명줄 설치, 안전대를 구명줄에 체결</option></select></div>
+      </div>
+      <div id="cAnchor" hidden>
+        <div class="row"><label for="anIn">구명줄을 묶은 곳</label><select id="anIn">
+          <option value="same" selected>작업로프와 같은 고정점 (옥상 배관)</option><option value="sep">다른 고정점 (콘크리트 매립 고리)</option></select></div>
+      </div>
+      <div id="cEdge" hidden>
+        <div class="row"><label for="egIn">모서리 보호 덮개</label><select id="egIn">
+          <option value="0" selected>없음 (줄이 파라펫 모서리에 바로 닿음)</option><option value="1">있음 (두 줄 모두 덮개 씌움)</option></select></div>
+      </div>
+      <div class="row"><label for="hIn">작업 높이</label><select id="hIn">
+        <option value="6">6m</option><option value="12" selected>12m</option><option value="20">20m</option></select></div>
+    </div>
+
+    <div class="sec">
+      <h2>③ 결과</h2>
+      <div class="res"><div class="k">기준 확인 (제63조 제2항)</div><div class="s" id="rChk"></div></div>
+      <div class="res"><div class="k">지금 상태</div><div class="v" id="rNow">-</div><div class="s" id="rNowS"></div></div>
+    </div>
+
+    <div class="sec">
+      <h2>기준</h2>
+      <p class="note">산업안전보건기준에 관한 규칙 제63조(달비계의 구조) ② 작업의자형 달비계를 설치하는 경우: 3. 작업용 섬유로프는 콘크리트에 매립된 고리, 건축물의 콘크리트 또는 철재 구조물 등 2개 이상의 견고한 고정점에 풀리지 않도록 결속할 것 4. 작업용 섬유로프와 구명줄은 다른 고정점에 결속되도록 할 것 7. 고정점의 로프는 다른 사람이 풀지 못하게 하고 작업 중임을 알리는 경고표지를 부착할 것 8. 건물이나 구조물의 끝부분, 날카로운 물체 등에 의하여 절단되거나 마모될 우려가 있는 경우에는 로프에 보호 덮개를 씌우는 등의 조치를 할 것 10. 가. 달비계에 구명줄을 설치할 것 나. 근로자에게 안전대를 착용하도록 하고 안전줄을 달비계의 구명줄에 체결하도록 할 것.</p>
+      <p class="note">교육용 단순화(모두 가정): 구명줄에 체결한 안전대는 약 1m 내려간 뒤 멈춤(로프 잡이 미끄러짐 + 충격흡수). ③에서 보호 덮개가 없으면 작업로프가 모서리에 쓸려 끊어지고, 같은 모서리를 지나는 구명줄도 떨어지는 충격을 받는 순간 끊어진다고 둠. 실제 결과는 로프·모서리 상태에 따라 다릅니다.</p>
+      <p class="note">교육용 시뮬레이션입니다. 실제 작업은 작업계획서와 제품 사용설명서를 따르세요.</p>
+    </div>
+
+    <div class="sec links">
+      <h2>더 알아보기</h2>
+      <a href="quiz.html">✅ 체험 확인 퀴즈 5문항 · 확인서 받기 →</a>
+      <a href="harness-simulator.html">안전대 추락 시뮬레이터 →</a>
+      <a href="fall-net-simulator.html">추락방호망 시뮬레이터 →</a>
+    </div>
+  </aside>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var G = 9.81, ROOF = 14.5, WX = 0.42, STOP = 1.0, A1 = -3.0, A2 = -4.6;
+  var S = { mode: 'life', life: false, sep: false, cover: false, h: 12, state: 'idle', y: 0, v: 0, t: 0, seatY: 0, seatV: 0, cut: false, life2: false, rz: 0, ax: A1 };
+
+  // ---------- 판단 (교육용) ----------
+  function cfg() { // 지금 조건에서 구명줄이 버티는지
+    var hasLife = S.mode === 'life' ? S.life : true;
+    var lifeAnchorFails = S.mode === 'anchor' && !S.sep;
+    var lifeCut = S.mode === 'edge' && !S.cover;
+    return { hasLife: hasLife, held: hasLife && !lifeAnchorFails && !lifeCut, lifeAnchorFails: lifeAnchorFails, lifeCut: lifeCut, v: Math.sqrt(2 * G * S.h) };
+  }
+  function lifeOn() { return S.mode === 'life' ? S.life : true; }
+
+  // ---------- 3D ----------
+  var scene, camera, renderer, controls, clock, world, man, body, legL, legR, armL, armR, seat, ropeW, ropeW2, ropeL, ropeL2, anchorW, M = {}, guard;
+  var UP = new THREE.Vector3(0, 1, 0), _d = new THREE.Vector3();
+  function V3(x, y, z) { return new THREE.Vector3(x, y, z); }
+  function mat(c, o) { return new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.6, metalness: 0.2 }, o || {})); }
+  function rodMesh(r, m) { return new THREE.Mesh(new THREE.CylinderGeometry(r, r, 1, 8), m); }
+  function setRod(o, a, b) {
+    _d.subVectors(b, a); var L = _d.length() || 1e-4;
+    o.position.copy(a).addScaledVector(_d, 0.5); o.scale.set(1, L, 1); o.quaternion.setFromUnitVectors(UP, _d.clone().multiplyScalar(1 / L)); return o;
+  }
+  function box(w, h, d, m, x, y, z) { var o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); return o; }
+  function person() {
+    var g = new THREE.Group(), b = new THREE.Group(); g.add(b);
+    var lL = new THREE.Group(), lR = new THREE.Group(), aL = new THREE.Group(), aR = new THREE.Group();
+    lL.position.set(-0.11, 0.86, 0); lR.position.set(0.11, 0.86, 0);
+    lL.add(box(0.15, 0.84, 0.17, M.pants, 0, -0.42, 0)); lR.add(box(0.15, 0.84, 0.17, M.pants, 0, -0.42, 0));
+    lL.add(box(0.15, 0.08, 0.28, M.boot, 0, -0.82, 0.05)); lR.add(box(0.15, 0.08, 0.28, M.boot, 0, -0.82, 0.05));
+    b.add(lL); b.add(lR);
+    b.add(box(0.42, 0.58, 0.24, M.vest, 0, 1.15, 0));
+    b.add(box(0.44, 0.06, 0.26, M.belt, 0, 0.95, 0));
+    aL.position.set(-0.27, 1.40, 0); aR.position.set(0.27, 1.40, 0);
+    aL.add(box(0.11, 0.6, 0.12, M.vest, 0, -0.3, 0)); aR.add(box(0.11, 0.6, 0.12, M.vest, 0, -0.3, 0));
+    b.add(aL); b.add(aR);
+    var head = new THREE.Mesh(new THREE.SphereGeometry(0.115, 16, 12), M.skin); head.position.set(0, 1.56, 0); b.add(head);
+    var hm = new THREE.Mesh(new THREE.SphereGeometry(0.135, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), M.helm); hm.position.set(0, 1.6, 0); b.add(hm);
+    return { g: g, b: b, lL: lL, lR: lR, aL: aL, aR: aR };
+  }
+  function init() {
+    var view = $('view');
+    renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    renderer.setClearColor(0x15171A); view.insertBefore(renderer.domElement, view.firstChild);
+    scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x15171A, 50, 140);
+    camera = new THREE.PerspectiveCamera(45, 1, 0.05, 300);
+    controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.495; controls.minDistance = 2; controls.maxDistance = 80;
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x30343a, 0.85));
+    var dl = new THREE.DirectionalLight(0xffffff, 0.75); dl.position.set(10, 30, 14); scene.add(dl);
+    var ground = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), new THREE.MeshStandardMaterial({ color: 0x2A2D31, roughness: 1 }));
+    ground.rotation.x = -Math.PI / 2; scene.add(ground);
+    var gh = new THREE.GridHelper(40, 40, 0x3A3E44, 0x30343A); gh.position.y = 0.005; scene.add(gh);
+    M = { wall: mat(0xA7ADB4, { metalness: 0.02, roughness: 0.95 }), wallE: mat(0x868C93, { metalness: 0.02, roughness: 0.95 }), win: mat(0x3B4A5A, { metalness: 0.4, roughness: 0.3 }),
+      pipe: mat(0xC9CED6, { metalness: 0.7, roughness: 0.35 }), ring: mat(0xC9CED6, { metalness: 0.8, roughness: 0.3 }), seat: mat(0xB8864B, { metalness: 0, roughness: 0.8 }),
+      ropeW: mat(0xF2B705, { metalness: 0, emissive: 0x2A2000 }), ropeL: mat(0x2E7DFF, { metalness: 0, emissive: 0x0A2050 }), ng: mat(0xFF6369, { metalness: 0, emissive: 0x400A0A }),
+      cover: mat(0x4CC38A, { metalness: 0, roughness: 0.8 }), sign: mat(0xF2B705, { metalness: 0 }),
+      vest: mat(0xFF7A1A, { metalness: 0 }), pants: mat(0x2F3A4A, { metalness: 0 }), boot: mat(0x1A1A1A, { metalness: 0 }), skin: mat(0xE0B990, { metalness: 0 }),
+      helm: mat(0xF2B705, { metalness: 0.1 }), belt: mat(0x1F2A44, { metalness: 0 }) };
+    var p = person(); man = p.g; body = p.b; legL = p.lL; legR = p.lR; armL = p.aL; armR = p.aR; scene.add(man);
+    seat = box(0.55, 0.04, 0.3, M.seat, 0, 0, 0); scene.add(seat);
+    ropeW = rodMesh(0.014, M.ropeW); ropeW2 = rodMesh(0.014, M.ropeW); ropeL = rodMesh(0.012, M.ropeL); ropeL2 = rodMesh(0.012, M.ropeL);
+    [ropeW, ropeW2, ropeL, ropeL2].forEach(function (o) { scene.add(o); });
+    clock = new THREE.Clock();
+    build(); resize(); window.addEventListener('resize', resize);
+    if (window.ResizeObserver) new ResizeObserver(resize).observe(view);
+  }
+  function build() {
+    ROOF = S.h + 2.5;   // 옥상은 작업 위치보다 2.5m 위
+    if (world) { scene.remove(world); world.traverse(function (o) { if (o.geometry) o.geometry.dispose(); }); }
+    world = new THREE.Group(); scene.add(world);
+    var i, j;
+    world.add(box(8, ROOF, 10, M.wall, -4, ROOF / 2, 0));                              // 아파트 외벽 (벽면 = x 0)
+    for (i = 1; i * 3 < ROOF; i++) {
+      world.add(box(8.02, 0.06, 10.02, M.wallE, -4, i * 3, 0));
+      for (j = -1; j <= 1; j += 2) world.add(box(0.04, 1.3, 1.6, M.win, 0.01, i * 3 - 1.5, j * 2.8));
+    }
+    world.add(box(0.2, 0.9, 10, M.wallE, -0.1, ROOF + 0.45, 0));                        // 파라펫
+    // 고정점: 작업로프 = 옥상 배관(A1), 구명줄 = 같은 배관 또는 매립 고리(A2)
+    world.add(setRod(rodMesh(0.06, M.pipe), V3(A1, ROOF, -0.8), V3(A1, ROOF + 0.7, -0.8)));
+    world.add(setRod(rodMesh(0.05, M.pipe), V3(A1, ROOF + 0.7, -0.8), V3(A1, ROOF + 0.7, 1.2)));
+    world.add(box(0.3, 0.22, 0.02, M.sign, A1, ROOF + 0.35, -0.82));                    // 작업 중 표지
+    if (S.mode !== 'life' || S.life) {
+      if (S.mode === 'anchor' && !S.sep) { /* 같은 배관 */ }
+      else { var rg = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.015, 8, 16), M.ring); rg.rotation.x = Math.PI / 2; rg.position.set(A2, ROOF + 0.02, 0.35); world.add(rg); }
+    }
+    if (S.mode === 'edge' && S.cover) { world.add(box(0.32, 0.05, 0.5, M.cover, -0.1, ROOF + 0.92, 0.1)); world.add(box(0.05, 0.35, 0.5, M.cover, 0.02, ROOF + 0.75, 0.1)); }
+    frame();
+  }
+  function lifeAnchor() { return S.mode === 'anchor' && !S.sep ? V3(S.ax, ROOF + 0.7, 0.3) : V3(A2, ROOF + 0.02, 0.35); }
+  function resize() {
+    var v = $('view'), w = v.clientWidth, h = v.clientHeight; if (!w || !h) return;
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); frame();
+  }
+  function frame() {
+    if (!camera) return;
+    var a = camera.aspect, needV = (ROOF + 1.5) / 0.56, needW = 4;   // 위 정보창·아래 알림창 사이에 옥상~바닥이 다 보이게
+    var d = Math.max(needV / 0.828, needW / (0.828 * a)), ty = ROOF / 2 + 0.3;
+    controls.target.set(0.8, ty, 0); camera.position.set(0.8 + d * 0.5, ty + d * 0.06, d * 0.86); controls.update();
+  }
+
+  // ---------- 화면 ----------
+  function fmt(n, d) { return n.toLocaleString('ko-KR', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  function badge(ok) { return ' <span class="badge ' + (ok ? 'ok">OK' : 'ng">NG') + '</span>'; }
+  function update() {
+    var c = cfg(), gi = $('hG');
+    $('cLife').hidden = S.mode !== 'life'; $('cAnchor').hidden = S.mode !== 'anchor'; $('cEdge').hidden = S.mode !== 'edge';
+    $('bGo').textContent = S.mode === 'edge' ? '▶ 내려가며 작업' : S.mode === 'anchor' ? '▶ 옥상 배관이 부러짐' : '▶ 작업로프 고정점이 풀림';
+    $('tryNote').textContent = S.mode === 'edge' ? '작업자가 작업의자를 타고 천천히 내려가며 외벽을 칠합니다. 줄은 옥상 파라펫 모서리를 넘어 내려옵니다.' :
+      S.mode === 'anchor' ? '작업로프를 묶은 옥상 배관이 하중을 못 이기고 부러집니다.' : '옥상에서 누군가 작업로프 매듭을 건드려 고정점이 풀립니다.';
+    $('hH').textContent = S.h;
+    $('hA').textContent = S.mode === 'life' ? (S.life ? '구명줄 있음' : '구명줄 없음') : S.mode === 'anchor' ? (S.sep ? '고정점 따로' : '고정점 같은 곳') : (S.cover ? '보호 덮개 있음' : '보호 덮개 없음');
+    $('hA2').textContent = '작업로프 1줄' + (c.hasLife ? ' · 구명줄 1줄' : '') + ' · 75kg';
+    $('hB').textContent = fmt(c.v, 1) + ' m/s (시속 ' + fmt(c.v * 3.6, 0) + 'km)';
+    gi.style.width = Math.min(100, c.v / 20 * 100) + '%'; gi.style.background = c.held ? '#4CC38A' : '#FF6369';
+    $('rChk').innerHTML = ['구명줄 설치·안전대 체결 (10호)' + badge(c.hasLife),
+      '작업로프와 구명줄 다른 고정점 (4호)' + badge(!(S.mode === 'anchor' && !S.sep) && c.hasLife),
+      '모서리 보호 덮개 (8호)' + badge(!(S.mode === 'edge' && !S.cover)),
+      '고정점 작업 중 표지 (7호)' + badge(true)].join('<br>');
+    refreshNow();
+  }
+  function refreshNow() {
+    var c = cfg(), txt, cls, sub = '', b = $('banner'), st = S.state;
+    if (st === 'run') { txt = S.mode === 'edge' ? '내려가는 중' : '진행 중'; cls = 'warn'; }
+    else if (st === 'done') { txt = '작업 끝, 이상 없음'; cls = 'ok'; sub = '보호 덮개 덕분에 줄이 모서리에 쓸리지 않았습니다.'; }
+    else if (st === 'held') { txt = '구명줄이 잡아 줌'; cls = 'ok'; sub = '작업로프가 ' + (S.mode === 'anchor' ? '배관과 함께 떨어졌지만, 다른 고정점에 묶은 구명줄이' : '풀렸지만 구명줄에 체결한 안전대가') + ' 약 1m 아래에서 몸을 잡았습니다. 작업의자는 떨어졌습니다. 빨리 구조해야 합니다.'; }
+    else if (st === 'ground') {
+      cls = 'ng';
+      if (!c.hasLife) { txt = '구명줄이 없어 추락'; sub = '작업로프 하나에 몸을 맡겨, 줄이 풀리자 ' + S.h + 'm 아래로 떨어졌습니다. 약 ' + fmt(c.v, 1) + 'm/s(시속 ' + fmt(c.v * 3.6, 0) + 'km).'; }
+      else if (c.lifeAnchorFails) { txt = '고정점이 같아 둘 다 떨어짐'; sub = '구명줄을 작업로프와 같은 배관에 묶어, 배관이 부러지자 두 줄이 함께 떨어졌습니다. 구명줄은 다른 고정점에 묶어야 합니다.'; }
+      else { txt = '모서리에 두 줄이 다 끊어짐'; sub = '보호 덮개 없이 파라펫 모서리에 쓸린 작업로프가 끊어졌고, 같은 모서리를 지나는 구명줄도 떨어지는 충격에 끊어졌습니다(교육용 가정).'; }
+    }
+    else { txt = '작업 중'; cls = 'ok'; sub = '「' + $('bGo').textContent + '」를 눌러 보세요.'; }
+    $('rNow').textContent = txt; $('rNow').className = 'v ' + cls; $('rNowS').textContent = sub;
+    if (st === 'held' || st === 'done') { b.className = 'okb'; b.style.display = 'block'; b.textContent = '✔ ' + txt; }
+    else if (st === 'ground') { b.className = ''; b.style.display = 'block'; b.textContent = '⚠ ' + txt + ' — 높이 ' + S.h + 'm'; }
+    else b.style.display = 'none';
+  }
+  function setState(s) { S.state = s; refreshNow(); }
+
+  // ---------- 움직임 ----------
+  function sitPose() { legL.rotation.x = legR.rotation.x = -1.35; armL.rotation.x = armR.rotation.x = -1.0; }
+  function step(dt) {
+    if (S.state !== 'run') return;
+    var c = cfg();
+    S.t += dt;
+    if (S.mode === 'edge' && !S.cut) { // 천천히 내려가다 (덮개 없으면) 1.6초 뒤 작업로프 끊김
+      S.y += 0.5 * dt; armR.rotation.x = -1.4 - Math.sin(S.t * 6) * 0.4;
+      if (!S.cover && S.t > 1.6) { S.cut = true; S.v = 0; }
+      if (S.cover && S.t > 3.0) { setState('done'); }
+      return;
+    }
+    if (S.mode !== 'edge' && !S.cut) { S.cut = true; S.v = 0; }
+    if (S.mode === 'anchor' || S.mode === 'life') S.ax = Math.min(-0.2, S.ax + 6 * dt);   // 풀린 고정점·부러진 배관이 모서리로 끌려옴
+    S.v += G * dt; S.y += S.v * dt; S.seatV += G * dt; S.seatY += S.seatV * dt;
+    var top = S.mode === 'edge' ? 0.5 * 1.6 : 0;
+    if (c.held && S.y >= top + STOP) { S.y = top + STOP; S.v = 0; S.rz = 0.2; }
+    S.rz = Math.min(c.held ? 0.25 : Math.PI / 2, S.rz + 1.5 * dt);
+    armL.rotation.x = armR.rotation.x = -2.4;
+    var footY = S.h - S.y;
+    if (!c.held && footY <= 0.15) { S.y = S.h - 0.15; S.rz = Math.PI / 2; legL.rotation.x = legR.rotation.x = 0; setState('ground'); }
+    if (c.held && S.v === 0 && S.t > 0.4 && (S.h - S.seatY) <= 0.05) setState('held');
+    if (S.h - S.seatY < 0.03) S.seatY = S.h - 0.03;
+  }
+  function place() {
+    var y = S.h - S.y, ground = S.state === 'ground';
+    man.rotation.set(0, -Math.PI / 2, 0);
+    man.position.set(ground ? WX + 0.9 : WX + 0.05, ground ? 0.12 : y - 0.86, ground ? 0.8 : 0);
+    body.rotation.set(ground ? -Math.PI / 2 : -S.rz, 0, 0);
+    if (!S.cut) { seat.position.set(WX - 0.05, y - 0.02, 0); S.seatY = S.y; }
+    else seat.position.set(WX + 0.1, Math.max(0.02, S.h - S.seatY), 0);
+    var edge = V3(0.02, ROOF + 0.92, 0), edgeL = V3(0.02, ROOF + 0.92, 0.3);
+    var ringP = V3(WX + 0.05, y + 1.3, 0), backP = V3(WX + 0.15, y + 0.5, 0.1);
+    ropeW.material = ropeW2.material = M.ropeW;
+    if (!S.cut) { setRod(ropeW, V3(A1, ROOF + 0.7, 0), edge); setRod(ropeW2, edge, ringP); ropeW.visible = ropeW2.visible = true; if (S.mode === 'edge' && !S.cover && S.t > 0.8) ropeW.material = ropeW2.material = M.ng; }
+    else if (S.mode === 'edge') { setRod(ropeW, V3(A1, ROOF + 0.7, 0), edge); ropeW.material = M.ng; setRod(ropeW2, V3(WX + 0.1, Math.max(0.05, S.h - S.seatY), 0), V3(WX + 0.1, Math.max(0.05, S.h - S.seatY) + 3, 0)); }
+    else { var ap = V3(S.ax, ROOF + 0.7, 0); setRod(ropeW, ap, edge); setRod(ropeW2, edge, V3(WX + 0.1, Math.max(0.05, S.h - S.seatY) + 1.2, 0)); }
+    var c = cfg();
+    ropeL.visible = ropeL2.visible = c.hasLife;
+    if (c.hasLife) {
+      var la = lifeAnchor(); ropeL.material = ropeL2.material = M.ropeL;
+      if (S.state === 'ground' && c.lifeCut) { setRod(ropeL, la, edgeL); setRod(ropeL2, edgeL, V3(0.05, ROOF - 0.5, 0.3)); ropeL2.material = M.ng; }
+      else if (S.state === 'ground' && c.lifeAnchorFails) { setRod(ropeL, V3(S.ax, ROOF + 0.7, 0.3), edgeL); setRod(ropeL2, edgeL, V3(WX + 0.3, 0.3, 0.3)); }
+      else { setRod(ropeL, la, edgeL); setRod(ropeL2, edgeL, V3(WX + 0.1, Math.min(ROOF, y + 6), 0.3)); }
+      if (S.mode === 'anchor' && !S.sep) ropeL.position.add(V3(0, 0, 0));
+    }
+    // 구명줄은 아래로 계속 내려가는 줄 (로프 잡이로 몸과 연결) — 등 고리까지 짧은 줄
+    if (c.hasLife && !(S.state === 'ground')) { if (!guard) { guard = rodMesh(0.01, M.ropeL); scene.add(guard); } guard.visible = true; setRod(guard, V3(WX + 0.1, y + 0.9, 0.3), backP); }
+    else if (guard) guard.visible = false;
+  }
+  function animate() {
+    requestAnimationFrame(animate);
+    var dt = Math.min(clock.getDelta(), 0.1), n = Math.ceil(dt / 0.01), i;
+    for (i = 0; i < n; i++) step(dt / n);
+    place(); controls.update(); renderer.render(scene, camera);
+  }
+  function reset() { S.state = 'idle'; S.y = 0; S.v = 0; S.t = 0; S.seatY = 0; S.seatV = 0; S.cut = false; S.rz = 0; S.ax = A1; sitPose(); update(); }
+  function bind() {
+    $('expIn').onchange = function () { S.mode = ['life', 'anchor', 'edge'].indexOf(this.value) >= 0 ? this.value : 'life'; build(); reset(); };
+    $('lfIn').onchange = function () { S.life = this.value === '1'; build(); reset(); };
+    $('anIn').onchange = function () { S.sep = this.value === 'sep'; build(); reset(); };
+    $('egIn').onchange = function () { S.cover = this.value === '1'; build(); reset(); };
+    $('hIn').onchange = function () { S.h = parseFloat(this.value) || 12; build(); reset(); };
+    $('bGo').onclick = function () { reset(); setState('run'); };
+    $('bReset').onclick = function () { $('lfIn').value = '0'; $('anIn').value = 'same'; $('egIn').value = '0'; $('hIn').value = '12'; S.life = false; S.sep = false; S.cover = false; S.h = 12; build(); reset(); };
+  }
+  window.GPSusp = { S: S, cfg: cfg, update: update, cam: function () { return camera; } };
+  bind(); init(); reset(); animate();
+})();
+</script>
+<script>
+/* 쇼츠 영상과 같은 조건으로 열기: 주소 끝 #이름 (예: …html#suspnolife). #이름&play 는 녹화용 자동 재생 — 2026-12 */
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function set(id, v, ev) { var e = $(id); if (!e) return; e.value = String(v); e.dispatchEvent(new Event(ev || 'change')); }
+  function click(id) { var e = $(id); if (e) e.click(); }
+  function toast(t) {
+    var d = document.createElement('div');
+    d.setAttribute('role', 'status');
+    d.style.cssText = 'position:fixed;left:12px;right:12px;top:70px;margin:0 auto;width:max-content;max-width:min(560px,calc(100vw - 24px));z-index:9999;background:#1B1B1B;color:#fff;border:2px solid #F2B705;border-radius:12px;padding:12px 16px;font:600 14px/1.5 Pretendard,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.5);cursor:pointer';
+    d.innerHTML = '🎬 ' + t + ' <span style="color:#8a8f96;font-weight:500">(눌러서 닫기)</span>';
+    d.onclick = function () { d.remove(); };
+    document.body.appendChild(d); setTimeout(function () { if (d.parentNode) d.remove(); }, 9000);
+  }
+  var P = {
+    suspnolife: { msg: '영상과 같은 조건: <b>12m 높이 작업의자형 달비계 · 구명줄 없이 작업로프 1줄</b>. 「▶ 작업로프 고정점이 풀림」을 눌러 보세요. (구명줄을 설치로 바꿔 비교해 보세요)',
+      run: function (set, click) { click('bReset'); set('expIn', 'life'); set('lfIn', '0'); } },
+    suspsame: { msg: '영상과 같은 조건: <b>12m · 구명줄을 작업로프와 같은 옥상 배관에 묶음</b>. 「▶ 옥상 배관이 부러짐」을 눌러 보세요. (구명줄을 다른 고정점으로 바꿔 비교해 보세요)',
+      run: function (set, click) { click('bReset'); set('expIn', 'anchor'); set('anIn', 'same'); } },
+    suspedge: { msg: '영상과 같은 조건: <b>12m · 줄이 파라펫 모서리에 바로 닿음, 보호 덮개 없음</b>. 「▶ 내려가며 작업」을 눌러 보세요. (보호 덮개를 있음으로 바꿔 비교해 보세요)',
+      run: function (set, click) { click('bReset'); set('expIn', 'edge'); set('egIn', '0'); } }
+  };
+  function autoPlay(p) {
+    var m = (p.msg || '').match(/「([^」]+)」[^「]*눌러/); if (!m) return;
+    var want = m[1].replace(/[▶⏸↺\s]/g, ''), bs = document.querySelectorAll('button'), i;
+    for (i = 0; i < bs.length; i++) if ((bs[i].textContent || '').replace(/[▶⏸↺\s]/g, '').indexOf(want) === 0) { setTimeout(function (b) { b.click(); }.bind(null, bs[i]), 900); return; }
+  }
+  function go() {
+    var raw = decodeURIComponent((window.GP_HASH0 || location.hash || '').replace('#', '')); window.GP_HASH0 = '';
+    var parts = raw.split('&'), h = parts[0], play = parts.indexOf('play') > 0;
+    var p = P[h]; if (!p) return;
+    try { p.run(set, click); if (play) autoPlay(p); else toast(p.msg); } catch (e) { console.error(e); }
+  }
+  if (document.readyState === 'complete') setTimeout(go, 300); else window.addEventListener('load', function () { setTimeout(go, 300); });
+  window.addEventListener('hashchange', go);
+  window.GPPresets = P;
+})();
+</script>
+<script>(function(){var y=new Date().getFullYear();document.querySelectorAll('.gp-year').forEach(function(e){e.textContent=y});})();</script>
+</body>
+</html>

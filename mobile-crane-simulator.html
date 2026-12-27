@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>이동식 크레인 전도 시뮬레이터 | 가설파트너</title>
+<meta name="description" content="아웃트리거 밑에 받침 없이 무른 땅에 서거나, 아웃트리거를 덜 펴거나, 정격하중을 넘겨 붐을 뻗으면 이동식 크레인이 어떻게 넘어지는지 3D로 보는 안전교육 시뮬레이터. 산업안전보건기준에 관한 규칙 제135조·제147조 기준.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="gp-sim-quality.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<style>
+html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pretendard,'Malgun Gothic',sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+#app{position:fixed;left:0;right:0;bottom:0;top:40px;display:flex}
+#view{position:relative;flex:1;min-width:0;background:#15171A;overflow:hidden}
+#view canvas{display:block;width:100%;height:100%;touch-action:none}
+#panel{width:370px;flex:none;overflow-y:auto;background:#222222;border-left:1px solid #3A3A3A;padding:18px 18px 32px}
+#panel h1{font-size:20px;margin:0 0 6px;color:#FFFFFF;font-weight:800}
+#panel .lead{margin:0 0 16px;color:#BBBBBB;font-size:13.5px;line-height:1.6}
+.sec{border-top:1px solid #3A3A3A;padding-top:14px;margin-top:14px}
+.sec h2{font-size:14px;margin:0 0 10px;color:#F2B705;font-weight:800;letter-spacing:-.2px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}
+.row label{font-size:13.5px;color:#DDDDDD;flex:1}
+.row select,.row input[type=number]{width:170px;background:#1B1B1B;color:#FFFFFF;border:1px solid #444444;border-radius:8px;padding:7px 8px;font:inherit;font-size:13.5px}
+.slider{margin:6px 0 10px}
+.slider .top{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px;color:#DDDDDD}
+.slider .top b{color:#FFFFFF;font-size:16px}
+.slider input[type=range]{width:100%;accent-color:#F2B705;margin:6px 0 0}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.btn{background:#F2B705;color:#1B1B1B;border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.btn:hover{background:#D9A300}
+.btn.line{background:transparent;color:#FFFFFF;border:1px solid #555555}
+.btn.line:hover{border-color:#F2B705;color:#F2B705}
+.note{font-size:12.5px;color:#999999;line-height:1.6;margin:6px 0 0}
+.res{background:#1B1B1B;border:1px solid #3A3A3A;border-radius:12px;padding:12px 14px;margin:8px 0}
+.res .k{font-size:12.5px;color:#AAAAAA}
+.res .v{font-size:18px;font-weight:800;color:#FFFFFF;margin-top:2px}
+.res .s{font-size:12.5px;color:#BBBBBB;margin-top:3px;line-height:1.5}
+.ok{color:#4CC38A !important}.warn{color:#F2B705 !important}.ng{color:#FF6369 !important}
+.badge{display:inline-block;font-size:12px;font-weight:800;border-radius:6px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+.badge.ok{background:rgba(76,195,138,.15)}.badge.ng{background:rgba(255,99,105,.15)}.badge.warn{background:rgba(242,183,5,.15)}
+.links a{display:block;color:#F2B705;text-decoration:none;font-size:13.5px;margin:6px 0}
+.links a:hover{text-decoration:underline}
+#hud{position:absolute;left:14px;top:12px;right:14px;pointer-events:none;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.hcard{background:rgba(0,0,0,.72);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 14px;min-width:220px}
+.hcard .t{font-size:12px;color:#BBBBBB}
+.hcard .n{font-size:22px;font-weight:800;color:#FFFFFF}
+.gauge{height:10px;border-radius:6px;background:#333333;overflow:hidden;margin-top:6px}
+.gauge i{display:block;height:100%;width:0;background:#4CC38A;transition:width .15s,background .15s}
+#banner{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);background:rgba(0,0,0,.8);border:1px solid #FF6369;color:#FFFFFF;border-radius:12px;padding:12px 18px;font-weight:800;font-size:16px;display:none;text-align:center;max-width:92%;pointer-events:none}
+#banner.okb{border-color:#4CC38A}
+#hint{position:absolute;right:14px;bottom:14px;font-size:12px;color:#999999;background:rgba(0,0,0,.5);padding:6px 10px;border-radius:8px;pointer-events:none}
+@media(max-width:800px){
+  #app{flex-direction:column}
+  #view{flex:none;height:50%}
+  #panel{width:auto;flex:1;border-left:0;border-top:1px solid #3A3A3A;padding:14px 16px 28px}
+  .hcard{min-width:0;padding:8px 10px}.hcard .n{font-size:18px}
+  .hcard{flex:1}.hcard .t{font-size:11px}
+  #hint{display:none}
+  #banner{font-size:14px;bottom:10px}
+  .row select{width:150px}
+}
+</style>
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="가설파트너">
+<meta property="og:title" content="이동식 크레인 전도 시뮬레이터 | 가설파트너">
+<meta property="og:description" content="아웃트리거 밑에 받침 없이 무른 땅에 서거나, 아웃트리거를 덜 펴거나, 정격하중을 넘겨 붐을 뻗으면 이동식 크레인이 어떻게 넘어지는지 3D로 보는 안전교육 시뮬레이터. 산업안전보건기준에 관한 규칙 제135조·제147조 기준.">
+<meta property="og:url" content="https://gaseolpartner.github.io/gaseol-simulator/mobile-crane-simulator.html">
+<meta property="og:image" content="https://gaseolpartner.github.io/gaseol-simulator/icons/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="gp-common.css">
+
+</head>
+<body>
+<div class="gp-topbar gp-topbar-3d"><div class="gp-topbar-inner"><div class="gp-tb-left"><a class="gp-logo gp-logo-mini" href="index.html" aria-label="가설파트너"><span class="gp-li"></span><span class="gp-lt"><b>가설파트너</b><small>GASEOL PARTNER</small></span></a><a class="gp-back" href="index.html">← 시뮬레이터 목록</a><span class="gp-tb-title gp-hide-m">이동식 크레인 전도 시뮬레이터</span></div><div class="gp-tb-left"><a class="gp-hide-m" href="https://gaseolpartner.com"><span class="dot"></span>가설파트너 홈페이지 ↗</a><span class="gp-copy gp-hide-m">ⓒ Gaseolpartner.</span></div></div></div>
+
+<div id="app">
+  <div id="view">
+    <div id="hud">
+      <div class="hcard"><div class="t">이동식 크레인 (자재 <span id="hL">4</span>톤)</div><div class="n" id="hA">-</div><div class="t" id="hA2">-</div></div>
+      <div class="hcard"><div class="t">넘어지려는 힘 / 버티는 힘</div><div class="n" id="hB">-</div><div class="gauge"><i id="hG"></i></div></div>
+    </div>
+    <div id="banner"></div>
+    <div id="hint">마우스 끌기: 돌리기 · 휠: 확대</div>
+  </div>
+  <aside id="panel">
+    <h1>이동식 크레인 전도 시뮬레이터</h1>
+    <p class="lead">이동식 크레인은 아웃트리거 네 다리로 버팁니다. 다리 밑 땅이 꺼지거나, 다리를 덜 펴거나, 붐을 너무 멀리 뻗으면 버티는 힘보다 넘어지려는 힘이 커져 옆으로 넘어집니다.</p>
+
+    <div class="sec">
+      <h2>체험 선택</h2>
+      <div class="row"><select id="expIn" aria-label="체험 선택" style="width:100%">
+        <option value="soil" selected>① 아웃트리거 밑에 받침 없이 무른 땅</option>
+        <option value="half">② 아웃트리거를 덜 편 채 옆으로 돌리기</option>
+        <option value="reach">③ 붐을 점점 멀리 뻗기 (정격하중 초과)</option></select></div>
+    </div>
+
+    <div class="sec">
+      <h2>① 해 보기</h2>
+      <div class="btns">
+        <button class="btn" id="bGo" type="button">▶ 들어 올리기</button>
+        <button class="btn line" id="bReset" type="button">↺ 처음으로</button>
+      </div>
+      <p class="note" id="tryNote">-</p>
+    </div>
+
+    <div class="sec">
+      <h2>② 조건</h2>
+      <div id="cSoil">
+        <div class="row"><label for="matIn">아웃트리거 받침</label><select id="matIn">
+          <option value="0" selected>받침 없음 (다리 바닥판 40×40cm)</option><option value="1">받침판 깔기 (150×150cm)</option></select></div>
+        <div class="row"><label for="soilIn">땅</label><select id="soilIn">
+          <option value="100" selected>되메운 무른 흙 (100kN/㎡, 가정)</option><option value="300">다진 땅 (300kN/㎡, 가정)</option></select></div>
+      </div>
+      <div id="cHalf" hidden>
+        <div class="row"><label for="halfIn">아웃트리거 편 폭 (옆쪽)</label><select id="halfIn">
+          <option value="1.6" selected>덜 폄 — 가운데에서 1.6m</option><option value="3">끝까지 폄 — 가운데에서 3.0m</option></select></div>
+      </div>
+      <div id="cReach" hidden>
+        <p class="note">자재 4톤을 옆쪽에서 들고 붐을 10m에서 22m까지 천천히 뻗습니다. 아웃트리거는 끝까지 폈습니다.</p>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2>③ 결과</h2>
+      <div class="res"><div class="k">지금 작업반경 · 이 반경의 정격하중(가정)</div><div class="v" id="rR">-</div><div class="s" id="rRs"></div></div>
+      <div class="res"><div class="k" id="rXk">-</div><div class="v" id="rX">-</div><div class="s" id="rXs"></div></div>
+      <div class="res"><div class="k">지금 상태</div><div class="v" id="rNow">-</div><div class="s" id="rNowS"></div></div>
+    </div>
+
+    <div class="sec">
+      <h2>기준</h2>
+      <p class="note">산업안전보건기준에 관한 규칙 제135조(과부하의 제한 등) — 양중기에 그 적재하중을 초과하는 하중을 걸어서 사용하도록 해서는 아니 된다. 제147조(설계기준 준수) — 이동식 크레인을 사용하는 경우 넘어지거나 구조 부분이 변형·부러지는 일 등을 방지하기 위하여 해당 이동식 크레인의 설계기준(제조자가 제공하는 사용설명서)을 준수하여야 한다. 제38조 — 차량계 건설기계 등을 사용하는 작업은 지형·지반 상태를 사전조사하고 작업계획서를 작성.</p>
+      <p class="note">교육용 단순화(모두 가정): 크레인 몸체 30톤(무게중심은 가운데, 높이 2m), 붐 5톤(작업반경의 절반 지점), 붐 끝 높이 17m. 넘어지는 기준선은 자재 쪽 아웃트리거 두 개를 잇는 선. 정격하중 = 넘어지기 시작하는 하중의 75%로 둠. 아웃트리거 한 개가 받는 힘은 전체 무게의 1/4 + 모멘트 몫으로 계산. 실제 정격하중은 제조사 성능표를 따르세요.</p>
+      <p class="note">교육용 시뮬레이션입니다. 실제 작업은 작업계획서와 제조사 사용설명서를 따르세요.</p>
+    </div>
+
+    <div class="sec links">
+      <h2>더 알아보기</h2>
+      <a href="quiz.html">✅ 체험 확인 퀴즈 5문항 · 확인서 받기 →</a>
+      <a href="rigging-simulator.html">줄걸이 각도 시뮬레이터 →</a>
+      <a href="wind-simulator.html">비계 위험 시뮬레이터 →</a>
+    </div>
+  </aside>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var G = 9.81, WC = 30, WB = 5, LOAD = 4, TIPH = 17.2, PIVY = 3.2, HCG = 2, AX = 3.5;
+  var S = { mode: 'soil', mat: false, soil: 100, half: 1.6, R: 14, th: 90, lift: 0, sink: 0, state: 'idle', phi: 0, w: 0, t: 0, warned: false };
+
+  // ---------- 계산 (교육용 단순화, 톤·m) ----------
+  function a() { return S.mode === 'half' ? S.half : 3.0; }
+  function mom(R, th, phi) { // 옆(+z) 기준선에 대한 넘어지려는 힘 / 버티는 힘 (기울어지면 붐 끝이 바깥으로 나감)
+    var A = a(), rs = R * Math.sin(th * Math.PI / 180) + TIPH * Math.sin(phi);
+    var Mo = LOAD * Math.max(0, rs - A) + WB * Math.max(0, rs / 2 - A);
+    var Mr = WC * (A - HCG * Math.sin(phi)) + (rs < A ? LOAD * (A - rs) : 0);
+    return { Mo: Mo, Mr: Mr, r: Mo / Math.max(Mr, 1e-6), rs: rs };
+  }
+  function rated(R) { var A = a(); return Math.max(0, (0.75 * WC * A - WB * Math.max(0, R / 2 - A)) / Math.max(0.1, R - A)); }
+  function padForce(R) { // 자재 쪽 아웃트리거 1개가 받는 힘 (kN)
+    var M = LOAD * R + WB * R / 2, A = a();
+    return ((WC + WB + LOAD) / 4 + M / (2 * 2 * A)) * G;
+  }
+  function padArea() { return S.mat ? 1.5 * 1.5 : 0.4 * 0.4; }
+  function pressure() { return padForce(S.R) / padArea(); }
+
+  // ---------- 3D ----------
+  var scene, camera, renderer, controls, clock, pivotSide, pivotFar, crane, turret, boom, rope, load, outs = [], M = {}, holes = [];
+  var UP = new THREE.Vector3(0, 1, 0), _d = new THREE.Vector3();
+  function V3(x, y, z) { return new THREE.Vector3(x, y, z); }
+  function mat(c, o) { return new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.6, metalness: 0.2 }, o || {})); }
+  function rodMesh(r, m) { return new THREE.Mesh(new THREE.CylinderGeometry(r, r, 1, 10), m); }
+  function setRod(o, A, B) {
+    _d.subVectors(B, A); var L = _d.length() || 1e-4;
+    o.position.copy(A).addScaledVector(_d, 0.5); o.scale.set(1, L, 1); o.quaternion.setFromUnitVectors(UP, _d.clone().multiplyScalar(1 / L)); return o;
+  }
+  function box(w, h, d, m, x, y, z) { var o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); return o; }
+  function init() {
+    var view = $('view');
+    renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    renderer.setClearColor(0x15171A); view.insertBefore(renderer.domElement, view.firstChild);
+    scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x15171A, 60, 160);
+    camera = new THREE.PerspectiveCamera(45, 1, 0.05, 300);
+    controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.495; controls.minDistance = 4; controls.maxDistance = 90;
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x30343a, 0.85));
+    var dl = new THREE.DirectionalLight(0xffffff, 0.75); dl.position.set(12, 30, 18); scene.add(dl);
+    M = { ground: mat(0x2A2D31, { metalness: 0, roughness: 1 }), soil: mat(0x5A4A38, { metalness: 0, roughness: 1 }), body: mat(0xF2B705, { metalness: 0.3 }), dark: mat(0x2B2F35, { metalness: 0.4 }),
+      cab: mat(0x3B4A5A, { metalness: 0.4, roughness: 0.3 }), tire: mat(0x151515, { metalness: 0, roughness: 0.9 }), boom: mat(0xF2B705, { metalness: 0.35 }), steel: mat(0xC9CED6, { metalness: 0.7, roughness: 0.35 }),
+      cw: mat(0x4A4F57, { metalness: 0.5 }), load: mat(0x8B4A2B, { metalness: 0.1 }), matl: mat(0x6B4A2B, { metalness: 0, roughness: 0.9 }), rope: mat(0x222222, { metalness: 0.5 }), ng: mat(0xFF6369, { metalness: 0, transparent: true, opacity: 0.6 }) };
+    var ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), M.ground); ground.rotation.x = -Math.PI / 2; scene.add(ground);
+    var gh = new THREE.GridHelper(60, 60, 0x3A3E44, 0x30343A); gh.position.y = 0.005; scene.add(gh);
+    clock = new THREE.Clock();
+    build(); resize(); window.addEventListener('resize', resize);
+    if (window.ResizeObserver) new ResizeObserver(resize).observe(view);
+  }
+  function build() {
+    if (pivotFar) { scene.remove(pivotFar); pivotFar.traverse(function (o) { if (o.geometry) o.geometry.dispose(); }); }
+    holes.forEach(function (h) { scene.remove(h); }); holes = [];
+    var A = a(), i;
+    if (S.mode === 'soil') { var sp = box(14, 0.02, 9, M.soil, 0, 0.011, 1.5); scene.add(sp); holes.push(sp); }
+    pivotFar = new THREE.Group(); pivotFar.position.set(0, 0, -A); scene.add(pivotFar);        // 땅이 꺼질 때 도는 축 (반대쪽 다리)
+    var g1 = new THREE.Group(); g1.position.set(0, 0, A); pivotFar.add(g1);
+    pivotSide = new THREE.Group(); g1.add(pivotSide);                                            // 넘어질 때 도는 축 (자재 쪽 다리)
+    crane = new THREE.Group(); crane.position.set(0, 0, -A); pivotSide.add(crane);
+    crane.add(box(10, 1.2, 2.5, M.body, 0, 1.4, 0));                                             // 차체
+    crane.add(box(2.2, 1.8, 2.5, M.cab, -5.6, 1.9, 0));                                          // 운전석
+    [-3.8, -2.2, 2.2, 3.8].forEach(function (x) { [-1.15, 1.15].forEach(function (z) { var t = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.45, 18), M.tire); t.rotation.x = Math.PI / 2; t.position.set(x, 0.75, z); crane.add(t); }); });
+    outs = [];
+    [-AX, AX].forEach(function (x) { [-1, 1].forEach(function (s) {
+      crane.add(box(0.3, 0.3, A - 1.1, M.dark, x, 1.15, s * (1.1 + (A - 1.1) / 2)));
+      crane.add(setRod(rodMesh(0.12, M.steel), V3(x, 1.1, s * A), V3(x, 0.12, s * A)));
+      var pad = box(0.4, 0.08, 0.4, M.dark, x, 0.06, s * A); crane.add(pad);
+      if (S.mat) crane.add(box(1.5, 0.12, 1.5, M.matl, x, -0.04, s * A));
+      outs.push({ pad: pad, x: x, s: s });
+    }); });
+    turret = new THREE.Group(); turret.position.set(0, 2.0, 0); crane.add(turret);
+    turret.add(box(3.2, 1.2, 2.3, M.body, 0, 0.6, 0));
+    turret.add(box(1.6, 1.3, 2.4, M.cw, 1.9, 0.65, 0));                                         // 카운터웨이트
+    boom = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1, 0.7), M.boom); turret.add(boom);
+    rope = rodMesh(0.03, M.rope); turret.add(rope);
+    load = box(1.6, 1.2, 1.6, M.load, 0, 0, 0); scene.add(load); holes.push(load);
+    frame(); pose();
+  }
+  function pose() { // 붐을 돌린 각도로 돌리고, 줄·자재 위치 맞춤
+    var th = S.th * Math.PI / 180, pv = V3(-0.8, 1.0, 0), tip = V3(-S.R, TIPH - 2.0, 0);
+    turret.rotation.y = th;
+    _d.subVectors(tip, pv); var L = _d.length();
+    boom.scale.set(1, L, 1); boom.position.copy(pv).addScaledVector(_d, 0.5); boom.quaternion.setFromUnitVectors(UP, _d.clone().normalize());
+    if (S.state === 'tip' || S.state === 'down') { rope.visible = false; return; }
+    rope.visible = true;
+    var hookY = S.lift + 1.2 - 2.0;
+    setRod(rope, tip, V3(-S.R, hookY, 0));
+    crane.updateMatrixWorld(true);
+    var wp = turret.localToWorld(V3(-S.R, hookY - 0.6, 0)); load.position.set(wp.x, Math.max(0.6, wp.y), wp.z); load.rotation.set(0, th, 0);
+  }
+  function resize() {
+    var v = $('view'), w = v.clientWidth, h = v.clientHeight; if (!w || !h) return;
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); frame();
+  }
+  function frame() {
+    if (!camera) return;
+    var asp = camera.aspect, needV = 21 / 0.56, needW = 30;
+    var d = Math.max(needV / 0.828, needW / (0.828 * asp)) * 0.95, ty = 8.5;
+    controls.target.set(-2, ty, 5); camera.position.set(-2 + d * 0.78, ty + d * 0.12, 5 + d * 0.62); controls.update();
+  }
+
+  // ---------- 화면 ----------
+  function fmt(n, d) { return n.toLocaleString('ko-KR', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  function update() {
+    $('cSoil').hidden = S.mode !== 'soil'; $('cHalf').hidden = S.mode !== 'half'; $('cReach').hidden = S.mode !== 'reach';
+    $('bGo').textContent = S.mode === 'half' ? '▶ 들고 옆으로 돌리기' : S.mode === 'reach' ? '▶ 붐 점점 뻗기' : '▶ 들어 올리기';
+    $('tryNote').textContent = S.mode === 'half' ? '자재 4톤을 크레인 앞쪽에서 들어 옆쪽으로 천천히 돌립니다.' : S.mode === 'reach' ? '자재 4톤을 옆쪽에서 든 채 붐을 점점 멀리 뻗습니다.' : '자재 4톤을 옆쪽 14m 반경에서 들어 올립니다. 자재 쪽 아웃트리거가 땅을 누릅니다.';
+    refresh();
+  }
+  function refresh() {
+    var m = mom(S.R, S.th, (S.state === 'tip' || S.state === 'down') ? S.phi0 : S.phi), gi = $('hG'), rr = rated(S.R), over = LOAD > rr + 1e-6, b = $('banner'), st = S.state, txt, cls, sub = '';
+    $('hL').textContent = LOAD;
+    $('hA').textContent = S.mode === 'soil' ? (S.mat ? '받침판 깔기' : '받침 없음') : S.mode === 'half' ? '아웃트리거 ' + fmt(a(), 1) + 'm' : '작업반경 ' + fmt(S.R, 1) + 'm';
+    $('hA2').textContent = '반경 ' + fmt(S.R, 1) + 'm · 돌린 각도 ' + fmt(S.th, 0) + '° · 아웃트리거 ' + fmt(a(), 1) + 'm';
+    $('hB').textContent = fmt(m.Mo, 0) + ' / ' + fmt(m.Mr, 0) + ' t·m';
+    gi.style.width = Math.min(100, m.r * 100) + '%'; gi.style.background = m.r >= 1 ? '#FF6369' : m.r > 0.75 ? '#F2B705' : '#4CC38A';
+    $('rR').textContent = fmt(S.R, 1) + 'm · 정격 ' + fmt(rr, 1) + '톤'; $('rR').className = 'v ' + (over ? 'ng' : '');
+    $('rRs').textContent = '자재 ' + LOAD + '톤 ' + (over ? '> 정격 — 과부하' : '≤ 정격') + ' (옆쪽, 아웃트리거 ' + fmt(a(), 1) + 'm 기준)';
+    if (S.mode === 'soil') {
+      var pr = pressure(); $('rXk').textContent = '자재 쪽 다리 1개가 땅을 누르는 힘';
+      $('rX').textContent = fmt(pr, 0) + ' kN/㎡'; $('rX').className = 'v ' + (pr > S.soil ? 'ng' : '');
+      $('rXs').textContent = '다리 1개 약 ' + fmt(padForce(S.R), 0) + 'kN ÷ ' + (S.mat ? '받침판 1.5×1.5m' : '바닥판 0.4×0.4m') + ' → 땅이 견디는 힘 ' + S.soil + 'kN/㎡ ' + (pr > S.soil ? '보다 커서 다리가 박힘' : '이하');
+    } else { $('rXk').textContent = '넘어지려는 힘 / 버티는 힘 (자재 쪽 다리 선 기준)'; $('rX').textContent = fmt(m.r * 100, 0) + ' %'; $('rX').className = 'v ' + (m.r >= 1 ? 'ng' : m.r > 0.75 ? 'warn' : ''); $('rXs').textContent = '넘어지려는 힘 ' + fmt(m.Mo, 0) + ' t·m (자재·붐) · 버티는 힘 ' + fmt(m.Mr, 0) + ' t·m (몸체 30톤 × 다리까지 ' + fmt(a(), 1) + 'm)'; }
+    if (st === 'tip' || st === 'down') {
+      txt = '크레인 전도'; cls = 'ng';
+      sub = S.mode === 'soil' ? '받침 없는 아웃트리거가 무른 땅에 ' + fmt(S.sink, 1) + 'm 박히며 크레인이 기울었고, 기울면서 붐 끝이 바깥으로 나가 넘어지려는 힘이 버티는 힘을 넘었습니다.' :
+        S.mode === 'half' ? '앞쪽에서는 버텼지만 옆으로 ' + fmt(S.th, 0) + '° 돌리자, 덜 편 아웃트리거(' + fmt(a(), 1) + 'm) 쪽으로 넘어지려는 힘이 버티는 힘을 넘었습니다.' :
+        '반경 ' + fmt(rated.inv || 0, 1) + 'm부터 정격하중을 넘었는데 계속 뻗어, 반경 ' + fmt(S.R, 1) + 'm에서 넘어졌습니다.';
+    } else if (st === 'held') { txt = '버팀'; cls = 'ok'; sub = S.mode === 'soil' ? '받침판이 누르는 힘을 넓게 나눠 땅이 견뎠습니다.' : S.mode === 'half' ? '끝까지 편 아웃트리거로 옆쪽에서도 버텼습니다.' : ''; }
+    else if (st === 'run') { txt = S.mode === 'soil' && S.sink > 0.02 ? '다리가 땅에 박히는 중 (' + fmt(S.sink, 2) + 'm)' : over ? '정격하중 초과 — 멈춰야 함' : '작업 중'; cls = over || S.sink > 0.02 ? 'warn' : 'ok'; }
+    else { txt = '대기 중'; cls = 'ok'; sub = '「' + $('bGo').textContent + '」를 눌러 보세요.'; }
+    $('rNow').textContent = txt; $('rNow').className = 'v ' + cls; $('rNowS').textContent = sub;
+    if (st === 'tip' || st === 'down') { b.className = ''; b.style.display = 'block'; b.textContent = '⚠ 이동식 크레인 전도 — ' + (S.mode === 'soil' ? '받침 없는 다리가 땅에 박힘' : S.mode === 'half' ? '아웃트리거 덜 폄, ' + fmt(S.th, 0) + '° 돌림' : '반경 ' + fmt(S.R, 1) + 'm, 정격 초과'); }
+    else if (st === 'held') { b.className = 'okb'; b.style.display = 'block'; b.textContent = '✔ ' + (S.mode === 'soil' ? '받침판으로 버팀' : '끝까지 편 아웃트리거로 버팀'); }
+    else if (st === 'run' && over && S.mode === 'reach') { b.className = ''; b.style.display = 'block'; b.textContent = '⚠ 정격하중 초과 — 반경 ' + fmt(S.R, 1) + 'm'; }
+    else b.style.display = 'none';
+  }
+  function setState(s) { S.state = s; refresh(); }
+
+  // ---------- 움직임 ----------
+  function step(dt) {
+    if (S.state === 'run') {
+      S.t += dt;
+      if (S.lift < 1.0) S.lift = Math.min(1.0, S.lift + 0.6 * dt);
+      if (S.mode === 'soil' && S.lift >= 1.0) {
+        if (pressure() > S.soil && S.sink < 1.2) { S.sink = Math.min(1.2, S.sink + 0.35 * dt); S.phi = Math.atan(S.sink / (2 * a())); }
+        else if (pressure() <= S.soil && S.t > 3) { setState('held'); return; }
+      }
+      if (S.mode === 'half' && S.lift >= 1.0) { S.th = Math.min(90, S.th + 22 * dt); if (S.th >= 90 && mom(S.R, S.th, 0).r < 1) { setState('held'); return; } }
+      if (S.mode === 'reach' && S.lift >= 1.0) { S.R = Math.min(22, S.R + 1.6 * dt); if (!rated.inv && LOAD > rated(S.R)) rated.inv = S.R; if (S.R >= 22) { setState('held'); return; } }
+      if (mom(S.R, S.th, S.phi).r >= 1) { S.w = 0.05; S.phi0 = S.phi; setState('tip'); return; }
+      refresh();
+    } else if (S.state === 'tip') {
+      S.w += (0.9 * Math.sin(S.phi + 0.15) + 0.25) * dt; S.phi += S.w * dt;
+      place(); scene.updateMatrixWorld(true);
+      var tw = turret.localToWorld(V3(-S.R, TIPH - 2.0, 0));
+      if (S.phi >= 1.25 || tw.y < 0.4) { setState('down'); }
+      var p = load.position; if (p.y > 0.6) { load.userData.vy = (load.userData.vy || 0) + G * dt; p.y = Math.max(0.6, p.y - load.userData.vy * dt); p.z += 3 * dt; }
+    }
+  }
+  function place() {
+    if (S.mode === 'soil') { var lean = Math.atan(S.sink / (2 * a())); pivotFar.rotation.x = lean; pivotSide.rotation.x = Math.max(0, S.phi - lean); }
+    else { pivotFar.rotation.x = 0; pivotSide.rotation.x = S.phi; }
+    pose();
+  }
+  function animate() {
+    requestAnimationFrame(animate);
+    var dt = Math.min(clock.getDelta(), 0.1), n = Math.ceil(dt / 0.01), i;
+    for (i = 0; i < n; i++) step(dt / n);
+    place(); controls.update(); renderer.render(scene, camera);
+  }
+  function reset() {
+    S.state = 'idle'; S.phi0 = 0; S.lift = 0; S.sink = 0; S.phi = 0; S.w = 0; S.t = 0; rated.inv = 0;
+    S.th = S.mode === 'half' ? 0 : 90; S.R = S.mode === 'reach' ? 10 : 14;
+    if (load) load.userData.vy = 0;
+    build(); update();
+  }
+  function bind() {
+    $('expIn').onchange = function () { S.mode = ['soil', 'half', 'reach'].indexOf(this.value) >= 0 ? this.value : 'soil'; reset(); };
+    $('matIn').onchange = function () { S.mat = this.value === '1'; reset(); };
+    $('soilIn').onchange = function () { S.soil = parseFloat(this.value) === 300 ? 300 : 100; reset(); };
+    $('halfIn').onchange = function () { S.half = parseFloat(this.value) === 3 ? 3 : 1.6; reset(); };
+    $('bGo').onclick = function () { reset(); setState('run'); };
+    $('bReset').onclick = function () { $('matIn').value = '0'; $('soilIn').value = '100'; $('halfIn').value = '1.6'; S.mat = false; S.soil = 100; S.half = 1.6; reset(); };
+  }
+  window.GPCrane = { S: S, mom: mom, rated: rated, pressure: pressure, padForce: padForce };
+  bind(); init(); reset(); animate();
+})();
+</script>
+<script>
+/* 쇼츠 영상과 같은 조건으로 열기: 주소 끝 #이름 (예: …html#cranesoil). #이름&play 는 녹화용 자동 재생 — 2026-12 */
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function set(id, v, ev) { var e = $(id); if (!e) return; e.value = String(v); e.dispatchEvent(new Event(ev || 'change')); }
+  function click(id) { var e = $(id); if (e) e.click(); }
+  function toast(t) {
+    var d = document.createElement('div');
+    d.setAttribute('role', 'status');
+    d.style.cssText = 'position:fixed;left:12px;right:12px;top:70px;margin:0 auto;width:max-content;max-width:min(560px,calc(100vw - 24px));z-index:9999;background:#1B1B1B;color:#fff;border:2px solid #F2B705;border-radius:12px;padding:12px 16px;font:600 14px/1.5 Pretendard,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.5);cursor:pointer';
+    d.innerHTML = '🎬 ' + t + ' <span style="color:#8a8f96;font-weight:500">(눌러서 닫기)</span>';
+    d.onclick = function () { d.remove(); };
+    document.body.appendChild(d); setTimeout(function () { if (d.parentNode) d.remove(); }, 9000);
+  }
+  var P = {
+    cranesoil: { msg: '영상과 같은 조건: <b>자재 4톤 · 옆쪽 반경 14m · 되메운 무른 흙 · 아웃트리거 밑 받침 없음</b>. 「▶ 들어 올리기」를 눌러 보세요. (받침판 깔기로 바꿔 비교해 보세요)',
+      run: function (set, click) { click('bReset'); set('expIn', 'soil'); set('matIn', '0'); set('soilIn', '100'); } },
+    cranehalf: { msg: '영상과 같은 조건: <b>자재 4톤 · 반경 14m · 옆쪽 아웃트리거를 1.6m만 폄</b>. 「▶ 들고 옆으로 돌리기」를 눌러 보세요. (끝까지 폄으로 바꿔 비교해 보세요)',
+      run: function (set, click) { click('bReset'); set('expIn', 'half'); set('halfIn', '1.6'); } },
+    cranereach: { msg: '영상과 같은 조건: <b>자재 4톤 · 옆쪽 · 아웃트리거 끝까지 폄 · 붐을 10m에서 계속 뻗음</b>. 「▶ 붐 점점 뻗기」를 눌러 보세요. (정격하중을 넘는 반경을 확인해 보세요)',
+      run: function (set, click) { click('bReset'); set('expIn', 'reach'); } }
+  };
+  function autoPlay(p) {
+    var m = (p.msg || '').match(/「([^」]+)」[^「]*눌러/); if (!m) return;
+    var want = m[1].replace(/[▶⏸↺\s]/g, ''), bs = document.querySelectorAll('button'), i;
+    for (i = 0; i < bs.length; i++) if ((bs[i].textContent || '').replace(/[▶⏸↺\s]/g, '').indexOf(want) === 0) { setTimeout(function (b) { b.click(); }.bind(null, bs[i]), 900); return; }
+  }
+  function go() {
+    var raw = decodeURIComponent((window.GP_HASH0 || location.hash || '').replace('#', '')); window.GP_HASH0 = '';
+    var parts = raw.split('&'), h = parts[0], play = parts.indexOf('play') > 0;
+    var p = P[h]; if (!p) return;
+    try { p.run(set, click); if (play) autoPlay(p); else toast(p.msg); } catch (e) { console.error(e); }
+  }
+  if (document.readyState === 'complete') setTimeout(go, 300); else window.addEventListener('load', function () { setTimeout(go, 300); });
+  window.addEventListener('hashchange', go);
+  window.GPPresets = P;
+})();
+</script>
+<script>(function(){var y=new Date().getFullYear();document.querySelectorAll('.gp-year').forEach(function(e){e.textContent=y});})();</script>
+</body>
+</html>
