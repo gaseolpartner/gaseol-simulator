@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>달비계 추락 시뮬레이터 | 가설파트너</title>
+<meta name="description" content="동바리를 하나씩 빼면 무게가 옆 기둥으로 옮겨 가는 모습, 위층에 콘크리트를 부을 때 아래 몇 개 층이 함께 받쳐야 하는 이유를 3D로 직접 해 보는 교육용 시뮬레이터.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="gp-sim-quality.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<style>
+html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pretendard,'Malgun Gothic',sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+#app{position:fixed;left:0;right:0;bottom:0;top:40px;display:flex}
+#view{position:relative;flex:1;min-width:0;background:#15171A;overflow:hidden}
+#view canvas{display:block;width:100%;height:100%;touch-action:none}
+#panel{width:370px;flex:none;overflow-y:auto;background:#222222;border-left:1px solid #3A3A3A;padding:18px 18px 32px}
+#panel h1{font-size:20px;margin:0 0 6px;color:#FFFFFF;font-weight:800}
+#panel .lead{margin:0 0 16px;color:#BBBBBB;font-size:13.5px;line-height:1.6}
+.sec{border-top:1px solid #3A3A3A;padding-top:14px;margin-top:14px}
+.sec h2{font-size:14px;margin:0 0 10px;color:#F2B705;font-weight:800;letter-spacing:-.2px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}
+.row label{font-size:13.5px;color:#DDDDDD;flex:1}
+.row select,.row input[type=number]{width:170px;background:#1B1B1B;color:#FFFFFF;border:1px solid #444444;border-radius:8px;padding:7px 8px;font:inherit;font-size:13.5px}
+.slider{margin:6px 0 10px}
+.slider .top{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px;color:#DDDDDD}
+.slider .top b{color:#FFFFFF;font-size:16px}
+.slider input[type=range]{width:100%;accent-color:#F2B705;margin:6px 0 0}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.btn{background:#F2B705;color:#1B1B1B;border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.btn:hover{background:#D9A300}
+.btn.line{background:transparent;color:#FFFFFF;border:1px solid #555555}
+.btn.line:hover{border-color:#F2B705;color:#F2B705}
+.note{font-size:12.5px;color:#999999;line-height:1.6;margin:6px 0 0}
+.res{background:#1B1B1B;border:1px solid #3A3A3A;border-radius:12px;padding:12px 14px;margin:8px 0}
+.res .k{font-size:12.5px;color:#AAAAAA}
+.res .v{font-size:18px;font-weight:800;color:#FFFFFF;margin-top:2px}
+.res .s{font-size:12.5px;color:#BBBBBB;margin-top:3px;line-height:1.5}
+.ok{color:#4CC38A !important}.warn{color:#F2B705 !important}.ng{color:#FF6369 !important}
+.badge{display:inline-block;font-size:12px;font-weight:800;border-radius:6px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+.badge.ok{background:rgba(76,195,138,.15)}.badge.ng{background:rgba(255,99,105,.15)}.badge.warn{background:rgba(242,183,5,.15)}
+.links a{display:block;color:#F2B705;text-decoration:none;font-size:13.5px;margin:6px 0}
+.links a:hover{text-decoration:underline}
+#hud{position:absolute;left:14px;top:12px;right:14px;pointer-events:none;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.hcard{background:rgba(0,0,0,.72);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 14px;min-width:220px}
+.hcard .t{font-size:12px;color:#BBBBBB}
+.hcard .n{font-size:22px;font-weight:800;color:#FFFFFF}
+.gauge{height:10px;border-radius:6px;background:#333333;overflow:hidden;margin-top:6px}
+.gauge i{display:block;height:100%;width:0;background:#4CC38A;transition:width .15s,background .15s}
+#banner{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);background:rgba(0,0,0,.8);border:1px solid #FF6369;color:#FFFFFF;border-radius:12px;padding:12px 18px;font-weight:800;font-size:16px;display:none;text-align:center;max-width:92%;pointer-events:none}
+#banner.okb{border-color:#4CC38A}
+#hint{position:absolute;right:14px;bottom:14px;font-size:12px;color:#999999;background:rgba(0,0,0,.5);padding:6px 10px;border-radius:8px;pointer-events:none}
+@media(max-width:800px){
+  #app{flex-direction:column}
+  #view{flex:none;height:50%}
+  #panel{width:auto;flex:1;border-left:0;border-top:1px solid #3A3A3A;padding:14px 16px 28px}
+  .hcard{min-width:0;padding:8px 10px}.hcard .n{font-size:18px}
+  .hcard{flex:1}.hcard .t{font-size:11px}
+  #hint{display:none}
+  #banner{font-size:14px;bottom:10px}
+  .row select{width:150px}
+}
+</style>
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="가설파트너">
+<meta property="og:title" content="달비계 추락 시뮬레이터 | 가설파트너">
+<meta property="og:description" content="동바리를 하나씩 빼면 무게가 옆 기둥으로 옮겨 가는 모습, 위층에 콘크리트를 부을 때 아래 몇 개 층이 함께 받쳐야 하는 이유를 3D로 직접 해 보는 교육용 시뮬레이터.">
+<meta property="og:url" content="https://gaseolpartner.github.io/gaseol-simulator/suspended-scaffold-simulator.html">
+<meta property="og:image" content="https://gaseolpartner.github.io/gaseol-simulator/icons/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="gp-common.css">
+
+</head>
+<body>
+<div class="gp-topbar gp-topbar-3d"><div class="gp-topbar-inner"><div class="gp-tb-left"><a class="gp-logo gp-logo-mini" href="index.html" aria-label="가설파트너"><span class="gp-li"></span><span class="gp-lt"><b>가설파트너</b><small>GASEOL PARTNER</small></span></a><a class="gp-back" href="index.html">← 시뮬레이터 목록</a><span class="gp-tb-title gp-hide-m">달비계 추락 시뮬레이터</span></div><div class="gp-tb-left"><a class="gp-hide-m" href="https://gaseolpartner.com"><span class="dot"></span>가설파트너 홈페이지 ↗</a><span class="gp-copy gp-hide-m">ⓒ Gaseolpartner.</span></div></div></div>
+
+<div id="app">
+  <div id="view">
+    <div id="hud">
+      <div class="hcard"><div class="t">동바리를 남긴 층</div><div class="n" id="hA">-</div><div class="t" id="hA2">-</div></div>
+      <div class="hcard"><div class="t">가장 힘든 동바리 (견디는 힘 대비)</div><div class="n" id="hB">-</div><div class="gauge"><i id="hG"></i></div></div>
+    </div>
+    <div id="banner"></div>
+    <div id="hint">동바리를 눌러서 빼 보세요 · 끌기: 돌리기</div>
+  </div>
+  <aside id="panel">
+    <h1>동바리 하나씩 빼기</h1>
+    <p class="lead">콘크리트가 굳었으니 천장 밑 기둥(동바리)은 빼도 될까요? 하나씩 빼 보세요. 무게는 사라지지 않고 옆 기둥으로 옮겨 갑니다. 그리고 진짜 문제는 위층에서 새 콘크리트를 부을 때 생깁니다.</p>
+
+    <div class="sec">
+      <h2>① 해 보기</h2>
+      <div class="btns">
+        <button class="btn" id="bPull" type="button">▶ 하나씩 빼기</button>
+        <button class="btn" id="bPour" type="button">▶ 위층에 콘크리트 붓기</button>
+        <button class="btn line" id="bReset" type="button">↺ 처음으로</button>
+      </div>
+      <p class="note">맨 위층 바로 아래 동바리는 화면에서 눌러서 하나씩 뺄 수도 있습니다. 색: 초록 여유(60% 미만) · 노랑 빠듯 · 빨강 견디는 힘 넘음.</p>
+    </div>
+
+    <div class="sec">
+      <h2>② 조건</h2>
+      <div class="row"><label for="levIn">동바리를 남긴 층</label><select id="levIn">
+        <option value="1">바로 아래 1개 층만</option><option value="2">2개 층</option><option value="3" selected>3개 층</option></select></div>
+      <div class="row"><label for="earlyIn">맨 아래 동바리 층</label><select id="earlyIn">
+        <option value="0" selected>그대로 둠</option><option value="1">일찍 뺌</option></select></div>
+    </div>
+
+    <div class="sec">
+      <h2>③ 결과</h2>
+      <div class="res"><div class="k">층마다 동바리 1개가 받는 힘 (견디는 힘 대비, 가정)</div><div class="s" id="rLv"></div></div>
+      <div class="res"><div class="k">지금 상태</div><div class="v" id="rNow">-</div><div class="s" id="rNowS"></div></div>
+    </div>
+
+    <div class="sec">
+      <h2>알아 두기</h2>
+      <p class="note">새로 부은 콘크리트는 굳기 전까지 자기 무게도 못 버팁니다. 그 무게는 거푸집과 동바리를 타고 아래층으로 내려가고, 아래층 바닥과 동바리가 나눠 받습니다. 건축공사 표준시방서는 시공 중인 고층 건물에 최소 3개 층 동바리를 두도록 하고 있습니다(2022년 고층 아파트 붕괴 사고 조사 보도 인용). 동바리를 언제, 몇 개 층까지 빼도 되는지는 눈이 아니라 구조검토로 정합니다.</p>
+      <p class="note">교육용 단순화(모두 가정): 붓는 콘크리트 무게를 동바리가 남은 층이 똑같이 나눠 받는다고 둠. 뺀 동바리의 몫은 바로 옆 동바리들이 나눠 받음. 견디는 힘은 3개 층이 나눌 때 여유가 있도록 정한 예시 값입니다. "몇 개 빼면 무너진다"는 층 높이·두께·동바리 종류마다 다르므로 이 화면의 숫자로 판단하지 마세요.</p>
+      <p class="note">교육용 시뮬레이션입니다. 실제 동바리 배치·해체는 구조검토와 작업계획서를 따르세요.</p>
+    </div>
+
+    <div class="sec links">
+      <h2>더 알아보기</h2>
+      <a href="support-collapse-simulator.html">동바리 위험 시뮬레이터 (과적·몰아 붓기) →</a>
+      <a href="https://gaseolpartner.com">동바리 배치·해체 구조검토 문의 →</a>
+    </div>
+  </aside>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var G = 9.81, UP = new THREE.Vector3(0, 1, 0), _d = new THREE.Vector3();
+  function V3(x, y, z) { return new THREE.Vector3(x, y, z); }
+  function mat(c, o) { return new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.6, metalness: 0.2 }, o || {})); }
+  function rodMesh(r, m) { return new THREE.Mesh(new THREE.CylinderGeometry(r, r, 1, 10), m); }
+  function setRod(o, a, b) {
+    _d.subVectors(b, a); var L = _d.length() || 1e-4;
+    o.position.copy(a).addScaledVector(_d, 0.5); o.scale.set(1, L, 1); o.quaternion.setFromUnitVectors(UP, _d.clone().multiplyScalar(1 / L)); return o;
+  }
+  function box(w, h, d, m, x, y, z) { var o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); return o; }
+  function fmt(n, d) { return n.toLocaleString('ko-KR', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  function badge(ok) { return ' <span class="badge ' + (ok ? 'ok">OK' : 'ng">NG') + '</span>'; }
+  function stripeTex() { // 노랑·검정 사선 (위험 표시)
+    var c = document.createElement('canvas'); c.width = c.height = 64; var x = c.getContext('2d'), i;
+    x.fillStyle = '#F2B705'; x.fillRect(0, 0, 64, 64); x.fillStyle = '#1B1B1B';
+    for (i = -64; i < 128; i += 32) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 16, 0); x.lineTo(i + 16 - 64, 64); x.lineTo(i - 64, 64); x.closePath(); x.fill(); }
+    var t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+  }
+  var M = {
+    steel: mat(0xC9CED6, { metalness: 0.7, roughness: 0.35 }), dark: mat(0x2B2F35, { metalness: 0.4 }), conc: mat(0xA7ADB4, { metalness: 0.02, roughness: 0.95 }),
+    concE: mat(0x868C93, { metalness: 0.02, roughness: 0.95 }), ply: mat(0xC8A46B, { metalness: 0, roughness: 0.85 }), wood: mat(0x9A7448, { metalness: 0, roughness: 0.85 }),
+    yel: mat(0xF2B705, { metalness: 0.25 }), ng: mat(0xFF6369, { metalness: 0, emissive: 0x400A0A }), ok: mat(0x4CC38A, { metalness: 0 }),
+    vest: mat(0xFF7A1A, { metalness: 0 }), pants: mat(0x2F3A4A, { metalness: 0 }), boot: mat(0x1A1A1A, { metalness: 0 }), skin: mat(0xE0B990, { metalness: 0 }),
+    helm: mat(0xF2B705, { metalness: 0.1 }), belt: mat(0x1F2A44, { metalness: 0 }), lan: mat(0x2E7DFF, { metalness: 0, emissive: 0x0A2050 }),
+    load: mat(0x8B4A2B, { metalness: 0.1 }), win: mat(0x3B4A5A, { metalness: 0.4, roughness: 0.3 })
+  };
+  function person() {
+    var g = new THREE.Group(), b = new THREE.Group(); g.add(b);
+    var lL = new THREE.Group(), lR = new THREE.Group(), aL = new THREE.Group(), aR = new THREE.Group();
+    lL.position.set(-0.11, 0.86, 0); lR.position.set(0.11, 0.86, 0);
+    lL.add(box(0.15, 0.84, 0.17, M.pants, 0, -0.42, 0)); lR.add(box(0.15, 0.84, 0.17, M.pants, 0, -0.42, 0));
+    lL.add(box(0.15, 0.08, 0.28, M.boot, 0, -0.82, 0.05)); lR.add(box(0.15, 0.08, 0.28, M.boot, 0, -0.82, 0.05));
+    b.add(lL); b.add(lR);
+    b.add(box(0.42, 0.58, 0.24, M.vest, 0, 1.15, 0));
+    b.add(box(0.44, 0.06, 0.26, M.belt, 0, 0.95, 0));
+    aL.position.set(-0.27, 1.40, 0); aR.position.set(0.27, 1.40, 0);
+    aL.add(box(0.11, 0.6, 0.12, M.vest, 0, -0.3, 0)); aR.add(box(0.11, 0.6, 0.12, M.vest, 0, -0.3, 0));
+    b.add(aL); b.add(aR);
+    var head = new THREE.Mesh(new THREE.SphereGeometry(0.115, 16, 12), M.skin); head.position.set(0, 1.56, 0); b.add(head);
+    var hm = new THREE.Mesh(new THREE.SphereGeometry(0.135, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), M.helm); hm.position.set(0, 1.6, 0); b.add(hm);
+    return { g: g, b: b, lL: lL, lR: lR, aL: aL, aR: aR };
+  }
+  function walkPose(p, t, amp) { var s = Math.sin(t * 7) * (amp == null ? 0.45 : amp); p.lL.rotation.x = s; p.lR.rotation.x = -s; p.aL.rotation.x = -s * 0.7; p.aR.rotation.x = s * 0.7; }
+  function standPose(p) { p.lL.rotation.set(0, 0, 0); p.lR.rotation.set(0, 0, 0); p.aL.rotation.set(0, 0, 0); p.aR.rotation.set(0, 0, 0); p.b.rotation.set(0, 0, 0); p.b.position.set(0, 0, 0); }
+  function lyingPose(p) { standPose(p); p.b.rotation.x = -Math.PI / 2; p.b.position.set(0, 0.14, 0); p.aL.rotation.x = p.aR.rotation.x = -2.6; }
+  var ST = {};
+  function stage(onFrame) {
+    var view = $('view');
+    ST.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    ST.renderer.setClearColor(0x15171A); view.insertBefore(ST.renderer.domElement, view.firstChild);
+    ST.scene = new THREE.Scene(); ST.scene.fog = new THREE.Fog(0x15171A, 60, 160);
+    ST.camera = new THREE.PerspectiveCamera(45, 1, 0.05, 300);
+    ST.controls = new THREE.OrbitControls(ST.camera, ST.renderer.domElement);
+    ST.controls.enableDamping = true; ST.controls.maxPolarAngle = Math.PI * 0.495; ST.controls.minDistance = 2; ST.controls.maxDistance = 90;
+    ST.scene.add(new THREE.HemisphereLight(0xffffff, 0x30343a, 0.85));
+    var dl = new THREE.DirectionalLight(0xffffff, 0.75); dl.position.set(12, 30, 18); ST.scene.add(dl);
+    var ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), mat(0x2A2D31, { metalness: 0, roughness: 1 })); ground.rotation.x = -Math.PI / 2; ST.scene.add(ground);
+    var gh = new THREE.GridHelper(60, 60, 0x3A3E44, 0x30343A); gh.position.y = 0.005; ST.scene.add(gh);
+    ST.clock = new THREE.Clock(); ST.onFrame = onFrame;
+    function resize() {
+      var w = view.clientWidth, h = view.clientHeight; if (!w || !h) return;
+      ST.renderer.setSize(w, h, false); ST.camera.aspect = w / h; ST.camera.updateProjectionMatrix(); if (ST.onFrame) ST.onFrame();
+    }
+    ST.resize = resize; resize(); window.addEventListener('resize', resize);
+    if (window.ResizeObserver) new ResizeObserver(resize).observe(view);
+    return ST;
+  }
+  // 위 정보창·아래 알림창 사이(화면 세로 약 56%)에 needV 높이, needW 폭이 들어오게
+  function fitCam(tx, ty, tz, needV, needW, dx, dy, dz) {
+    var a = ST.camera.aspect, d = Math.max(needV / 0.56 / 0.828, needW / (0.828 * a)), L = Math.sqrt(dx * dx + dy * dy + dz * dz);
+    ST.controls.target.set(tx, ty, tz); ST.camera.position.set(tx + dx / L * d, ty + dy / L * d, tz + dz / L * d); ST.controls.update();
+  }
+  function loop(step, place) {
+    (function anim() {
+      requestAnimationFrame(anim);
+      var dt = Math.min(ST.clock.getDelta(), 0.1), n = Math.ceil(dt / 0.01), i;
+      for (i = 0; i < n; i++) step(dt / n);
+      place(); ST.controls.update(); ST.renderer.render(ST.scene, ST.camera);
+    })();
+  }
+  function banner(kind, text) { var b = $('banner'); if (!kind) { b.style.display = 'none'; return; } b.className = kind === 'ok' ? 'okb' : ''; b.style.display = 'block'; b.textContent = (kind === 'ok' ? '✔ ' : '⚠ ') + text; }
+  function setNow(txt, cls, sub) { $('rNow').textContent = txt; $('rNow').className = 'v ' + cls; $('rNowS').textContent = sub || ''; }
+  function gauge(frac, color) { var g = $('hG'); g.style.width = Math.max(0, Math.min(100, frac * 100)) + '%'; g.style.background = color; }
+  var NX = 5, NZ = 3, DX = 1.6, DZ = 1.6, FH = 3, TOPY = 12, CAP = 1.08, BASE = 0.35, POUR = 1.5;
+  var S = { lev: 3, early: false, removed: {}, order: [7, 6, 8, 2, 12, 1], oi: 0, state: 'idle', t: 0, wet: 0, fall: [] };
+  // 층: 0 = 맨 위층 바로 아래(9~12m), 1 = 6~9m, 2 = 3~6m
+  function active() { var k = S.lev; if (S.early && S.lev === 3) k = 2; return k; }
+  function key(i, j) { return i * NZ + j; }
+  function loads(level) { // 동바리마다 받는 힘(단위: 붓는 콘크리트 1칸 = 1)
+    var poured = S.state !== 'idle' && S.state !== 'pull', k = active(), L = [], i, j;
+    var on = level < k;
+    for (i = 0; i < NX; i++) for (j = 0; j < NZ; j++) L[key(i, j)] = !on && !(level === 0) ? 0 : (level === 0 ? BASE : 0) + (poured && on ? POUR * S.wet / k : 0);
+    if (level !== 0) return L;
+    var out = L.slice();
+    Object.keys(S.removed).forEach(function (kk) {
+      kk = +kk; var i0 = Math.floor(kk / NZ), j0 = kk % NZ, nb = [];
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) { var a = i0 + d[0], b = j0 + d[1]; if (a >= 0 && a < NX && b >= 0 && b < NZ && !S.removed[key(a, b)]) nb.push(key(a, b)); });
+      if (!nb.length) for (var a = 0; a < NX; a++) for (var b = 0; b < NZ; b++) if (!S.removed[key(a, b)] && Math.abs(a - i0) <= 1 && Math.abs(b - j0) <= 1) nb.push(key(a, b));
+      out[kk] = 0; nb.forEach(function (n) { out[n] += L[kk] / nb.length; });
+    });
+    return out;
+  }
+  function worst() { var w = 0, lv = -1; for (var l = 0; l < 3; l++) { var L = loads(l); L.forEach(function (v) { if (v / CAP > w) { w = v / CAP; lv = l; } }); } return { r: w, lv: lv }; }
+
+  var world, fw, slabs = [], posts = [], wet, ray = new THREE.Raycaster(), mouse = new THREE.Vector2(), PM = {};
+  function build() {
+    if (world) { ST.scene.remove(world); world.traverse(function (o) { if (o.geometry) o.geometry.dispose(); }); }
+    world = new THREE.Group(); ST.scene.add(world); slabs = []; posts = [];
+    var W = (NX - 1) * DX + 2.0, D = (NZ - 1) * DZ + 2.0, y, l, i, j;
+    for (y = FH; y <= TOPY; y += FH) { var s = box(W, 0.25, D, mat(0x8E949B, { metalness: 0, roughness: 0.95 }), 0, y - 0.125, 0); world.add(s); slabs.push({ m: s, y0: y }); }
+    [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(function (p) { for (var yy = 0; yy < TOPY - 0.1; yy += FH) world.add(box(0.45, FH - 0.25, 0.45, M.concE, p[0] * (W / 2 - 0.3), yy + (FH - 0.25) / 2, p[1] * (D / 2 - 0.3))); });
+    for (l = 0; l < 3; l++) {
+      var top = TOPY - l * FH - 0.25, bot = top - FH + 0.25;
+      for (i = 0; i < NX; i++) for (j = 0; j < NZ; j++) {
+        var x = (i - (NX - 1) / 2) * DX, z = (j - (NZ - 1) / 2) * DZ, g = new THREE.Group();
+        var m = mat(0x4CC38A, { metalness: 0.5, roughness: 0.4 });
+        var tube = setRod(rodMesh(0.065, m), V3(0, 0, 0), V3(0, top - bot, 0)); g.add(tube);
+        g.add(box(0.16, 0.02, 0.16, M.dark, 0, 0.01, 0)); g.add(box(0.16, 0.02, 0.16, M.dark, 0, top - bot - 0.01, 0));
+        g.position.set(x, bot, z); world.add(g);
+        posts.push({ g: g, m: m, tube: tube, l: l, k: key(i, j), x: x, z: z, h: top - bot });
+      }
+    }
+    // 위층 거푸집 테두리 + 붓는 콘크리트
+    fw = new THREE.Group(); world.add(fw);
+    fw.add(box(W, 0.35, 0.04, M.ply, 0, TOPY + 0.17, D / 2)); fw.add(box(W, 0.35, 0.04, M.ply, 0, TOPY + 0.17, -D / 2));
+    fw.add(box(0.04, 0.35, D, M.ply, W / 2, TOPY + 0.17, 0)); fw.add(box(0.04, 0.35, D, M.ply, -W / 2, TOPY + 0.17, 0));
+    wet = box(W - 0.1, 0.25, D - 0.1, mat(0x6B7076, { metalness: 0, roughness: 0.35 }), 0, TOPY, 0); wet.scale.y = 0.001; world.add(wet);
+    frame();
+  }
+  function frame() { if (ST.camera) fitCam(0, 7.4, 0, 12.2, 9, 0.5, 0.3, 1.0); }
+  function colorOf(r) { return r >= 1 ? 0xFF6369 : r >= 0.45 ? 0xF2B705 : 0x4CC38A; }
+  function pct(r) { return fmt(r * 100, 0) + '%'; }
+
+  function update() {
+    var k = active(), i, sw = S.wet; if (S.state === 'falling' || S.state === 'down') S.wet = 1; var w = worst(); S.wet = sw;
+    $('hA').textContent = S.lev + '개 층' + (S.early && S.lev === 3 ? ' (맨 아래 일찍 뺌)' : '');
+    $('hA2').textContent = '맨 위 바로 아래에서 뺀 동바리 ' + Object.keys(S.removed).length + '개';
+    $('hB').textContent = pct(w.r); gauge(Math.min(1, w.r / 1.4), '#' + colorOf(w.r).toString(16).padStart(6, '0'));
+    var lines = [], names = ['바로 아래층', '두 층 아래', '세 층 아래'];
+    for (i = 0; i < 3; i++) {
+      var on = i < S.lev && !(S.early && S.lev === 3 && i === 2), L = loads(i), mx = 0; L.forEach(function (v) { mx = Math.max(mx, v / CAP); });
+      lines.push(names[i] + ': ' + (on ? '가장 힘든 것 ' + pct(mx) : (i < S.lev ? '일찍 뺌' : '동바리 없음')));
+    }
+    $('rLv').innerHTML = lines.join('<br>') + (S.state === 'idle' || S.state === 'pull' ? '<br><span style="color:#999">위층에 붓기 전. 붓는 무게는 동바리 남은 ' + k + '개 층이 나눠 받습니다(가정).</span>' : '');
+    posts.forEach(function (p) {
+      var on = p.l < S.lev && !(S.early && S.lev === 3 && p.l === 2) && !(p.l === 0 && S.removed[p.k]);
+      p.g.visible = on;
+      if (on) { var r = loads(p.l)[p.k] / CAP; p.m.color.setHex(colorOf(r)); }
+    });
+    refresh();
+  }
+  function refresh() {
+    var st = S.state, w = worst();
+    if (st === 'down') { setNow('연쇄 붕괴', 'ng', '붓는 콘크리트 무게를 받친 동바리가 견디는 힘을 넘어 꺾였고, 떨어진 바닥이 아래층을 때리며 ' + S.fall.length + '개 층이 차례로 내려앉았습니다. 동바리를 남긴 층이 적거나 일찍 뺄수록 한 층이 받는 무게가 커집니다.'); banner('ng', '연쇄 붕괴 — ' + S.fall.length + '개 층이 내려앉음'); }
+    else if (st === 'held') { setNow('버팀', 'ok', '붓는 무게를 동바리가 남은 ' + active() + '개 층이 나눠 받아, 가장 힘든 동바리도 ' + pct(w.r) + '입니다.'); banner('ok', active() + '개 층이 나눠 받침 — 버팀'); }
+    else if (st === 'pour') { setNow('콘크리트 붓는 중', 'warn', '젖은 콘크리트 무게가 아래로 내려갑니다.'); banner(null); }
+    else if (st === 'pull') { var n = Object.keys(S.removed).length; setNow(w.r >= 1 ? '옆 동바리가 견디는 힘을 넘음' : '아직 멀쩡해 보임', w.r >= 1 ? 'ng' : 'warn', n + '개를 뺐습니다. 뺀 동바리가 받던 무게는 사라지지 않고 옆 동바리로 옮겨 갔습니다(노랑·빨강).'); banner(w.r >= 1 ? 'ng' : null, '옆 동바리 ' + pct(w.r)); }
+    else { setNow('대기 중', 'ok', '「▶ 하나씩 빼기」 또는 「▶ 위층에 콘크리트 붓기」를 눌러 보세요.'); banner(null); }
+  }
+  function pull(k) { if (S.state === 'down' || S.state === 'held' || S.state === 'pour') return; S.removed[k] = true; S.state = 'pull'; update(); }
+  function step(dt) {
+    if (S.state === 'pour') {
+      S.wet = Math.min(1, S.wet + 0.45 * dt); update();
+      if (worst().r >= 1 && S.wet > 0.25) { startFall(); return; }
+      if (S.wet >= 1) { S.state = 'held'; update(); }
+    } else if (S.state === 'falling' || S.state === 'down') {
+      S.t += dt; var all = true;
+      S.fall.forEach(function (f, n) {
+        if (S.t < n * 0.55) { all = false; return; }
+        f.v += G * dt * 0.6; f.y = Math.max(f.stop, f.y - f.v * dt); if (f.y > f.stop) all = false;
+      });
+      if (all && S.state !== 'down') { S.state = 'down'; refresh(); }
+    }
+  }
+  function startFall() {
+    // 맨 위 바닥(붓는 층)부터 동바리 있는 층을 따라 차례로 내려앉음, 3m 바닥 위에 쌓임
+    var k = active(), n = Math.max(1, k), list = [], i;
+    for (i = 0; i <= n && i < 3; i++) list.push(3 - i);       // slabs 인덱스 3(12m), 2(9m), 1(6m)
+    var pile = FH + 0.05;
+    list.slice().reverse().forEach(function (si, idx) { /* 아래부터 쌓이는 높이 */ });
+    S.fall = list.map(function (si, idx) { return { si: si, y: slabs[si].y0, v: 0, stop: pile + (list.length - 1 - idx) * 0.3 }; });
+    S.state = 'falling'; S.t = 0;
+    posts.forEach(function (p) { if (p.g.visible) { p.m.color.setHex(0xFF6369); } });
+    refresh(); setNow('무너지는 중', 'ng'); banner(null);
+  }
+  function place() {
+    wet.scale.y = Math.max(0.001, S.wet); wet.position.y = TOPY + 0.125 * S.wet;
+    slabs.forEach(function (s) { s.m.position.y = s.y0 - 0.125; s.m.rotation.z = 0; });
+    if (S.fall.length) {
+      S.fall.forEach(function (f, n) { var s = slabs[f.si]; s.m.position.y = f.y - 0.125; s.m.rotation.z = (s.y0 - f.y) * 0.012 * (n % 2 ? 1 : -1); if (f.si === 3) { wet.position.y = f.y + 0.125; fw.position.y = f.y - TOPY; } });
+      var lowest = Math.min.apply(null, S.fall.map(function (f) { return f.y; }));
+      posts.forEach(function (p) { var top = TOPY - p.l * FH - 0.25; if (top > lowest - 0.2 && p.g.visible) { var sc = Math.max(0.05, (lowest - 0.25 - p.g.position.y) / p.h); p.g.scale.y = sc; p.g.rotation.z = (1 - sc) * 0.6; } });
+    } else posts.forEach(function (p) { p.g.scale.y = 1; p.g.rotation.z = 0; });
+  }
+  function reset() { if (fw) fw.position.y = 0; S.state = 'idle'; S.t = 0; S.wet = 0; S.fall = []; S.removed = {}; S.oi = 0; build(); update(); }
+  function bind() {
+    $('levIn').onchange = function () { S.lev = [1, 2, 3].indexOf(+this.value) >= 0 ? +this.value : 3; reset(); };
+    $('earlyIn').onchange = function () { S.early = this.value === '1'; reset(); };
+    $('bPull').onclick = function () { if (S.state === 'held' || S.state === 'down' || S.state === 'falling') reset(); while (S.oi < S.order.length && S.removed[S.order[S.oi]]) S.oi++; if (S.oi < S.order.length) pull(S.order[S.oi++]); };
+    $('bPour').onclick = function () { if (S.state === 'held' || S.state === 'down' || S.state === 'falling') { var keep = S.removed; reset(); S.removed = keep; } S.wet = 0; S.state = 'pour'; update(); };
+    $('bReset').onclick = function () { $('levIn').value = '3'; $('earlyIn').value = '0'; S.lev = 3; S.early = false; reset(); };
+    ST.renderer.domElement.addEventListener('click', function (e) {
+      var r = ST.renderer.domElement.getBoundingClientRect(); mouse.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+      ray.setFromCamera(mouse, ST.camera);
+      var cand = posts.filter(function (p) { return p.l === 0 && p.g.visible; }).map(function (p) { return p.tube; });
+      var hit = ray.intersectObjects(cand, false)[0]; if (!hit) return;
+      var p = posts.filter(function (q) { return q.tube === hit.object; })[0]; if (p) pull(p.k);
+    });
+  }
+  stage(frame);
+  build(); bind(); reset(); loop(step, place);
+  window.GPSim = { S: S, worst: worst, loads: loads };
+
+})();
+</script>
+<script>
+/* 쇼츠 영상과 같은 조건으로 열기: 주소 끝 #이름. #이름&play 는 녹화용 자동 재생 — 2026-12 */
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function set(id, v, ev) { var e = $(id); if (!e) return; e.value = String(v); e.dispatchEvent(new Event(ev || 'change')); }
+  function click(id) { var e = $(id); if (e) e.click(); }
+  function toast(t) {
+    var d = document.createElement('div');
+    d.setAttribute('role', 'status');
+    d.style.cssText = 'position:fixed;left:12px;right:12px;top:70px;margin:0 auto;width:max-content;max-width:min(560px,calc(100vw - 24px));z-index:9999;background:#1B1B1B;color:#fff;border:2px solid #F2B705;border-radius:12px;padding:12px 16px;font:600 14px/1.5 Pretendard,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.5);cursor:pointer';
+    d.innerHTML = '🎬 ' + t + ' <span style="color:#8a8f96;font-weight:500">(눌러서 닫기)</span>';
+    d.onclick = function () { d.remove(); };
+    document.body.appendChild(d); setTimeout(function () { if (d.parentNode) d.remove(); }, 9000);
+  }
+  var P = {
+    shorepull: { msg: '영상과 같은 조건: <b>굳은 바닥 밑 동바리를 하나씩 뺌 · 옆 동바리 색을 보세요</b>. 「▶ 하나씩 빼기」를 눌러 보세요. (여러 번 누르거나 동바리를 직접 눌러 빼 보세요)',
+      run: function (set, click) { click('bReset'); } },
+    shorepour: { msg: '영상과 같은 조건: <b>동바리를 바로 아래 1개 층에만 남기고 위층에 콘크리트를 부음</b>. 「▶ 위층에 콘크리트 붓기」를 눌러 보세요. (3개 층으로 바꿔 비교해 보세요)',
+      run: function (set, click) { click('bReset'); set('levIn', '1'); } },
+    shoreearly: { msg: '영상과 같은 조건: <b>3개 층에 동바리를 두었지만 맨 아래 층 동바리를 일찍 뺌</b>. 「▶ 위층에 콘크리트 붓기」를 눌러 보세요. (그대로 둠으로 바꿔 비교해 보세요)',
+      run: function (set, click) { click('bReset'); set('levIn', '3'); set('earlyIn', '1'); } },
+    shorethree: { msg: '영상과 같은 조건: <b>아래 3개 층에 동바리를 남기고 위층에 콘크리트를 부음</b>. 「▶ 위층에 콘크리트 붓기」를 눌러 보세요.',
+      run: function (set, click) { click('bReset'); set('levIn', '3'); set('earlyIn', '0'); } }
+  };
+  function autoPlay(p) {
+    var m = (p.msg || '').match(/「([^」]+)」[^「]*눌러/); if (!m) return;
+    var want = m[1].replace(/[▶⏸↺\s]/g, ''), bs = document.querySelectorAll('button'), i;
+    for (i = 0; i < bs.length; i++) if ((bs[i].textContent || '').replace(/[▶⏸↺\s]/g, '').indexOf(want) === 0) { setTimeout(function (b) { b.click(); }.bind(null, bs[i]), 900); return; }
+  }
+  function go() {
+    var raw = decodeURIComponent((window.GP_HASH0 || location.hash || '').replace('#', '')); window.GP_HASH0 = '';
+    var parts = raw.split('&'), h = parts[0], play = parts.indexOf('play') > 0;
+    var p = P[h]; if (!p) return;
+    try { p.run(set, click); if (play) autoPlay(p); else toast(p.msg); } catch (e) { console.error(e); }
+  }
+  if (document.readyState === 'complete') setTimeout(go, 300); else window.addEventListener('load', function () { setTimeout(go, 300); });
+  window.addEventListener('hashchange', go);
+  window.GPPresets = P;
+})();
+</script>
+<script>(function(){var y=new Date().getFullYear();document.querySelectorAll('.gp-year').forEach(function(e){e.textContent=y});})();</script>
+</body>
+</html>

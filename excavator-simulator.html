@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>달비계 추락 시뮬레이터 | 가설파트너</title>
+<meta name="description" content="굴착기가 돌 때 뒤쪽 균형추에 끼이는 사고, 버킷 이빨에 줄을 걸어 들다 짐이 빠지는 사고를 3D로 직접 해 보는 교육용 시뮬레이터(산업안전보건기준 규칙 제221조의2·제221조의5).">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="gp-sim-quality.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<style>
+html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pretendard,'Malgun Gothic',sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+#app{position:fixed;left:0;right:0;bottom:0;top:40px;display:flex}
+#view{position:relative;flex:1;min-width:0;background:#15171A;overflow:hidden}
+#view canvas{display:block;width:100%;height:100%;touch-action:none}
+#panel{width:370px;flex:none;overflow-y:auto;background:#222222;border-left:1px solid #3A3A3A;padding:18px 18px 32px}
+#panel h1{font-size:20px;margin:0 0 6px;color:#FFFFFF;font-weight:800}
+#panel .lead{margin:0 0 16px;color:#BBBBBB;font-size:13.5px;line-height:1.6}
+.sec{border-top:1px solid #3A3A3A;padding-top:14px;margin-top:14px}
+.sec h2{font-size:14px;margin:0 0 10px;color:#F2B705;font-weight:800;letter-spacing:-.2px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}
+.row label{font-size:13.5px;color:#DDDDDD;flex:1}
+.row select,.row input[type=number]{width:170px;background:#1B1B1B;color:#FFFFFF;border:1px solid #444444;border-radius:8px;padding:7px 8px;font:inherit;font-size:13.5px}
+.slider{margin:6px 0 10px}
+.slider .top{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px;color:#DDDDDD}
+.slider .top b{color:#FFFFFF;font-size:16px}
+.slider input[type=range]{width:100%;accent-color:#F2B705;margin:6px 0 0}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.btn{background:#F2B705;color:#1B1B1B;border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.btn:hover{background:#D9A300}
+.btn.line{background:transparent;color:#FFFFFF;border:1px solid #555555}
+.btn.line:hover{border-color:#F2B705;color:#F2B705}
+.note{font-size:12.5px;color:#999999;line-height:1.6;margin:6px 0 0}
+.res{background:#1B1B1B;border:1px solid #3A3A3A;border-radius:12px;padding:12px 14px;margin:8px 0}
+.res .k{font-size:12.5px;color:#AAAAAA}
+.res .v{font-size:18px;font-weight:800;color:#FFFFFF;margin-top:2px}
+.res .s{font-size:12.5px;color:#BBBBBB;margin-top:3px;line-height:1.5}
+.ok{color:#4CC38A !important}.warn{color:#F2B705 !important}.ng{color:#FF6369 !important}
+.badge{display:inline-block;font-size:12px;font-weight:800;border-radius:6px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+.badge.ok{background:rgba(76,195,138,.15)}.badge.ng{background:rgba(255,99,105,.15)}.badge.warn{background:rgba(242,183,5,.15)}
+.links a{display:block;color:#F2B705;text-decoration:none;font-size:13.5px;margin:6px 0}
+.links a:hover{text-decoration:underline}
+#hud{position:absolute;left:14px;top:12px;right:14px;pointer-events:none;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.hcard{background:rgba(0,0,0,.72);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 14px;min-width:220px}
+.hcard .t{font-size:12px;color:#BBBBBB}
+.hcard .n{font-size:22px;font-weight:800;color:#FFFFFF}
+.gauge{height:10px;border-radius:6px;background:#333333;overflow:hidden;margin-top:6px}
+.gauge i{display:block;height:100%;width:0;background:#4CC38A;transition:width .15s,background .15s}
+#banner{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);background:rgba(0,0,0,.8);border:1px solid #FF6369;color:#FFFFFF;border-radius:12px;padding:12px 18px;font-weight:800;font-size:16px;display:none;text-align:center;max-width:92%;pointer-events:none}
+#banner.okb{border-color:#4CC38A}
+#hint{position:absolute;right:14px;bottom:14px;font-size:12px;color:#999999;background:rgba(0,0,0,.5);padding:6px 10px;border-radius:8px;pointer-events:none}
+@media(max-width:800px){
+  #app{flex-direction:column}
+  #view{flex:none;height:50%}
+  #panel{width:auto;flex:1;border-left:0;border-top:1px solid #3A3A3A;padding:14px 16px 28px}
+  .hcard{min-width:0;padding:8px 10px}.hcard .n{font-size:18px}
+  .hcard{flex:1}.hcard .t{font-size:11px}
+  #hint{display:none}
+  #banner{font-size:14px;bottom:10px}
+  .row select{width:150px}
+}
+</style>
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="가설파트너">
+<meta property="og:title" content="달비계 추락 시뮬레이터 | 가설파트너">
+<meta property="og:description" content="굴착기가 돌 때 뒤쪽 균형추에 끼이는 사고, 버킷 이빨에 줄을 걸어 들다 짐이 빠지는 사고를 3D로 직접 해 보는 교육용 시뮬레이터(산업안전보건기준 규칙 제221조의2·제221조의5).">
+<meta property="og:url" content="https://gaseolpartner.github.io/gaseol-simulator/suspended-scaffold-simulator.html">
+<meta property="og:image" content="https://gaseolpartner.github.io/gaseol-simulator/icons/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="gp-common.css">
+
+</head>
+<body>
+<div class="gp-topbar gp-topbar-3d"><div class="gp-topbar-inner"><div class="gp-tb-left"><a class="gp-logo gp-logo-mini" href="index.html" aria-label="가설파트너"><span class="gp-li"></span><span class="gp-lt"><b>가설파트너</b><small>GASEOL PARTNER</small></span></a><a class="gp-back" href="index.html">← 시뮬레이터 목록</a><span class="gp-tb-title gp-hide-m">달비계 추락 시뮬레이터</span></div><div class="gp-tb-left"><a class="gp-hide-m" href="https://gaseolpartner.com"><span class="dot"></span>가설파트너 홈페이지 ↗</a><span class="gp-copy gp-hide-m">ⓒ Gaseolpartner.</span></div></div></div>
+
+<div id="app">
+  <div id="view">
+    <div id="hud">
+      <div class="hcard"><div class="t">지금 상황</div><div class="n" id="hA">-</div><div class="t" id="hA2">-</div></div>
+      <div class="hcard"><div class="t" id="hBt">-</div><div class="n" id="hB">-</div><div class="gauge"><i id="hG"></i></div></div>
+    </div>
+    <div id="banner"></div>
+    <div id="hint">끌기: 돌리기 · 휠: 확대</div>
+  </div>
+  <aside id="panel">
+    <h1>굴착기 끼임·인양</h1>
+    <p class="lead">굴착기는 위 몸통이 통째로 돕니다. 운전석에서 잘 안 보이는 뒤쪽 균형추가 크게 원을 그리며 지나가고, 버킷은 원래 짐을 매다는 도구가 아닙니다.</p>
+
+    <div class="sec">
+      <h2>① 상황 고르기</h2>
+      <div class="row"><label for="expIn">상황</label><select id="expIn">
+        <option value="swing" selected>돌아서 흙 붓기 (뒤에 사람)</option><option value="bucket">흄관 매달아 옮기기</option></select></div>
+      <div class="row" id="cSwing"><label for="fenceIn">도는 반경</label><select id="fenceIn">
+        <option value="0" selected>막지 않음 (바로 옆에서 작업)</option><option value="1">출입 막음 + 신호수</option></select></div>
+      <div class="row" id="cBucket" hidden><label for="hookIn">줄 거는 곳</label><select id="hookIn">
+        <option value="teeth" selected>버킷 이빨에 걸기</option><option value="hook">인양용 훅 + 해지장치</option></select></div>
+    </div>
+
+    <div class="sec">
+      <h2>② 해 보기</h2>
+      <div class="btns">
+        <button class="btn" id="bGo" type="button">▶ 작업 시작</button>
+        <button class="btn line" id="bReset" type="button">↺ 처음으로</button>
+      </div>
+      <p class="note" id="tryNote"></p>
+    </div>
+
+    <div class="sec">
+      <h2>③ 결과</h2>
+      <div class="res"><div class="k">법 기준과 비교</div><div class="s" id="rChk"></div></div>
+      <div class="res"><div class="k">지금 상태</div><div class="v" id="rNow">-</div><div class="s" id="rNowS"></div></div>
+    </div>
+
+    <div class="sec">
+      <h2>알아 두기</h2>
+      <p class="note"><b>산업안전보건기준에 관한 규칙 제221조의2</b>: 굴착기에 사람이 부딪히지 않도록 후사경과 후방영상표시장치 등 좌우·뒤를 확인할 수 있는 장치를 갖추고, 작업 전에 작동을 확인. <b>제221조의5</b>: 굴착기로 짐을 들려면 퀵커플러나 작업장치에 달기구(훅 등)가 달려 인양용으로 만든 기계여야 하고, 정격하중이 확인되고, 해지장치 등으로 떨어질 우려가 없어야 함. 인양할 때는 신호수를 정하고, 짐과 부딪힐 수 있는 곳에 사람 출입을 금지하고, 평평하고 꺼지지 않는 곳에서, 정격하중 이내로.</p>
+      <p class="note">교육용 단순화(모두 가정): 균형추 끝이 그리는 원 반지름 약 2.3m, 버킷 이빨에 건 줄은 버킷이 기울면 빠진다고 둠. 실제 굴착기 크기·회전 반경은 장비마다 다릅니다.</p>
+      <p class="note">교육용 시뮬레이션입니다. 실제 작업은 작업계획서와 제조사 기준을 따르세요.</p>
+    </div>
+
+    <div class="sec links">
+      <h2>더 알아보기</h2>
+      <a href="excavation-simulator.html">굴착면 무너짐 시뮬레이터 →</a>
+      <a href="rigging-simulator.html">줄걸이·인양 시뮬레이터 →</a>
+      <a href="https://gaseolpartner.com">가설 구조검토 문의 →</a>
+    </div>
+  </aside>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var G = 9.81, UP = new THREE.Vector3(0, 1, 0), _d = new THREE.Vector3();
+  function V3(x, y, z) { return new THREE.Vector3(x, y, z); }
+  function mat(c, o) { return new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.6, metalness: 0.2 }, o || {})); }
+  function rodMesh(r, m) { return new THREE.Mesh(new THREE.CylinderGeometry(r, r, 1, 10), m); }
+  function setRod(o, a, b) {
+    _d.subVectors(b, a); var L = _d.length() || 1e-4;
+    o.position.copy(a).addScaledVector(_d, 0.5); o.scale.set(1, L, 1); o.quaternion.setFromUnitVectors(UP, _d.clone().multiplyScalar(1 / L)); return o;
+  }
+  function box(w, h, d, m, x, y, z) { var o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); return o; }
+  function fmt(n, d) { return n.toLocaleString('ko-KR', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  function badge(ok) { return ' <span class="badge ' + (ok ? 'ok">OK' : 'ng">NG') + '</span>'; }
+  function stripeTex() { // 노랑·검정 사선 (위험 표시)
+    var c = document.createElement('canvas'); c.width = c.height = 64; var x = c.getContext('2d'), i;
+    x.fillStyle = '#F2B705'; x.fillRect(0, 0, 64, 64); x.fillStyle = '#1B1B1B';
+    for (i = -64; i < 128; i += 32) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 16, 0); x.lineTo(i + 16 - 64, 64); x.lineTo(i - 64, 64); x.closePath(); x.fill(); }
+    var t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+  }
+  var M = {
+    steel: mat(0xC9CED6, { metalness: 0.7, roughness: 0.35 }), dark: mat(0x2B2F35, { metalness: 0.4 }), conc: mat(0xA7ADB4, { metalness: 0.02, roughness: 0.95 }),
+    concE: mat(0x868C93, { metalness: 0.02, roughness: 0.95 }), ply: mat(0xC8A46B, { metalness: 0, roughness: 0.85 }), wood: mat(0x9A7448, { metalness: 0, roughness: 0.85 }),
+    yel: mat(0xF2B705, { metalness: 0.25 }), ng: mat(0xFF6369, { metalness: 0, emissive: 0x400A0A }), ok: mat(0x4CC38A, { metalness: 0 }),
+    vest: mat(0xFF7A1A, { metalness: 0 }), pants: mat(0x2F3A4A, { metalness: 0 }), boot: mat(0x1A1A1A, { metalness: 0 }), skin: mat(0xE0B990, { metalness: 0 }),
+    helm: mat(0xF2B705, { metalness: 0.1 }), belt: mat(0x1F2A44, { metalness: 0 }), lan: mat(0x2E7DFF, { metalness: 0, emissive: 0x0A2050 }),
+    load: mat(0x8B4A2B, { metalness: 0.1 }), win: mat(0x3B4A5A, { metalness: 0.4, roughness: 0.3 })
+  };
+  function person() {
+    var g = new THREE.Group(), b = new THREE.Group(); g.add(b);
+    var lL = new THREE.Group(), lR = new THREE.Group(), aL = new THREE.Group(), aR = new THREE.Group();
+    lL.position.set(-0.11, 0.86, 0); lR.position.set(0.11, 0.86, 0);
+    lL.add(box(0.15, 0.84, 0.17, M.pants, 0, -0.42, 0)); lR.add(box(0.15, 0.84, 0.17, M.pants, 0, -0.42, 0));
+    lL.add(box(0.15, 0.08, 0.28, M.boot, 0, -0.82, 0.05)); lR.add(box(0.15, 0.08, 0.28, M.boot, 0, -0.82, 0.05));
+    b.add(lL); b.add(lR);
+    b.add(box(0.42, 0.58, 0.24, M.vest, 0, 1.15, 0));
+    b.add(box(0.44, 0.06, 0.26, M.belt, 0, 0.95, 0));
+    aL.position.set(-0.27, 1.40, 0); aR.position.set(0.27, 1.40, 0);
+    aL.add(box(0.11, 0.6, 0.12, M.vest, 0, -0.3, 0)); aR.add(box(0.11, 0.6, 0.12, M.vest, 0, -0.3, 0));
+    b.add(aL); b.add(aR);
+    var head = new THREE.Mesh(new THREE.SphereGeometry(0.115, 16, 12), M.skin); head.position.set(0, 1.56, 0); b.add(head);
+    var hm = new THREE.Mesh(new THREE.SphereGeometry(0.135, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), M.helm); hm.position.set(0, 1.6, 0); b.add(hm);
+    return { g: g, b: b, lL: lL, lR: lR, aL: aL, aR: aR };
+  }
+  function walkPose(p, t, amp) { var s = Math.sin(t * 7) * (amp == null ? 0.45 : amp); p.lL.rotation.x = s; p.lR.rotation.x = -s; p.aL.rotation.x = -s * 0.7; p.aR.rotation.x = s * 0.7; }
+  function standPose(p) { p.lL.rotation.set(0, 0, 0); p.lR.rotation.set(0, 0, 0); p.aL.rotation.set(0, 0, 0); p.aR.rotation.set(0, 0, 0); p.b.rotation.set(0, 0, 0); p.b.position.set(0, 0, 0); }
+  function lyingPose(p) { standPose(p); p.b.rotation.x = -Math.PI / 2; p.b.position.set(0, 0.14, 0); p.aL.rotation.x = p.aR.rotation.x = -2.6; }
+  var ST = {};
+  function stage(onFrame) {
+    var view = $('view');
+    ST.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    ST.renderer.setClearColor(0x15171A); view.insertBefore(ST.renderer.domElement, view.firstChild);
+    ST.scene = new THREE.Scene(); ST.scene.fog = new THREE.Fog(0x15171A, 60, 160);
+    ST.camera = new THREE.PerspectiveCamera(45, 1, 0.05, 300);
+    ST.controls = new THREE.OrbitControls(ST.camera, ST.renderer.domElement);
+    ST.controls.enableDamping = true; ST.controls.maxPolarAngle = Math.PI * 0.495; ST.controls.minDistance = 2; ST.controls.maxDistance = 90;
+    ST.scene.add(new THREE.HemisphereLight(0xffffff, 0x30343a, 0.85));
+    var dl = new THREE.DirectionalLight(0xffffff, 0.75); dl.position.set(12, 30, 18); ST.scene.add(dl);
+    var ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), mat(0x2A2D31, { metalness: 0, roughness: 1 })); ground.rotation.x = -Math.PI / 2; ST.scene.add(ground);
+    var gh = new THREE.GridHelper(60, 60, 0x3A3E44, 0x30343A); gh.position.y = 0.005; ST.scene.add(gh);
+    ST.clock = new THREE.Clock(); ST.onFrame = onFrame;
+    function resize() {
+      var w = view.clientWidth, h = view.clientHeight; if (!w || !h) return;
+      ST.renderer.setSize(w, h, false); ST.camera.aspect = w / h; ST.camera.updateProjectionMatrix(); if (ST.onFrame) ST.onFrame();
+    }
+    ST.resize = resize; resize(); window.addEventListener('resize', resize);
+    if (window.ResizeObserver) new ResizeObserver(resize).observe(view);
+    return ST;
+  }
+  // 위 정보창·아래 알림창 사이(화면 세로 약 56%)에 needV 높이, needW 폭이 들어오게
+  function fitCam(tx, ty, tz, needV, needW, dx, dy, dz) {
+    var a = ST.camera.aspect, d = Math.max(needV / 0.56 / 0.828, needW / (0.828 * a)), L = Math.sqrt(dx * dx + dy * dy + dz * dz);
+    ST.controls.target.set(tx, ty, tz); ST.camera.position.set(tx + dx / L * d, ty + dy / L * d, tz + dz / L * d); ST.controls.update();
+  }
+  function loop(step, place) {
+    (function anim() {
+      requestAnimationFrame(anim);
+      var dt = Math.min(ST.clock.getDelta(), 0.1), n = Math.ceil(dt / 0.01), i;
+      for (i = 0; i < n; i++) step(dt / n);
+      place(); ST.controls.update(); ST.renderer.render(ST.scene, ST.camera);
+    })();
+  }
+  function banner(kind, text) { var b = $('banner'); if (!kind) { b.style.display = 'none'; return; } b.className = kind === 'ok' ? 'okb' : ''; b.style.display = 'block'; b.textContent = (kind === 'ok' ? '✔ ' : '⚠ ') + text; }
+  function setNow(txt, cls, sub) { $('rNow').textContent = txt; $('rNow').className = 'v ' + cls; $('rNowS').textContent = sub || ''; }
+  function gauge(frac, color) { var g = $('hG'); g.style.width = Math.max(0, Math.min(100, frac * 100)) + '%'; g.style.background = color; }
+  var TAIL = 2.3;
+  var S = { mode: 'swing', fence: false, hook: 'teeth', state: 'idle', t: 0, yaw: 0, boom: 0.55, arm: -1.2, bk: -0.6, ly: 0, lv: 0, drop: false };
+  var ex, up, boomG, armG, bkG, hookM, rope, pipe, man, P, sig, PS, fence, dumpPile;
+  var yel = mat(0xF2B705, { metalness: 0.3, roughness: 0.5 });
+  function build() {
+    ex = new THREE.Group(); ST.scene.add(ex);
+    [-1.0, 1.0].forEach(function (z) { ex.add(box(3.6, 0.75, 0.6, M.dark, 0, 0.38, z)); });
+    ex.add(box(1.6, 0.4, 1.6, M.dark, 0, 0.9, 0));
+    up = new THREE.Group(); up.position.y = 1.1; ex.add(up);
+    up.add(box(3.0, 0.9, 2.3, yel, -0.3, 0.45, 0));
+    up.add(box(0.9, 1.1, 2.4, mat(0x50565E, { metalness: 0.3 }), -1.75, 0.55, 0));                  // 균형추
+    var cab = box(1.2, 1.5, 0.95, yel, 0.6, 1.65, 0.62); up.add(cab);
+    up.add(box(0.05, 1.1, 0.8, M.win, 1.21, 1.75, 0.62)); up.add(box(1.0, 1.0, 0.05, M.win, 0.6, 1.75, 1.1));
+    up.add(box(0.12, 0.12, 0.12, M.steel, -1.2, 1.0, 1.1));                                            // 후방 카메라 자리
+    boomG = new THREE.Group(); boomG.position.set(0.9, 0.8, -0.35); up.add(boomG);
+    boomG.add(box(3.6, 0.45, 0.4, yel, 1.8, 0, 0));
+    armG = new THREE.Group(); armG.position.set(3.6, 0, 0); boomG.add(armG);
+    armG.add(box(2.4, 0.35, 0.32, yel, 1.2, 0, 0));
+    bkG = new THREE.Group(); bkG.position.set(2.4, 0, 0); armG.add(bkG);
+    bkG.add(box(0.8, 0.7, 0.9, M.dark, 0.35, -0.3, 0)); bkG.add(box(0.12, 0.12, 0.9, M.steel, 0.75, -0.65, 0));
+    hookM = new THREE.Group(); bkG.add(hookM); hookM.position.set(0.0, -0.1, 0);
+    hookM.add(box(0.2, 0.3, 0.2, M.dark, 0, -0.15, 0)); var hk = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.03, 8, 16, Math.PI * 1.5), M.steel); hk.position.set(0, -0.42, 0); hookM.add(hk);
+    rope = rodMesh(0.02, M.dark); ST.scene.add(rope);
+    pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 2.4, 20, 1, true), mat(0x7E858C, { metalness: 0, roughness: 0.95, side: THREE.DoubleSide })); pipe.rotation.x = Math.PI / 2; ST.scene.add(pipe);
+    P = person(); man = P.g; ST.scene.add(man);
+    PS = person(); sig = PS.g; ST.scene.add(sig); var gv = mat(0x4CC38A, { metalness: 0 }); sig.traverse(function (o) { if (o.material === M.vest) o.material = gv; });
+    fence = new THREE.Group(); ST.scene.add(fence);
+    var i, n = 18, Rf = 3.6;
+    for (i = 0; i < n; i++) { var a = i / n * Math.PI * 2, c = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.6, 12), M.vest); c.position.set(Math.cos(a) * Rf, 0.3, Math.sin(a) * Rf); fence.add(c); }
+    for (i = 0; i < n; i++) { var a0 = i / n * Math.PI * 2, a1 = (i + 1) / n * Math.PI * 2; fence.add(setRod(rodMesh(0.02, M.yel), V3(Math.cos(a0) * Rf, 0.5, Math.sin(a0) * Rf), V3(Math.cos(a1) * Rf, 0.5, Math.sin(a1) * Rf))); }
+    dumpPile = new THREE.Mesh(new THREE.ConeGeometry(1.4, 0.9, 20), mat(0x7A5A3A, { metalness: 0, roughness: 1 })); dumpPile.position.set(-5.2, 0.45, 0); ST.scene.add(dumpPile);
+    // 구덩이 표시
+    ST.scene.add(box(2.6, 0.02, 2.6, mat(0x4A3A2A, { metalness: 0, roughness: 1 }), 5.6, 0.011, 0));
+    frame();
+  }
+  function frame() { if (!ST.camera) return; if (S.mode === 'swing') fitCam(0, 1.6, 0, 6.5, 14, 0.15, 0.55, 1.0); else fitCam(3.2, 1.6, 1.4, 7, 15, 0.1, 0.45, 1.0); }
+  function update() {
+    var sw = S.mode === 'swing';
+    $('cSwing').hidden = !sw; $('cBucket').hidden = sw;
+    fence.visible = sw && S.fence; sig.visible = sw ? S.fence : true; dumpPile.visible = sw;
+    hookM.visible = !sw && S.hook === 'hook'; rope.visible = pipe.visible = !sw;
+    $('tryNote').textContent = sw ? '앞 구덩이에서 흙을 떠서 뒤쪽 흙더미에 붓습니다. ' + (S.fence ? '도는 반경 밖에 고깔과 줄로 출입을 막고, 신호수가 봅니다.' : '작업자가 굴착기 바로 옆에서 거푸집 자리를 다듬고 있습니다.') :
+      '흄관(약 1톤)을 매달아 옆으로 옮깁니다. ' + (S.hook === 'teeth' ? '인양용 훅이 없어 줄을 버킷 이빨에 걸었고, 작업자가 관 옆에서 손으로 잡아 줍니다.' : '인양용 훅(해지장치 있음)에 걸고, 작업자는 유도줄로 떨어져서 잡습니다.');
+    if (sw) {
+      $('hA').textContent = S.fence ? '반경 출입 막음' : '바로 옆에서 작업'; $('hA2').textContent = '균형추가 그리는 원 약 ' + TAIL + 'm (가정)';
+      $('hBt').textContent = '작업자와 굴착기 중심 거리'; var d = S.fence ? 4.6 : 2.0; $('hB').textContent = fmt(d, 1) + 'm'; gauge(TAIL / d / 1.4, d < TAIL ? '#FF6369' : '#4CC38A');
+      $('rChk').innerHTML = '좌우·뒤 확인 장치(후사경·후방영상표시장치)' + badge(true) + '<br>도는 반경 안 사람 출입 막음' + badge(S.fence) + '<br>신호수 지정' + badge(S.fence);
+    } else {
+      $('hA').textContent = S.hook === 'teeth' ? '버킷 이빨에 줄' : '인양용 훅 + 해지장치'; $('hA2').textContent = '흄관 약 1톤';
+      $('hBt').textContent = '줄이 빠질 위험'; $('hB').textContent = S.hook === 'teeth' ? '큼' : '작음'; gauge(S.hook === 'teeth' ? 0.9 : 0.12, S.hook === 'teeth' ? '#FF6369' : '#4CC38A');
+      $('rChk').innerHTML = '달기구(훅 등)가 달린 인양용 굴착기' + badge(S.hook === 'hook') + '<br>해지장치 등 떨어짐 방지' + badge(S.hook === 'hook') + '<br>짐과 닿을 수 있는 곳 출입 금지' + badge(S.hook === 'hook') + '<br>신호수 지정' + badge(true);
+    }
+    refresh();
+  }
+  function refresh() {
+    var st = S.state;
+    if (st === 'hit') { setNow('균형추에 끼임', 'ng', '운전석에서 잘 안 보이는 뒤쪽 균형추가 돌면서 바로 옆 작업자를 밀쳤습니다. 뒤에 벽이나 자재가 있었다면 끼였을 겁니다.'); banner('ng', '도는 굴착기 균형추에 부딪힘'); }
+    else if (st === 'drop') { setNow('흄관이 빠져 떨어짐', 'ng', '버킷이 기울자 이빨에 걸었던 줄이 미끄러져 빠졌고, 관 옆에서 잡고 있던 작업자 쪽으로 떨어졌습니다.'); banner('ng', '버킷 이빨에서 줄이 빠짐 — 관 낙하'); }
+    else if (st === 'done') { setNow(S.mode === 'swing' ? '무사히 부음' : '무사히 옮김', 'ok', S.mode === 'swing' ? '도는 반경 밖에 사람이 없어 균형추가 지나가도 닿지 않았습니다.' : '훅의 해지장치가 줄을 잡아 두어, 버킷 각도가 바뀌어도 빠지지 않았습니다.'); banner('ok', S.mode === 'swing' ? '반경 출입 막음 — 닿지 않음' : '인양용 훅 — 빠지지 않음'); }
+    else if (st === 'run') { setNow('작업 중', 'warn', ''); banner(null); }
+    else { setNow('대기 중', 'ok', '「▶ 작업 시작」을 눌러 보세요.'); banner(null); }
+  }
+  function setState(s) { S.state = s; refresh(); }
+  function tipW() { var v = new THREE.Vector3(); (S.hook === 'hook' ? hookM.children[1] : bkG.children[1]).getWorldPosition(v); return v; }
+  function step(dt) {
+    if (S.state === 'run' || S.state === 'drop') S.t += dt;
+    var t = S.t;
+    if (S.mode === 'swing' && S.state === 'run') {
+      // 0~1.5 흙 뜨기, 1.5~4.5 돌기(π), 4.5~5.5 붓기
+      if (t < 1.5) { S.boom = 0.3 + 0.3 * t / 1.5; S.bk = -0.6 - 1.0 * t / 1.5; }
+      else if (t < 4.5) { S.yaw = Math.PI * (t - 1.5) / 3; }
+      else { S.bk = -1.6 + 1.6 * Math.min(1, (t - 4.5)); }
+      if (!S.fence && S.yaw > 1.15 && S.yaw < 1.9) setState('hit');
+      if (t > 5.6) setState('done');
+    }
+    if (S.mode === 'bucket') {
+      if (S.state === 'run') {
+        if (t < 1.6) S.boom = 0.25 + 0.4 * t / 1.6;
+        else if (t < 4.6) { S.yaw = -0.6 * (t - 1.6) / 3; S.bk = -0.6 + (S.hook === 'teeth' ? 1.1 : 0.4) * Math.min(1, (t - 1.6) / 2.4); }
+        if (S.hook === 'teeth' && t > 3.4 && !S.drop) { S.drop = true; S.lv = 0; setState('drop'); }
+        if (t > 5.2 && !S.drop) setState('done');
+      }
+      if (S.drop) { S.lv += G * dt; S.ly = Math.max(0.45, S.ly - S.lv * dt); }
+    }
+  }
+  function place() {
+    up.rotation.y = S.yaw; boomG.rotation.z = S.boom; armG.rotation.z = S.arm; bkG.rotation.z = S.bk;
+    if (S.mode === 'swing') {
+      var hit = S.state === 'hit' || (S.state === 'done' && !S.fence);
+      man.position.set(S.fence ? 0 : 0, 0, S.fence ? 4.6 : 2.0); man.rotation.y = 0;
+      standPose(P); P.b.rotation.x = 0.5; P.aL.rotation.x = P.aR.rotation.x = -1.0;
+      if (S.state === 'hit') { lyingPose(P); man.position.set(-0.6, 0, 3.0); man.rotation.y = 0.6; }
+      sig.position.set(-3.0, 0, 4.4); sig.rotation.y = 0.5; standPose(PS); PS.aR.rotation.x = -2.8;
+    } else {
+      var tp = tipW(), hang = 2.7;
+      if (!S.drop) { S.ly = tp.y - hang; }
+      var px = S.drop ? pipe.userData.x : tp.x, pz = S.drop ? pipe.userData.z : tp.z;
+      pipe.userData.x = px; pipe.userData.z = pz;
+      pipe.position.set(px, Math.max(0.45, S.ly), pz); pipe.rotation.set(Math.PI / 2, S.yaw, 0, 'YXZ');
+      setRod(rope, tp, S.drop ? V3(px, S.ly + 0.45, pz).lerp(tp, 0.02) : V3(px, S.ly + 0.45, pz)); rope.visible = !S.drop || S.ly > 0.6 ? true : true;
+      if (S.drop) rope.visible = false;
+      var near = S.hook === 'teeth';
+      if (S.state === 'drop' && S.ly <= 0.46) { lyingPose(P); man.position.set(px + 0.2, 0, pz + 1.3); man.rotation.y = 0.4; }
+      else { standPose(P); man.position.set(px + (near ? 0.2 : 0.4), 0, pz + (near ? 0.85 : 2.8)); man.rotation.y = Math.PI; P.aL.rotation.x = P.aR.rotation.x = near ? -1.6 : -0.9; }
+      sig.position.set(-2.5, 0, 3.5); sig.rotation.y = 0.6; standPose(PS); PS.aR.rotation.x = -2.8;
+    }
+  }
+  function reset() { S.state = 'idle'; S.t = 0; S.yaw = 0; S.boom = S.mode === 'swing' ? 0.3 : 0.25; S.arm = -1.2; S.bk = -0.6; S.drop = false; S.lv = 0; S.ly = 0; update(); }
+  function bind() {
+    $('expIn').onchange = function () { S.mode = this.value === 'bucket' ? 'bucket' : 'swing'; frame(); reset(); };
+    $('fenceIn').onchange = function () { S.fence = this.value === '1'; reset(); };
+    $('hookIn').onchange = function () { S.hook = this.value === 'hook' ? 'hook' : 'teeth'; reset(); };
+    $('bGo').onclick = function () { reset(); setState('run'); };
+    $('bReset').onclick = function () { $('fenceIn').value = '0'; $('hookIn').value = 'teeth'; S.fence = false; S.hook = 'teeth'; reset(); };
+  }
+  stage(frame);
+  build(); bind(); reset(); loop(step, place);
+  window.GPSim = { S: S };
+
+})();
+</script>
+<script>
+/* 쇼츠 영상과 같은 조건으로 열기: 주소 끝 #이름. #이름&play 는 녹화용 자동 재생 — 2026-12 */
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function set(id, v, ev) { var e = $(id); if (!e) return; e.value = String(v); e.dispatchEvent(new Event(ev || 'change')); }
+  function click(id) { var e = $(id); if (e) e.click(); }
+  function toast(t) {
+    var d = document.createElement('div');
+    d.setAttribute('role', 'status');
+    d.style.cssText = 'position:fixed;left:12px;right:12px;top:70px;margin:0 auto;width:max-content;max-width:min(560px,calc(100vw - 24px));z-index:9999;background:#1B1B1B;color:#fff;border:2px solid #F2B705;border-radius:12px;padding:12px 16px;font:600 14px/1.5 Pretendard,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.5);cursor:pointer';
+    d.innerHTML = '🎬 ' + t + ' <span style="color:#8a8f96;font-weight:500">(눌러서 닫기)</span>';
+    d.onclick = function () { d.remove(); };
+    document.body.appendChild(d); setTimeout(function () { if (d.parentNode) d.remove(); }, 9000);
+  }
+  var P = {
+    excswing: { msg: '영상과 같은 조건: <b>굴착기 바로 옆에서 작업 중인데 굴착기가 돌아서 흙을 부음</b>. 「▶ 작업 시작」을 눌러 보세요. (출입 막음과 비교해 보세요)',
+      run: function (set, click) { click('bReset'); set('expIn', 'swing'); set('fenceIn', '0'); } },
+    excfence: { msg: '영상과 같은 조건: <b>도는 반경 밖으로 출입을 막고 신호수를 둠</b>. 「▶ 작업 시작」을 눌러 보세요.',
+      run: function (set, click) { click('bReset'); set('expIn', 'swing'); set('fenceIn', '1'); } },
+    excbucket: { msg: '영상과 같은 조건: <b>버킷 이빨에 줄을 걸어 흄관을 매달아 옮김 · 아래에서 작업자가 잡아 줌</b>. 「▶ 작업 시작」을 눌러 보세요. (인양용 훅과 비교해 보세요)',
+      run: function (set, click) { click('bReset'); set('expIn', 'bucket'); set('hookIn', 'teeth'); } }
+  };
+  function autoPlay(p) {
+    var m = (p.msg || '').match(/「([^」]+)」[^「]*눌러/); if (!m) return;
+    var want = m[1].replace(/[▶⏸↺\s]/g, ''), bs = document.querySelectorAll('button'), i;
+    for (i = 0; i < bs.length; i++) if ((bs[i].textContent || '').replace(/[▶⏸↺\s]/g, '').indexOf(want) === 0) { setTimeout(function (b) { b.click(); }.bind(null, bs[i]), 900); return; }
+  }
+  function go() {
+    var raw = decodeURIComponent((window.GP_HASH0 || location.hash || '').replace('#', '')); window.GP_HASH0 = '';
+    var parts = raw.split('&'), h = parts[0], play = parts.indexOf('play') > 0;
+    var p = P[h]; if (!p) return;
+    try { p.run(set, click); if (play) autoPlay(p); else toast(p.msg); } catch (e) { console.error(e); }
+  }
+  if (document.readyState === 'complete') setTimeout(go, 300); else window.addEventListener('load', function () { setTimeout(go, 300); });
+  window.addEventListener('hashchange', go);
+  window.GPPresets = P;
+})();
+</script>
+<script>(function(){var y=new Date().getFullYear();document.querySelectorAll('.gp-year').forEach(function(e){e.textContent=y});})();</script>
+</body>
+</html>

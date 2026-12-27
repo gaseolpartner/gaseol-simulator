@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>달비계 추락 시뮬레이터 | 가설파트너</title>
+<meta name="description" content="같은 지진에 내진·제진·면진 건물 꼭대기 층이 얼마나 흔들리는지, 고정하지 않은 가구가 왜 넘어지는지 3D로 비교해 보는 교육용 시뮬레이터.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="gp-sim-quality.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<style>
+html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pretendard,'Malgun Gothic',sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+#app{position:fixed;left:0;right:0;bottom:0;top:40px;display:flex}
+#view{position:relative;flex:1;min-width:0;background:#15171A;overflow:hidden}
+#view canvas{display:block;width:100%;height:100%;touch-action:none}
+#panel{width:370px;flex:none;overflow-y:auto;background:#222222;border-left:1px solid #3A3A3A;padding:18px 18px 32px}
+#panel h1{font-size:20px;margin:0 0 6px;color:#FFFFFF;font-weight:800}
+#panel .lead{margin:0 0 16px;color:#BBBBBB;font-size:13.5px;line-height:1.6}
+.sec{border-top:1px solid #3A3A3A;padding-top:14px;margin-top:14px}
+.sec h2{font-size:14px;margin:0 0 10px;color:#F2B705;font-weight:800;letter-spacing:-.2px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}
+.row label{font-size:13.5px;color:#DDDDDD;flex:1}
+.row select,.row input[type=number]{width:170px;background:#1B1B1B;color:#FFFFFF;border:1px solid #444444;border-radius:8px;padding:7px 8px;font:inherit;font-size:13.5px}
+.slider{margin:6px 0 10px}
+.slider .top{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px;color:#DDDDDD}
+.slider .top b{color:#FFFFFF;font-size:16px}
+.slider input[type=range]{width:100%;accent-color:#F2B705;margin:6px 0 0}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.btn{background:#F2B705;color:#1B1B1B;border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.btn:hover{background:#D9A300}
+.btn.line{background:transparent;color:#FFFFFF;border:1px solid #555555}
+.btn.line:hover{border-color:#F2B705;color:#F2B705}
+.note{font-size:12.5px;color:#999999;line-height:1.6;margin:6px 0 0}
+.res{background:#1B1B1B;border:1px solid #3A3A3A;border-radius:12px;padding:12px 14px;margin:8px 0}
+.res .k{font-size:12.5px;color:#AAAAAA}
+.res .v{font-size:18px;font-weight:800;color:#FFFFFF;margin-top:2px}
+.res .s{font-size:12.5px;color:#BBBBBB;margin-top:3px;line-height:1.5}
+.ok{color:#4CC38A !important}.warn{color:#F2B705 !important}.ng{color:#FF6369 !important}
+.badge{display:inline-block;font-size:12px;font-weight:800;border-radius:6px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+.badge.ok{background:rgba(76,195,138,.15)}.badge.ng{background:rgba(255,99,105,.15)}.badge.warn{background:rgba(242,183,5,.15)}
+.links a{display:block;color:#F2B705;text-decoration:none;font-size:13.5px;margin:6px 0}
+.links a:hover{text-decoration:underline}
+#hud{position:absolute;left:14px;top:12px;right:14px;pointer-events:none;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.hcard{background:rgba(0,0,0,.72);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 14px;min-width:220px}
+.hcard .t{font-size:12px;color:#BBBBBB}
+.hcard .n{font-size:22px;font-weight:800;color:#FFFFFF}
+.gauge{height:10px;border-radius:6px;background:#333333;overflow:hidden;margin-top:6px}
+.gauge i{display:block;height:100%;width:0;background:#4CC38A;transition:width .15s,background .15s}
+#banner{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);background:rgba(0,0,0,.8);border:1px solid #FF6369;color:#FFFFFF;border-radius:12px;padding:12px 18px;font-weight:800;font-size:16px;display:none;text-align:center;max-width:92%;pointer-events:none}
+#banner.okb{border-color:#4CC38A}
+#hint{position:absolute;right:14px;bottom:14px;font-size:12px;color:#999999;background:rgba(0,0,0,.5);padding:6px 10px;border-radius:8px;pointer-events:none}
+@media(max-width:800px){
+  #app{flex-direction:column}
+  #view{flex:none;height:50%}
+  #panel{width:auto;flex:1;border-left:0;border-top:1px solid #3A3A3A;padding:14px 16px 28px}
+  .hcard{min-width:0;padding:8px 10px}.hcard .n{font-size:18px}
+  .hcard{flex:1}.hcard .t{font-size:11px}
+  #hint{display:none}
+  #banner{font-size:14px;bottom:10px}
+  .row select{width:150px}
+}
+</style>
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="가설파트너">
+<meta property="og:title" content="달비계 추락 시뮬레이터 | 가설파트너">
+<meta property="og:description" content="같은 지진에 내진·제진·면진 건물 꼭대기 층이 얼마나 흔들리는지, 고정하지 않은 가구가 왜 넘어지는지 3D로 비교해 보는 교육용 시뮬레이터.">
+<meta property="og:url" content="https://gaseolpartner.github.io/gaseol-simulator/suspended-scaffold-simulator.html">
+<meta property="og:image" content="https://gaseolpartner.github.io/gaseol-simulator/icons/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="gp-common.css">
+
+</head>
+<body>
+<div class="gp-topbar gp-topbar-3d"><div class="gp-topbar-inner"><div class="gp-tb-left"><a class="gp-logo gp-logo-mini" href="index.html" aria-label="가설파트너"><span class="gp-li"></span><span class="gp-lt"><b>가설파트너</b><small>GASEOL PARTNER</small></span></a><a class="gp-back" href="index.html">← 시뮬레이터 목록</a><span class="gp-tb-title gp-hide-m">달비계 추락 시뮬레이터</span></div><div class="gp-tb-left"><a class="gp-hide-m" href="https://gaseolpartner.com"><span class="dot"></span>가설파트너 홈페이지 ↗</a><span class="gp-copy gp-hide-m">ⓒ Gaseolpartner.</span></div></div></div>
+
+<div id="app">
+  <div id="view">
+    <div id="hud">
+      <div class="hcard"><div class="t">지진 세기 (땅 흔들림, 가정)</div><div class="n" id="hA">-</div><div class="t" id="hA2">-</div></div>
+      <div class="hcard"><div class="t" id="hBt">꼭대기 층 흔들림 (내진 · 제진 · 면진)</div><div class="n" id="hB">-</div><div class="gauge"><i id="hG"></i></div></div>
+    </div>
+    <div id="banner"></div>
+    <div id="hint">끌기: 돌리기 · 휠: 확대</div>
+  </div>
+  <aside id="panel">
+    <h1>지진 때 건물 흔들림</h1>
+    <p class="lead">같은 땅에서 같은 지진을 받아도 꼭대기 층이 흔들리는 정도는 건물 짓는 방식에 따라 다릅니다. 세 건물 맨 위층에는 고정하지 않은 키 큰 수납장이 서 있습니다. 땅을 흔들어 보세요.</p>
+
+    <div class="sec">
+      <h2>① 해 보기</h2>
+      <div class="btns">
+        <button class="btn" id="bGo" type="button">▶ 땅 흔들기</button>
+        <button class="btn line" id="bReset" type="button">↺ 처음으로</button>
+      </div>
+      <p class="note">왼쪽부터 <b>내진</b>(기둥·보를 튼튼하게 해서 버팀), <b>제진</b>(흔들림을 빨아들이는 장치를 넣음), <b>면진</b>(건물 밑에 고무 받침을 넣어 땅 흔들림이 덜 올라오게 함). 흔들림은 잘 보이게 크게 그렸습니다.</p>
+    </div>
+
+    <div class="sec">
+      <h2>② 조건</h2>
+      <div class="row"><label for="powIn">지진 세기</label><select id="powIn">
+        <option value="0.12">약함</option><option value="0.25" selected>보통</option><option value="0.4">강함</option></select></div>
+      <div class="row"><label for="fixIn">맨 위층 수납장</label><select id="fixIn">
+        <option value="0" selected>고정 안 함</option><option value="1">벽에 고정</option></select></div>
+    </div>
+
+    <div class="sec">
+      <h2>③ 결과</h2>
+      <div class="res"><div class="k">꼭대기 층 흔들림 (땅 흔들림 대비, 가정)</div><div class="s" id="rCmp">땅을 흔들면 나옵니다.</div></div>
+      <div class="res"><div class="k">지금 상태</div><div class="v" id="rNow">-</div><div class="s" id="rNowS"></div></div>
+    </div>
+
+    <div class="sec">
+      <h2>알아 두기</h2>
+      <p class="note">세 건물 모두 무너지지 않습니다. 내진 건물도 지진을 견디도록 지은 건물이고, 구조가 버티는 것과 안에 있는 물건이 덜 흔들리는 것은 다른 이야기입니다. 위층으로 갈수록 흔들림이 커질 수 있어, 고정하지 않은 수납장·자재 더미·책장은 넘어지기 쉽습니다.</p>
+      <p class="note">현장 사무실·숙소·자재 창고의 키 큰 가구와 적재물은 벽이나 바닥에 고정하고, 흔들리는 동안에는 튼튼한 탁자 밑에서 머리를 보호한 뒤 흔들림이 멈추면 계단으로 나가세요. 비계·동바리 위 작업 중이면 즉시 작업을 멈추고 내려옵니다.</p>
+      <p class="note">교육용 단순화(모두 가정): 건물마다 한 개의 진동으로 단순화했고, 땅 흔들림은 같은 주기로 8초 동안 커졌다 작아진다고 둠. 수납장은 꼭대기 층 흔들림이 0.45g를 넘으면 넘어진다고 둔 예시 값입니다. 실제 흔들림은 지진·지반·건물마다 다르며, "면진이면 안 무너진다"처럼 판단하는 데 쓰면 안 됩니다.</p>
+      <p class="note">교육용 시뮬레이션입니다. 실제 내진 설계는 건축구조기준과 구조계산을 따릅니다.</p>
+    </div>
+
+    <div class="sec links">
+      <h2>더 알아보기</h2>
+      <a href="wind-simulator.html">비계 바람·무너짐 시뮬레이터 →</a>
+      <a href="https://gaseolpartner.com">가설 구조검토 문의 →</a>
+    </div>
+  </aside>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var G = 9.81, UP = new THREE.Vector3(0, 1, 0), _d = new THREE.Vector3();
+  function V3(x, y, z) { return new THREE.Vector3(x, y, z); }
+  function mat(c, o) { return new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.6, metalness: 0.2 }, o || {})); }
+  function rodMesh(r, m) { return new THREE.Mesh(new THREE.CylinderGeometry(r, r, 1, 10), m); }
+  function setRod(o, a, b) {
+    _d.subVectors(b, a); var L = _d.length() || 1e-4;
+    o.position.copy(a).addScaledVector(_d, 0.5); o.scale.set(1, L, 1); o.quaternion.setFromUnitVectors(UP, _d.clone().multiplyScalar(1 / L)); return o;
+  }
+  function box(w, h, d, m, x, y, z) { var o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); return o; }
+  function fmt(n, d) { return n.toLocaleString('ko-KR', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  function badge(ok) { return ' <span class="badge ' + (ok ? 'ok">OK' : 'ng">NG') + '</span>'; }
+  function stripeTex() { // 노랑·검정 사선 (위험 표시)
+    var c = document.createElement('canvas'); c.width = c.height = 64; var x = c.getContext('2d'), i;
+    x.fillStyle = '#F2B705'; x.fillRect(0, 0, 64, 64); x.fillStyle = '#1B1B1B';
+    for (i = -64; i < 128; i += 32) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 16, 0); x.lineTo(i + 16 - 64, 64); x.lineTo(i - 64, 64); x.closePath(); x.fill(); }
+    var t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+  }
+  var M = {
+    steel: mat(0xC9CED6, { metalness: 0.7, roughness: 0.35 }), dark: mat(0x2B2F35, { metalness: 0.4 }), conc: mat(0xA7ADB4, { metalness: 0.02, roughness: 0.95 }),
+    concE: mat(0x868C93, { metalness: 0.02, roughness: 0.95 }), ply: mat(0xC8A46B, { metalness: 0, roughness: 0.85 }), wood: mat(0x9A7448, { metalness: 0, roughness: 0.85 }),
+    yel: mat(0xF2B705, { metalness: 0.25 }), ng: mat(0xFF6369, { metalness: 0, emissive: 0x400A0A }), ok: mat(0x4CC38A, { metalness: 0 }),
+    vest: mat(0xFF7A1A, { metalness: 0 }), pants: mat(0x2F3A4A, { metalness: 0 }), boot: mat(0x1A1A1A, { metalness: 0 }), skin: mat(0xE0B990, { metalness: 0 }),
+    helm: mat(0xF2B705, { metalness: 0.1 }), belt: mat(0x1F2A44, { metalness: 0 }), lan: mat(0x2E7DFF, { metalness: 0, emissive: 0x0A2050 }),
+    load: mat(0x8B4A2B, { metalness: 0.1 }), win: mat(0x3B4A5A, { metalness: 0.4, roughness: 0.3 })
+  };
+  function person() {
+    var g = new THREE.Group(), b = new THREE.Group(); g.add(b);
+    var lL = new THREE.Group(), lR = new THREE.Group(), aL = new THREE.Group(), aR = new THREE.Group();
+    lL.position.set(-0.11, 0.86, 0); lR.position.set(0.11, 0.86, 0);
+    lL.add(box(0.15, 0.84, 0.17, M.pants, 0, -0.42, 0)); lR.add(box(0.15, 0.84, 0.17, M.pants, 0, -0.42, 0));
+    lL.add(box(0.15, 0.08, 0.28, M.boot, 0, -0.82, 0.05)); lR.add(box(0.15, 0.08, 0.28, M.boot, 0, -0.82, 0.05));
+    b.add(lL); b.add(lR);
+    b.add(box(0.42, 0.58, 0.24, M.vest, 0, 1.15, 0));
+    b.add(box(0.44, 0.06, 0.26, M.belt, 0, 0.95, 0));
+    aL.position.set(-0.27, 1.40, 0); aR.position.set(0.27, 1.40, 0);
+    aL.add(box(0.11, 0.6, 0.12, M.vest, 0, -0.3, 0)); aR.add(box(0.11, 0.6, 0.12, M.vest, 0, -0.3, 0));
+    b.add(aL); b.add(aR);
+    var head = new THREE.Mesh(new THREE.SphereGeometry(0.115, 16, 12), M.skin); head.position.set(0, 1.56, 0); b.add(head);
+    var hm = new THREE.Mesh(new THREE.SphereGeometry(0.135, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), M.helm); hm.position.set(0, 1.6, 0); b.add(hm);
+    return { g: g, b: b, lL: lL, lR: lR, aL: aL, aR: aR };
+  }
+  function walkPose(p, t, amp) { var s = Math.sin(t * 7) * (amp == null ? 0.45 : amp); p.lL.rotation.x = s; p.lR.rotation.x = -s; p.aL.rotation.x = -s * 0.7; p.aR.rotation.x = s * 0.7; }
+  function standPose(p) { p.lL.rotation.set(0, 0, 0); p.lR.rotation.set(0, 0, 0); p.aL.rotation.set(0, 0, 0); p.aR.rotation.set(0, 0, 0); p.b.rotation.set(0, 0, 0); p.b.position.set(0, 0, 0); }
+  function lyingPose(p) { standPose(p); p.b.rotation.x = -Math.PI / 2; p.b.position.set(0, 0.14, 0); p.aL.rotation.x = p.aR.rotation.x = -2.6; }
+  var ST = {};
+  function stage(onFrame) {
+    var view = $('view');
+    ST.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    ST.renderer.setClearColor(0x15171A); view.insertBefore(ST.renderer.domElement, view.firstChild);
+    ST.scene = new THREE.Scene(); ST.scene.fog = new THREE.Fog(0x15171A, 60, 160);
+    ST.camera = new THREE.PerspectiveCamera(45, 1, 0.05, 300);
+    ST.controls = new THREE.OrbitControls(ST.camera, ST.renderer.domElement);
+    ST.controls.enableDamping = true; ST.controls.maxPolarAngle = Math.PI * 0.495; ST.controls.minDistance = 2; ST.controls.maxDistance = 90;
+    ST.scene.add(new THREE.HemisphereLight(0xffffff, 0x30343a, 0.85));
+    var dl = new THREE.DirectionalLight(0xffffff, 0.75); dl.position.set(12, 30, 18); ST.scene.add(dl);
+    var ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), mat(0x2A2D31, { metalness: 0, roughness: 1 })); ground.rotation.x = -Math.PI / 2; ST.scene.add(ground);
+    var gh = new THREE.GridHelper(60, 60, 0x3A3E44, 0x30343A); gh.position.y = 0.005; ST.scene.add(gh);
+    ST.clock = new THREE.Clock(); ST.onFrame = onFrame;
+    function resize() {
+      var w = view.clientWidth, h = view.clientHeight; if (!w || !h) return;
+      ST.renderer.setSize(w, h, false); ST.camera.aspect = w / h; ST.camera.updateProjectionMatrix(); if (ST.onFrame) ST.onFrame();
+    }
+    ST.resize = resize; resize(); window.addEventListener('resize', resize);
+    if (window.ResizeObserver) new ResizeObserver(resize).observe(view);
+    return ST;
+  }
+  // 위 정보창·아래 알림창 사이(화면 세로 약 56%)에 needV 높이, needW 폭이 들어오게
+  function fitCam(tx, ty, tz, needV, needW, dx, dy, dz) {
+    var a = ST.camera.aspect, d = Math.max(needV / 0.56 / 0.828, needW / (0.828 * a)), L = Math.sqrt(dx * dx + dy * dy + dz * dz);
+    ST.controls.target.set(tx, ty, tz); ST.camera.position.set(tx + dx / L * d, ty + dy / L * d, tz + dz / L * d); ST.controls.update();
+  }
+  function loop(step, place) {
+    (function anim() {
+      requestAnimationFrame(anim);
+      var dt = Math.min(ST.clock.getDelta(), 0.1), n = Math.ceil(dt / 0.01), i;
+      for (i = 0; i < n; i++) step(dt / n);
+      place(); ST.controls.update(); ST.renderer.render(ST.scene, ST.camera);
+    })();
+  }
+  function banner(kind, text) { var b = $('banner'); if (!kind) { b.style.display = 'none'; return; } b.className = kind === 'ok' ? 'okb' : ''; b.style.display = 'block'; b.textContent = (kind === 'ok' ? '✔ ' : '⚠ ') + text; }
+  function setNow(txt, cls, sub) { $('rNow').textContent = txt; $('rNow').className = 'v ' + cls; $('rNowS').textContent = sub || ''; }
+  function gauge(frac, color) { var g = $('hG'); g.style.width = Math.max(0, Math.min(100, frac * 100)) + '%'; g.style.background = color; }
+  var NF = 5, FH = 3, BW = 6, BD = 5, VIS = 22, FQ = 1.0, DUR = 8, TIP = 0.45;
+  var KIND = [
+    { name: '내진', sub: '튼튼한 기둥·보', fn: 1.4, z: 0.05, x: -10.5 },
+    { name: '제진', sub: '흔들림 빨아들이는 장치', fn: 1.4, z: 0.3, x: 0 },
+    { name: '면진', sub: '밑에 고무 받침', fn: 0.45, z: 0.2, x: 10.5, iso: true }
+  ];
+  var S = { pow: 0.25, fix: false, state: 'idle', t: 0, peakG: 0 };
+  var B = [];
+  function label(t1, t2) {
+    var c = document.createElement('canvas'); c.width = 512; c.height = 160; var x = c.getContext('2d');
+    x.fillStyle = 'rgba(15,17,20,.82)'; x.beginPath(); x.roundRect ? x.roundRect(8, 8, 496, 144, 24) : x.rect(8, 8, 496, 144); x.fill();
+    x.fillStyle = '#fff'; x.font = '700 64px Pretendard, sans-serif'; x.textAlign = 'center'; x.fillText(t1, 256, 78);
+    x.fillStyle = '#AEB4BB'; x.font = '500 36px Pretendard, sans-serif'; x.fillText(t2, 256, 128);
+    var s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false })); s.scale.set(7.4, 2.3, 1); return s;
+  }
+  function build() {
+    B.forEach(function (b) { ST.scene.remove(b.g); });
+    B = KIND.map(function (k) {
+      var g = new THREE.Group(); g.position.x = k.x; ST.scene.add(g);
+      var base = box(BW + 1.6, 0.4, BD + 1.6, M.concE, 0, 0.2, 0); g.add(base);
+      var floors = [], i, cols = [], braces = [], isos = [];
+      var y0 = k.iso ? 1.0 : 0.4;
+      if (k.iso) [[-1, -1], [-1, 1], [1, -1], [1, 1], [0, -1], [0, 1]].forEach(function (p) {
+        var r = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.5, 18), mat(0x23262A, { metalness: 0, roughness: 0.9 }));
+        r.position.set(p[0] * (BW / 2 - 0.3), 0.65, p[1] * (BD / 2 - 0.3)); g.add(r); isos.push(r);
+      });
+      var slabM = mat(0x8E949B, { metalness: 0, roughness: 0.95 });
+      for (i = 0; i <= NF; i++) {
+        var f = new THREE.Group(); g.add(f);
+        f.add(box(BW, 0.3, BD, i === 0 ? M.concE : slabM, 0, 0, 0)); f.position.y = y0 + 0.15 + i * FH; floors.push(f);
+      }
+      var cm = mat(0x9EA4AB, { metalness: 0.05, roughness: 0.9 });
+      for (i = 0; i < NF; i++) [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(function (p) { var r = rodMesh(0.22, cm); g.add(r); cols.push({ m: r, i: i, px: p[0] * (BW / 2 - 0.25), pz: p[1] * (BD / 2 - 0.25) }); });
+      if (k.z > 0.1 && !k.iso) for (i = 0; i < NF; i++) [-1, 1].forEach(function (s) { var r = rodMesh(0.09, M.yel); g.add(r); braces.push({ m: r, i: i, z: s * (BD / 2 - 0.25) }); });
+      // 맨 위층 뒷벽 + 수납장
+      var top = floors[NF - 1];
+      top.add(box(BW - 0.6, FH - 0.3, 0.15, mat(0xD9DDE1, { metalness: 0, roughness: 0.95 }), 0, FH / 2, -BD / 2 + 0.35));
+      var piv = new THREE.Group(); piv.position.set(0.4, 0.15, -BD / 2 + 0.43 + 0.5); top.add(piv);
+      var cab = box(1.1, 2.0, 0.5, mat(0x5F7FA6, { metalness: 0.15, roughness: 0.6 }), 0, 1.0, -0.25); piv.add(cab);
+      piv.add(box(0.03, 1.9, 0.02, mat(0x2B3644, { metalness: 0 }), 0, 1.0, 0.005));
+      var strap = box(0.5, 0.06, 0.1, M.steel, 0, 2.02, -0.52); piv.add(strap);
+      var pp = person(); pp.g.position.set(-1.4, 0.15, -0.6); pp.g.rotation.y = 0.4; top.add(pp.g);
+      var lb = label(k.name, k.sub); lb.position.set(0, y0 + NF * FH + 2.3, 0); g.add(lb);
+      return { k: k, g: g, floors: floors, cols: cols, braces: braces, piv: piv, strap: strap, u: 0, v: 0, ub: 0, a: 0, peak: 0, tip: 0, tipping: false, y0: y0, isos: isos };
+    });
+    frame();
+  }
+  function frame() { if (ST.camera) fitCam(0, 9.5, 0, 19, 33, 0.0, 0.32, 1.0); }
+  function ag(t) { if (t > DUR) return 0; var e = Math.pow(Math.sin(Math.PI * t / DUR), 2); return e * Math.sin(2 * Math.PI * FQ * t) * S.pow * G; }
+  function xg(t) { if (t > DUR) return 0; var e = Math.pow(Math.sin(Math.PI * t / DUR), 2), w = 2 * Math.PI * FQ; return -e * Math.sin(w * t) * S.pow * G / (w * w); }
+  function tipped() { return B.filter(function (b) { return b.tip > 0.3; }).length; }
+  function ratio(b) { return S.peakG > 0 ? b.peak / S.peakG : 0; }
+  function update() {
+    $('hA').textContent = S.pow === 0.12 ? '약함' : S.pow === 0.4 ? '강함' : '보통';
+    $('hA2').textContent = '땅이 최대 ' + fmt(S.pow, 2) + 'g로 흔들림 · 8초';
+    refresh();
+  }
+  function refresh() {
+    var st = S.state;
+    if (S.peakG > 0) {
+      $('hB').textContent = B.map(function (b) { return fmt(ratio(b), 1); }).join(' · ') + '배';
+      var mx = Math.max.apply(null, B.map(ratio)); gauge(mx / 3, tipped() ? '#FF6369' : '#F2B705');
+      $('rCmp').innerHTML = B.map(function (b) { var a = b.peak / G; return b.k.name + ': 땅의 ' + fmt(ratio(b), 1) + '배 (최대 ' + fmt(a, 2) + 'g)' + (b.tip > 0.3 ? ' → 수납장 넘어짐' : ''); }).join('<br>');
+    } else { $('hB').textContent = '-'; gauge(0, '#4CC38A'); $('rCmp').textContent = '땅을 흔들면 나옵니다.'; }
+    if (st === 'run') { setNow('흔들리는 중', 'warn', '꼭대기 층을 보세요. 위로 갈수록 흔들림이 커지는 건물과 덜 흔들리는 건물이 갈립니다.'); banner(null); }
+    else if (st === 'done') {
+      var n = tipped(), names = B.filter(function (b) { return b.tip > 0.3; }).map(function (b) { return b.k.name; }).join('·');
+      if (n) { setNow('수납장 넘어짐 ' + n + '곳', 'ng', names + ' 건물 꼭대기 층 수납장이 넘어졌습니다. 건물은 버텼지만, 옆에 사람이 있었다면 깔릴 수 있었습니다. 키 큰 가구는 벽에 고정하세요.'); banner('ng', '건물은 버팀 · ' + names + ' 꼭대기 수납장 넘어짐'); }
+      else { setNow('넘어진 것 없음', 'ok', S.fix ? '벽에 고정한 수납장은 흔들려도 넘어지지 않았습니다.' : '이 세기에서는 세 건물 모두 수납장이 버텼습니다. 세기를 올려 보세요.'); banner('ok', S.fix ? '고정한 수납장 — 넘어지지 않음' : '세 건물 모두 넘어진 것 없음'); }
+    } else { setNow('대기 중', 'ok', '「▶ 땅 흔들기」를 눌러 보세요.'); banner(null); }
+  }
+  function step(dt) {
+    if (S.state !== 'run') return;
+    S.t += dt; var a = ag(S.t); S.peakG = Math.max(S.peakG, Math.abs(a));
+    B.forEach(function (b) {
+      var w = 2 * Math.PI * b.k.fn, acc = -a - 2 * b.k.z * w * b.v - w * w * b.u;
+      b.v += acc * dt; b.u += b.v * dt; b.a = a + acc; b.peak = Math.max(b.peak, Math.abs(b.a));
+      if (!S.fix && !b.tipping && Math.abs(b.a) > TIP * G) { b.tipping = true; }
+      if (b.tipping) b.tip = Math.min(Math.PI / 2, b.tip + dt * (0.6 + b.tip * 4));
+    });
+    if (S.t > DUR + 2.5) { S.state = 'done'; refresh(); }
+    else if (Math.floor(S.t * 4) !== Math.floor((S.t - dt) * 4)) refresh();
+  }
+  function place() {
+    var gx = xg(S.t) * VIS;
+    B.forEach(function (b) {
+      var i, base = b.k.iso ? b.u * VIS : 0, drift = b.k.iso ? 0 : b.u * VIS;
+      b.g.children[0].position.x = gx;
+      b.isos.forEach(function (r) { r.position.x = r.userData.x0 == null ? (r.userData.x0 = r.position.x) : r.userData.x0; r.position.x = r.userData.x0 + gx + base * 0.5; r.rotation.z = -base * 0.25; });
+      for (i = 0; i <= NF; i++) b.floors[i].position.x = gx + base + drift * Math.sin(Math.PI / 2 * i / NF);
+      b.cols.forEach(function (c) { var f0 = b.floors[c.i].position, f1 = b.floors[c.i + 1].position; setRod(c.m, V3(f0.x + c.px, f0.y, c.pz), V3(f1.x + c.px, f1.y, c.pz)); });
+      b.braces.forEach(function (c) { var f0 = b.floors[c.i].position, f1 = b.floors[c.i + 1].position; setRod(c.m, V3(f0.x - BW / 2 + 0.4, f0.y, c.z), V3(f1.x + BW / 2 - 0.4, f1.y, c.z)); });
+      b.piv.rotation.x = b.tip; b.strap.visible = S.fix;
+    });
+  }
+  function reset() {
+    S.state = 'idle'; S.t = 0; S.peakG = 0;
+    B.forEach(function (b) { b.u = b.v = b.a = b.peak = b.tip = 0; b.tipping = false; });
+    update();
+  }
+  function bind() {
+    $('powIn').onchange = function () { S.pow = parseFloat(this.value) || 0.25; reset(); };
+    $('fixIn').onchange = function () { S.fix = this.value === '1'; reset(); };
+    $('bGo').onclick = function () { reset(); S.state = 'run'; refresh(); };
+    $('bReset').onclick = function () { $('powIn').value = '0.25'; $('fixIn').value = '0'; S.pow = 0.25; S.fix = false; reset(); };
+  }
+  stage(frame);
+  build(); bind(); reset(); loop(step, place);
+  window.GPSim = { S: S, B: B };
+
+})();
+</script>
+<script>
+/* 쇼츠 영상과 같은 조건으로 열기: 주소 끝 #이름. #이름&play 는 녹화용 자동 재생 — 2026-12 */
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function set(id, v, ev) { var e = $(id); if (!e) return; e.value = String(v); e.dispatchEvent(new Event(ev || 'change')); }
+  function click(id) { var e = $(id); if (e) e.click(); }
+  function toast(t) {
+    var d = document.createElement('div');
+    d.setAttribute('role', 'status');
+    d.style.cssText = 'position:fixed;left:12px;right:12px;top:70px;margin:0 auto;width:max-content;max-width:min(560px,calc(100vw - 24px));z-index:9999;background:#1B1B1B;color:#fff;border:2px solid #F2B705;border-radius:12px;padding:12px 16px;font:600 14px/1.5 Pretendard,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.5);cursor:pointer';
+    d.innerHTML = '🎬 ' + t + ' <span style="color:#8a8f96;font-weight:500">(눌러서 닫기)</span>';
+    d.onclick = function () { d.remove(); };
+    document.body.appendChild(d); setTimeout(function () { if (d.parentNode) d.remove(); }, 9000);
+  }
+  var P = {
+    quakeall: { msg: '영상과 같은 조건: <b>보통 세기 지진 · 내진·제진·면진 건물 맨 위층에 고정 안 한 수납장</b>. 「▶ 땅 흔들기」를 눌러 보세요. (세 건물 꼭대기를 비교해 보세요)',
+      run: function (set, click) { click('bReset'); set('powIn', '0.25'); set('fixIn', '0'); } },
+    quakestrong: { msg: '영상과 같은 조건: <b>강한 지진 · 고정 안 한 수납장</b>. 「▶ 땅 흔들기」를 눌러 보세요.',
+      run: function (set, click) { click('bReset'); set('powIn', '0.4'); set('fixIn', '0'); } },
+    quakefix: { msg: '영상과 같은 조건: <b>보통 세기 지진 · 수납장을 벽에 고정</b>. 「▶ 땅 흔들기」를 눌러 보세요. (고정 안 함과 비교해 보세요)',
+      run: function (set, click) { click('bReset'); set('powIn', '0.25'); set('fixIn', '1'); } }
+  };
+  function autoPlay(p) {
+    var m = (p.msg || '').match(/「([^」]+)」[^「]*눌러/); if (!m) return;
+    var want = m[1].replace(/[▶⏸↺\s]/g, ''), bs = document.querySelectorAll('button'), i;
+    for (i = 0; i < bs.length; i++) if ((bs[i].textContent || '').replace(/[▶⏸↺\s]/g, '').indexOf(want) === 0) { setTimeout(function (b) { b.click(); }.bind(null, bs[i]), 900); return; }
+  }
+  function go() {
+    var raw = decodeURIComponent((window.GP_HASH0 || location.hash || '').replace('#', '')); window.GP_HASH0 = '';
+    var parts = raw.split('&'), h = parts[0], play = parts.indexOf('play') > 0;
+    var p = P[h]; if (!p) return;
+    try { p.run(set, click); if (play) autoPlay(p); else toast(p.msg); } catch (e) { console.error(e); }
+  }
+  if (document.readyState === 'complete') setTimeout(go, 300); else window.addEventListener('load', function () { setTimeout(go, 300); });
+  window.addEventListener('hashchange', go);
+  window.GPPresets = P;
+})();
+</script>
+<script>(function(){var y=new Date().getFullYear();document.querySelectorAll('.gp-year').forEach(function(e){e.textContent=y});})();</script>
+</body>
+</html>
