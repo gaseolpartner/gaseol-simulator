@@ -1,0 +1,50 @@
+/* 건축 체험 화면 전용 (architecture.html, arch-*.html). 공통 모양은 gp-common.css */
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--gp-text)}
+.ax{max-width:1140px;margin:0 auto;padding:22px 20px 56px}
+.ax-back{display:inline-block;font-size:14px;font-weight:700;color:#555;text-decoration:none;padding:6px 0}
+.ax-back:hover{color:#1B1B1B;text-decoration:underline}
+.ax h1{font-size:32px;font-weight:800;line-height:1.3;color:#1B1B1B;margin:6px 0 6px}
+.ax-lead{font-size:17px;line-height:1.6;color:#555;margin:0 0 18px}
+
+.ax-stage{position:relative;border:1px solid #D9D5CA;border-radius:14px;overflow:hidden;background:#EEF2EF}
+.ax-stage svg{display:block;width:100%;height:100%}
+.ax-note{position:absolute;right:12px;bottom:10px;font-size:13px;color:#fff;background:rgba(27,27,27,.72);border-radius:6px;padding:4px 9px}
+
+.ax-ctl{border:1px solid #E3E3E3;border-radius:14px;margin-top:12px;padding:18px 20px;background:#fff}
+.ax-msg{font-size:17px;font-weight:700;line-height:1.5;color:#1B1B1B;margin:0 0 14px;min-height:1.5em}
+.ax-msg.bad{color:#C62F35}
+.ax-msg.good{color:#1F7A4A}
+.ax-ctl button{font:inherit;cursor:pointer}
+.ax-ctl button:disabled{opacity:.4;cursor:default}
+.ax-ctl button:focus-visible,.ax-ctl input:focus-visible,.ax a:focus-visible{outline:3px solid #1B1B1B;outline-offset:2px}
+.ax-big{font-size:17px!important;font-weight:800!important;border:0;border-radius:10px;padding:15px 20px;min-height:54px;line-height:1.3}
+.ax-big.y{background:#F2B705;color:#1B1B1B}
+.ax-big.y:hover:not(:disabled){background:#D9A300}
+.ax-big.k{background:#fff;color:#1B1B1B;box-shadow:inset 0 0 0 1.5px #1B1B1B}
+.ax-big.k:hover:not(:disabled){background:#F6F6F4}
+.ax-again{background:none;border:0;color:#555;font-size:15px!important;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:10px 6px}
+
+.ax-end h2{font-size:21px;font-weight:800;color:#1B1B1B;margin:0 0 10px}
+.ax-end p{font-size:15px;line-height:1.7;margin:0 0 10px;max-width:46em}
+.ax-end .ax-work{border-top:1px solid #E3E3E3;margin-top:16px;padding-top:16px}
+.ax-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+.ax-links .gp-btn,.ax-links .gp-btn-line{font-size:15px}
+.ax [hidden]{display:none!important}
+
+.ax-src{margin-top:26px;font-size:14px;line-height:1.7;color:#555}
+.ax-src h2{font-size:15px;color:#1B1B1B;margin:0 0 4px}
+.ax-src dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 16px}
+.ax-src dt{font-weight:800;color:#1B1B1B;white-space:nowrap}
+.ax-src dd{margin:0}
+.ax-src a{color:#1B1B1B}
+
+@media(max-width:700px){
+ .ax{padding:12px 16px 40px}
+ .ax h1{font-size:24px;margin-top:2px}
+ .ax-lead{font-size:15px;margin-bottom:12px}
+ .ax-ctl{padding:14px;margin-top:8px}
+ .ax-msg{font-size:15px;margin-bottom:10px}
+ .ax-src dl{grid-template-columns:1fr;gap:0}
+ .ax-src dd{margin-bottom:8px}
+}

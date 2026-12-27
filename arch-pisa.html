@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>피사의 사탑, 직접 세워 보세요 | 가설파트너</title>
+<meta name="description" content="기운 탑 밑의 흙을 한 삽씩 빼서 피사의 사탑을 38cm 바로 세워 보는 건축 체험">
+<meta name="theme-color" content="#1B1B1B">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="가설파트너">
+<meta property="og:title" content="피사의 사탑, 직접 세워 보세요 | 가설파트너">
+<meta property="og:description" content="기운 탑 밑의 흙을 한 삽씩 빼서 피사의 사탑을 38cm 바로 세워 보는 건축 체험">
+<meta property="og:url" content="https://gaseolpartner.github.io/gaseol-simulator/arch-pisa.html">
+<meta property="og:image" content="https://gaseolpartner.github.io/gaseol-simulator/arch/pisa.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="gp-common.css">
+<link rel="stylesheet" href="gp-arch.css">
+<style>
+.ax-stage{height:clamp(300px,calc(100vh - 500px),540px)}
+.row{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center;margin-top:30px}
+.ax-stage.warn{border-color:#E5484D;box-shadow:0 0 0 3px #E5484D}
+.gauge{display:grid;grid-template-columns:2fr 1fr;gap:22px;margin-bottom:16px}
+.gauge .t{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;color:#555;margin-bottom:6px}
+.gauge b{font-size:21px;color:#1B1B1B;font-variant-numeric:tabular-nums}
+.bar{position:relative;height:16px;border-radius:4px;background:#EDEBE4}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:#1B1B1B}
+.bar u{position:absolute;top:-4px;bottom:-4px;width:4px;margin-left:-2px;background:#F2B705;border-radius:2px}
+.bar em{position:absolute;top:22px;transform:translateX(-50%);font-style:normal;font-size:13px;font-weight:700;color:#7F6000;white-space:nowrap}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.size{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.size>span{font-size:15px;color:#555;margin-right:4px}
+.size button{border:1.5px solid #CFCFCF;background:#fff;border-radius:8px;padding:9px 16px;font-size:15px;font-weight:700;color:#1B1B1B}
+.size button[aria-pressed=true]{border-color:#1B1B1B;background:#1B1B1B;color:#fff}
+@media(max-width:700px){.ax-stage{height:42vh;min-height:290px}.gauge{gap:14px;margin-bottom:10px}.gauge .t{font-size:13px}.gauge b{font-size:17px}.ax-big{padding:12px 8px;font-size:15px!important}.row{grid-template-columns:1fr;gap:10px;margin-top:24px}.size{gap:6px}.size>span{font-size:13px}.size button{padding:9px 12px}}
+</style>
+</head>
+<body>
+<div class="gp-topbar"><div class="gp-topbar-inner"><a href="https://gaseolpartner.com"><span class="dot"></span>가설파트너 홈페이지 ↗</a><nav><a href="https://gaseolpartner.com/pages/introduction">가설 설계 프로그램</a><a href="https://gaseolpartner.com/pages/precio">가설재 견적 비교</a><a href="https://gaseolpartner.com/pages/structureatuntroduction">구조검토</a><a href="https://gaseolpartner.com/pages/calculators">무료 도구</a><a href="https://gaseolpartner.com/pages/support">고객지원</a></nav></div></div>
+<header class="gp-brandbar"><div class="gp-brandbar-inner"><a class="gp-logo" href="architecture.html" aria-label="가설파트너"><span class="gp-li"></span><span class="gp-lt"><b>가설파트너</b><small>GASEOL PARTNER</small></span></a><div class="gp-brand-links"><a class="gp-hide-m" href="architecture.html">건축 체험</a><a class="gp-cta" href="https://pf.kakao.com/_xovuVG/chat" target="_blank" rel="noopener">카카오톡 문의</a></div></div></header>
+<main class="ax">
+<a class="ax-back" href="architecture.html">← 건축 체험 목록</a>
+<h1>피사의 사탑, 직접 세워 보세요</h1>
+<p class="ax-lead">탑을 밀지 않고 땅속 흙을 빼서 세웁니다. 어느 쪽 흙을 빼야 할까요?</p>
+
+<div class="ax-stage" id="stage"><svg id="sv" viewBox="-350 18 1900 602" preserveAspectRatio="xMidYMid slice" role="img" aria-label="기운 탑과 땅속 단면 그림"></svg><span class="ax-note">기울기와 움직임은 크게 그렸어요</span></div>
+
+<div class="ax-ctl">
+ <p class="ax-msg" id="msg" aria-live="polite"></p>
+ <div id="play">
+  <div class="gauge">
+   <div><div class="t"><span>바로 세운 거리</span><b id="rv">0cm</b></div><div class="bar"><i id="rb"></i><u style="left:76%"></u><em style="left:76%">목표 38cm</em></div></div>
+   <div><div class="t"><span>흔들림</span><b id="sv2">잠잠함</b></div><div class="bar"><i id="sb"></i></div></div>
+  </div>
+  <div class="row"><div class="size" role="group" aria-label="한 번에 뺄 흙의 양"><span>한 번에</span><button type="button" data-s="0">한 줌</button><button type="button" data-s="1">한 삽</button><button type="button" data-s="2">듬뿍</button></div>
+  <div class="acts"><button type="button" class="ax-big k" id="bS">왼쪽 흙 빼기<br><small>탑이 기운 쪽 (남쪽)</small></button><button type="button" class="ax-big k" id="bN">오른쪽 흙 빼기<br><small>반대쪽 (북쪽)</small></button></div></div>
+ </div>
+ <div class="ax-end" id="fall" hidden><button type="button" class="ax-big y" data-again>다시 세워 보기</button></div>
+ <div class="ax-end" id="end" hidden>
+  <h2>실제 기술자들도 이렇게 세웠습니다</h2>
+  <p>1990년에 문을 닫은 뒤, 북쪽 땅속에 비스듬한 구멍을 여러 개 뚫고 흙을 조금씩 빼냈습니다. 북쪽 땅이 살짝 내려앉자 탑이 38cm 되돌아왔고, 2001년에 다시 문을 열었습니다.</p>
+  <p>똑바로 세우지는 않았습니다. 목표는 처음부터 0.5도쯤 되돌리는 것이었습니다. 그래서 탑은 지금도 기울어 있습니다.</p>
+  <div class="ax-work"><p><strong>비계도 받침 밑의 땅부터 봅니다.</strong> 땅이 무르면 받침이 꺼지고, 아래가 꺼지면 위가 기웁니다.</p>
+  <div class="ax-links"><a class="gp-btn" href="wind-simulator.html#settle">비계 받침이 꺼지면? 체험하기</a><a class="gp-btn-line" href="https://gaseolpartner.com/pages/structureatuntroduction">비계 구조검토 알아보기</a><button type="button" class="ax-again" data-again>처음부터 다시</button></div></div>
+ </div>
+</div>
+
+<section class="ax-src"><h2>숫자는 어디서 왔나요?</h2><dl>
+<dt>실제 숫자</dt><dd>38cm, 약 0.5도, 기초 깊이 약 3m, 1990년과 2001년. 출처: <a href="https://www.ice.org.uk/what-is-civil-engineering/what-do-civil-engineers-do/stabilising-the-leaning-tower-of-pisa/" target="_blank" rel="noopener">영국 토목학회(ICE)</a></dd>
+<dt>교육용 가정</dt><dd>흙을 한 번 뺄 때 움직이는 거리(한 줌 1cm, 한 삽 4cm, 듬뿍 10cm), 흔들림, 탑이 넘어지는 지점</dd></dl></section>
+</main>
+<script src="arch-pisa.js"></script>
+<footer class="gp-footer"><div class="gp-footer-inner"><div>회사명 : 가설파트너<span class="gp-sep">|</span>주소 : 서울 강남구 가로수길 5<span class="gp-sep">|</span>이메일 : <a href="mailto:fc112@naver.com">fc112@naver.com</a><span class="gp-sep">|</span>전화 : <a href="tel:01079702108">010-7970-2108</a><span class="gp-sep">|</span>사업자등록번호 : 549-20-01841</div><div class="gp-copyline">ⓒ Gaseolpartner. All rights reserved. · <a href="https://gaseolpartner.com" target="_blank" rel="noopener">gaseolpartner.com</a> · <a href="https://gaseolpartner.github.io/calculators/legal.html">이용 안내 · 저작권</a></div><div class="gp-copyline">계산·시뮬레이션 결과는 참고용입니다. 실제 시공·안전 판단은 도면과 현장 조건으로 확인하세요.</div></div></footer>
+</body>
+</html>
