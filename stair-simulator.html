@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>달비계 추락 시뮬레이터 | 가설파트너</title>
+<meta name="description" content="가설계단 개방된 쪽에 안전난간이 없거나, 높은 계단에 계단참이 없거나, 계단에 자재를 쌓아 두면 어떻게 되는지 3D로 보는 안전교육 시뮬레이터. 산업안전보건기준에 관한 규칙 제27조·제28조·제30조 기준.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="gp-sim-quality.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<style>
+html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pretendard,'Malgun Gothic',sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+#app{position:fixed;left:0;right:0;bottom:0;top:40px;display:flex}
+#view{position:relative;flex:1;min-width:0;background:#15171A;overflow:hidden}
+#view canvas{display:block;width:100%;height:100%;touch-action:none}
+#panel{width:370px;flex:none;overflow-y:auto;background:#222222;border-left:1px solid #3A3A3A;padding:18px 18px 32px}
+#panel h1{font-size:20px;margin:0 0 6px;color:#FFFFFF;font-weight:800}
+#panel .lead{margin:0 0 16px;color:#BBBBBB;font-size:13.5px;line-height:1.6}
+.sec{border-top:1px solid #3A3A3A;padding-top:14px;margin-top:14px}
+.sec h2{font-size:14px;margin:0 0 10px;color:#F2B705;font-weight:800;letter-spacing:-.2px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}
+.row label{font-size:13.5px;color:#DDDDDD;flex:1}
+.row select,.row input[type=number]{width:170px;background:#1B1B1B;color:#FFFFFF;border:1px solid #444444;border-radius:8px;padding:7px 8px;font:inherit;font-size:13.5px}
+.slider{margin:6px 0 10px}
+.slider .top{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px;color:#DDDDDD}
+.slider .top b{color:#FFFFFF;font-size:16px}
+.slider input[type=range]{width:100%;accent-color:#F2B705;margin:6px 0 0}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.btn{background:#F2B705;color:#1B1B1B;border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.btn:hover{background:#D9A300}
+.btn.line{background:transparent;color:#FFFFFF;border:1px solid #555555}
+.btn.line:hover{border-color:#F2B705;color:#F2B705}
+.note{font-size:12.5px;color:#999999;line-height:1.6;margin:6px 0 0}
+.res{background:#1B1B1B;border:1px solid #3A3A3A;border-radius:12px;padding:12px 14px;margin:8px 0}
+.res .k{font-size:12.5px;color:#AAAAAA}
+.res .v{font-size:18px;font-weight:800;color:#FFFFFF;margin-top:2px}
+.res .s{font-size:12.5px;color:#BBBBBB;margin-top:3px;line-height:1.5}
+.ok{color:#4CC38A !important}.warn{color:#F2B705 !important}.ng{color:#FF6369 !important}
+.badge{display:inline-block;font-size:12px;font-weight:800;border-radius:6px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+.badge.ok{background:rgba(76,195,138,.15)}.badge.ng{background:rgba(255,99,105,.15)}.badge.warn{background:rgba(242,183,5,.15)}
+.links a{display:block;color:#F2B705;text-decoration:none;font-size:13.5px;margin:6px 0}
+.links a:hover{text-decoration:underline}
+#hud{position:absolute;left:14px;top:12px;right:14px;pointer-events:none;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.hcard{background:rgba(0,0,0,.72);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 14px;min-width:220px}
+.hcard .t{font-size:12px;color:#BBBBBB}
+.hcard .n{font-size:22px;font-weight:800;color:#FFFFFF}
+.gauge{height:10px;border-radius:6px;background:#333333;overflow:hidden;margin-top:6px}
+.gauge i{display:block;height:100%;width:0;background:#4CC38A;transition:width .15s,background .15s}
+#banner{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);background:rgba(0,0,0,.8);border:1px solid #FF6369;color:#FFFFFF;border-radius:12px;padding:12px 18px;font-weight:800;font-size:16px;display:none;text-align:center;max-width:92%;pointer-events:none}
+#banner.okb{border-color:#4CC38A}
+#hint{position:absolute;right:14px;bottom:14px;font-size:12px;color:#999999;background:rgba(0,0,0,.5);padding:6px 10px;border-radius:8px;pointer-events:none}
+@media(max-width:800px){
+  #app{flex-direction:column}
+  #view{flex:none;height:50%}
+  #panel{width:auto;flex:1;border-left:0;border-top:1px solid #3A3A3A;padding:14px 16px 28px}
+  .hcard{min-width:0;padding:8px 10px}.hcard .n{font-size:18px}
+  .hcard{flex:1}.hcard .t{font-size:11px}
+  #hint{display:none}
+  #banner{font-size:14px;bottom:10px}
+  .row select{width:150px}
+}
+</style>
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="가설파트너">
+<meta property="og:title" content="달비계 추락 시뮬레이터 | 가설파트너">
+<meta property="og:description" content="가설계단 개방된 쪽에 안전난간이 없거나, 높은 계단에 계단참이 없거나, 계단에 자재를 쌓아 두면 어떻게 되는지 3D로 보는 안전교육 시뮬레이터. 산업안전보건기준에 관한 규칙 제27조·제28조·제30조 기준.">
+<meta property="og:url" content="https://gaseolpartner.github.io/gaseol-simulator/suspended-scaffold-simulator.html">
+<meta property="og:image" content="https://gaseolpartner.github.io/gaseol-simulator/icons/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="gp-common.css">
+
+</head>
+<body>
+<div class="gp-topbar gp-topbar-3d"><div class="gp-topbar-inner"><div class="gp-tb-left"><a class="gp-logo gp-logo-mini" href="index.html" aria-label="가설파트너"><span class="gp-li"></span><span class="gp-lt"><b>가설파트너</b><small>GASEOL PARTNER</small></span></a><a class="gp-back" href="index.html">← 시뮬레이터 목록</a><span class="gp-tb-title gp-hide-m">달비계 추락 시뮬레이터</span></div><div class="gp-tb-left"><a class="gp-hide-m" href="https://gaseolpartner.com"><span class="dot"></span>가설파트너 홈페이지 ↗</a><span class="gp-copy gp-hide-m">ⓒ Gaseolpartner.</span></div></div></div>
+
+<div id="app">
+  <div id="view">
+    <div id="hud">
+      <div class="hcard"><div class="t">가설계단 높이 <span id="hH">-</span>m · 폭 1.0m</div><div class="n" id="hA">-</div><div class="t" id="hA2">디딤판 30cm · 단 높이 20cm</div></div>
+      <div class="hcard"><div class="t" id="hBt">-</div><div class="n" id="hB">-</div><div class="gauge"><i id="hG"></i></div></div>
+    </div>
+    <div id="banner"></div>
+    <div id="hint">마우스 끌기: 돌리기 · 휠: 확대</div>
+  </div>
+  <aside id="panel">
+    <h1>가설계단 추락 시뮬레이터</h1>
+    <p class="lead">현장 가설계단은 하루에도 수십 번 오르내리는 길입니다. 짐을 들고 다니다 한 번 헛디뎠을 때, 난간과 계단참과 깨끗한 디딤판이 있느냐에 따라 결과가 달라집니다.</p>
+
+    <div class="sec">
+      <h2>체험 선택</h2>
+      <div class="row"><select id="expIn" aria-label="체험 선택" style="width:100%">
+        <option value="rail" selected>① 계단 옆이 뚫려 있으면? (난간)</option>
+        <option value="land">② 6m 계단을 한 번에 이으면? (계단참)</option>
+        <option value="clut">③ 계단에 자재를 쌓아 두면?</option></select></div>
+    </div>
+
+    <div class="sec">
+      <h2>① 해 보기</h2>
+      <div class="btns">
+        <button class="btn" id="bGo" type="button">▶ 파이프 들고 내려가기</button>
+        <button class="btn line" id="bReset" type="button">↺ 처음으로</button>
+      </div>
+      <p class="note" id="tryNote">-</p>
+    </div>
+
+    <div class="sec">
+      <h2>② 조건</h2>
+      <div id="cRail">
+        <div class="row"><label for="railIn">개방된 쪽</label><select id="railIn">
+          <option value="0" selected>난간 없음</option><option value="1">안전난간 설치 (90cm + 중간 난간대)</option></select></div>
+      </div>
+      <div id="cLand" hidden>
+        <div class="row"><label for="landIn">계단참</label><select id="landIn">
+          <option value="0" selected>없음 (6m를 한 번에)</option><option value="1">3m마다 계단참 (길이 1.2m)</option></select></div>
+      </div>
+      <div id="cClut" hidden>
+        <div class="row"><label for="clutIn">계단 위</label><select id="clutIn">
+          <option value="0" selected>파이프 묶음을 쌓아 둠</option><option value="1">치움 (손잡이 외 아무것도 없음)</option></select></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2>③ 결과</h2>
+      <div class="res"><div class="k">기준 확인</div><div class="s" id="rChk"></div></div>
+      <div class="res"><div class="k">지금 상태</div><div class="v" id="rNow">-</div><div class="s" id="rNowS"></div></div>
+    </div>
+
+    <div class="sec">
+      <h2>기준</h2>
+      <p class="note">산업안전보건기준에 관한 규칙 제30조(계단의 난간) — 높이 1미터 이상인 계단의 개방된 측면에 안전난간을 설치하여야 한다. 제28조(계단참의 설치) — 높이가 3미터를 초과하는 계단에 높이 3미터 이내마다 진행방향으로 길이 1.2미터 이상의 계단참을 설치해야 한다. 제27조(계단의 폭) ① 계단의 폭은 1미터 이상 ② 계단에 손잡이 외의 다른 물건 등을 설치하거나 쌓아 두어서는 아니 된다. 제13조 — 안전난간 상부 난간대는 바닥면등으로부터 90센티미터 이상, 120센티미터 이하이면 중간 난간대를 그 중간에 설치.</p>
+      <p class="note">교육용 단순화(모두 가정): 헛디딘 몸은 개방된 쪽으로 쏠리고, 굴러 떨어진 몸은 계단참 같은 평평한 곳에서야 멈춘다고 둠. 실제 결과는 속도·자세에 따라 다릅니다.</p>
+      <p class="note">교육용 시뮬레이션입니다. 실제 현장은 작업계획서와 안전 기준을 따르세요.</p>
+    </div>
+
+    <div class="sec links">
+      <h2>더 알아보기</h2>
+      <a href="quiz.html">✅ 체험 확인 퀴즈 5문항 · 확인서 받기 →</a>
+      <a href="guardrail-simulator.html">안전난간 시뮬레이터 →</a>
+      <a href="ladder-simulator.html">사다리 시뮬레이터 →</a>
+    </div>
+  </aside>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var G = 9.81, UP = new THREE.Vector3(0, 1, 0), _d = new THREE.Vector3();
+  function V3(x, y, z) { return new THREE.Vector3(x, y, z); }
+  function mat(c, o) { return new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.6, metalness: 0.2 }, o || {})); }
+  function rodMesh(r, m) { return new THREE.Mesh(new THREE.CylinderGeometry(r, r, 1, 10), m); }
+  function setRod(o, a, b) {
+    _d.subVectors(b, a); var L = _d.length() || 1e-4;
+    o.position.copy(a).addScaledVector(_d, 0.5); o.scale.set(1, L, 1); o.quaternion.setFromUnitVectors(UP, _d.clone().multiplyScalar(1 / L)); return o;
+  }
+  function box(w, h, d, m, x, y, z) { var o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); return o; }
+  function fmt(n, d) { return n.toLocaleString('ko-KR', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  function badge(ok) { return ' <span class="badge ' + (ok ? 'ok">OK' : 'ng">NG') + '</span>'; }
+  function stripeTex() { // 노랑·검정 사선 (위험 표시)
+    var c = document.createElement('canvas'); c.width = c.height = 64; var x = c.getContext('2d'), i;
+    x.fillStyle = '#F2B705'; x.fillRect(0, 0, 64, 64); x.fillStyle = '#1B1B1B';
+    for (i = -64; i < 128; i += 32) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 16, 0); x.lineTo(i + 16 - 64, 64); x.lineTo(i - 64, 64); x.closePath(); x.fill(); }
+    var t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+  }
+  var M = {
+    steel: mat(0xC9CED6, { metalness: 0.7, roughness: 0.35 }), dark: mat(0x2B2F35, { metalness: 0.4 }), conc: mat(0xA7ADB4, { metalness: 0.02, roughness: 0.95 }),
+    concE: mat(0x868C93, { metalness: 0.02, roughness: 0.95 }), ply: mat(0xC8A46B, { metalness: 0, roughness: 0.85 }), wood: mat(0x9A7448, { metalness: 0, roughness: 0.85 }),
+    yel: mat(0xF2B705, { metalness: 0.25 }), ng: mat(0xFF6369, { metalness: 0, emissive: 0x400A0A }), ok: mat(0x4CC38A, { metalness: 0 }),
+    vest: mat(0xFF7A1A, { metalness: 0 }), pants: mat(0x2F3A4A, { metalness: 0 }), boot: mat(0x1A1A1A, { metalness: 0 }), skin: mat(0xE0B990, { metalness: 0 }),
+    helm: mat(0xF2B705, { metalness: 0.1 }), belt: mat(0x1F2A44, { metalness: 0 }), lan: mat(0x2E7DFF, { metalness: 0, emissive: 0x0A2050 }),
+    load: mat(0x8B4A2B, { metalness: 0.1 }), win: mat(0x3B4A5A, { metalness: 0.4, roughness: 0.3 })
+  };
+  function person() {
+    var g = new THREE.Group(), b = new THREE.Group(); g.add(b);
+    var lL = new THREE.Group(), lR = new THREE.Group(), aL = new THREE.Group(), aR = new THREE.Group();
+    lL.position.set(-0.11, 0.86, 0); lR.position.set(0.11, 0.86, 0);
+    lL.add(box(0.15, 0.84, 0.17, M.pants, 0, -0.42, 0)); lR.add(box(0.15, 0.84, 0.17, M.pants, 0, -0.42, 0));
+    lL.add(box(0.15, 0.08, 0.28, M.boot, 0, -0.82, 0.05)); lR.add(box(0.15, 0.08, 0.28, M.boot, 0, -0.82, 0.05));
+    b.add(lL); b.add(lR);
+    b.add(box(0.42, 0.58, 0.24, M.vest, 0, 1.15, 0));
+    b.add(box(0.44, 0.06, 0.26, M.belt, 0, 0.95, 0));
+    aL.position.set(-0.27, 1.40, 0); aR.position.set(0.27, 1.40, 0);
+    aL.add(box(0.11, 0.6, 0.12, M.vest, 0, -0.3, 0)); aR.add(box(0.11, 0.6, 0.12, M.vest, 0, -0.3, 0));
+    b.add(aL); b.add(aR);
+    var head = new THREE.Mesh(new THREE.SphereGeometry(0.115, 16, 12), M.skin); head.position.set(0, 1.56, 0); b.add(head);
+    var hm = new THREE.Mesh(new THREE.SphereGeometry(0.135, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), M.helm); hm.position.set(0, 1.6, 0); b.add(hm);
+    return { g: g, b: b, lL: lL, lR: lR, aL: aL, aR: aR };
+  }
+  function walkPose(p, t, amp) { var s = Math.sin(t * 7) * (amp == null ? 0.45 : amp); p.lL.rotation.x = s; p.lR.rotation.x = -s; p.aL.rotation.x = -s * 0.7; p.aR.rotation.x = s * 0.7; }
+  function standPose(p) { p.lL.rotation.set(0, 0, 0); p.lR.rotation.set(0, 0, 0); p.aL.rotation.set(0, 0, 0); p.aR.rotation.set(0, 0, 0); p.b.rotation.set(0, 0, 0); p.b.position.set(0, 0, 0); }
+  function lyingPose(p) { standPose(p); p.b.rotation.x = -Math.PI / 2; p.b.position.set(0, 0.14, 0); p.aL.rotation.x = p.aR.rotation.x = -2.6; }
+  var ST = {};
+  function stage(onFrame) {
+    var view = $('view');
+    ST.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    ST.renderer.setClearColor(0x15171A); view.insertBefore(ST.renderer.domElement, view.firstChild);
+    ST.scene = new THREE.Scene(); ST.scene.fog = new THREE.Fog(0x15171A, 60, 160);
+    ST.camera = new THREE.PerspectiveCamera(45, 1, 0.05, 300);
+    ST.controls = new THREE.OrbitControls(ST.camera, ST.renderer.domElement);
+    ST.controls.enableDamping = true; ST.controls.maxPolarAngle = Math.PI * 0.495; ST.controls.minDistance = 2; ST.controls.maxDistance = 90;
+    ST.scene.add(new THREE.HemisphereLight(0xffffff, 0x30343a, 0.85));
+    var dl = new THREE.DirectionalLight(0xffffff, 0.75); dl.position.set(12, 30, 18); ST.scene.add(dl);
+    var ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), mat(0x2A2D31, { metalness: 0, roughness: 1 })); ground.rotation.x = -Math.PI / 2; ST.scene.add(ground);
+    var gh = new THREE.GridHelper(60, 60, 0x3A3E44, 0x30343A); gh.position.y = 0.005; ST.scene.add(gh);
+    ST.clock = new THREE.Clock(); ST.onFrame = onFrame;
+    function resize() {
+      var w = view.clientWidth, h = view.clientHeight; if (!w || !h) return;
+      ST.renderer.setSize(w, h, false); ST.camera.aspect = w / h; ST.camera.updateProjectionMatrix(); if (ST.onFrame) ST.onFrame();
+    }
+    ST.resize = resize; resize(); window.addEventListener('resize', resize);
+    if (window.ResizeObserver) new ResizeObserver(resize).observe(view);
+    return ST;
+  }
+  // 위 정보창·아래 알림창 사이(화면 세로 약 56%)에 needV 높이, needW 폭이 들어오게
+  function fitCam(tx, ty, tz, needV, needW, dx, dy, dz) {
+    var a = ST.camera.aspect, d = Math.max(needV / 0.56 / 0.828, needW / (0.828 * a)), L = Math.sqrt(dx * dx + dy * dy + dz * dz);
+    ST.controls.target.set(tx, ty, tz); ST.camera.position.set(tx + dx / L * d, ty + dy / L * d, tz + dz / L * d); ST.controls.update();
+  }
+  function loop(step, place) {
+    (function anim() {
+      requestAnimationFrame(anim);
+      var dt = Math.min(ST.clock.getDelta(), 0.1), n = Math.ceil(dt / 0.01), i;
+      for (i = 0; i < n; i++) step(dt / n);
+      place(); ST.controls.update(); ST.renderer.render(ST.scene, ST.camera);
+    })();
+  }
+  function banner(kind, text) { var b = $('banner'); if (!kind) { b.style.display = 'none'; return; } b.className = kind === 'ok' ? 'okb' : ''; b.style.display = 'block'; b.textContent = (kind === 'ok' ? '✔ ' : '⚠ ') + text; }
+  function setNow(txt, cls, sub) { $('rNow').textContent = txt; $('rNow').className = 'v ' + cls; $('rNowS').textContent = sub || ''; }
+  function gauge(frac, color) { var g = $('hG'); g.style.width = Math.max(0, Math.min(100, frac * 100)) + '%'; g.style.background = color; }
+  var RS = 0.2, TR = 0.3, WD = 1.0;
+  var S = { mode: 'rail', rail: false, land: false, clut: true, state: 'idle', t: 0, x: 0, z: 0, y: 0, vy: 0, v: 0, spin: 0, y0: 0 };
+  var segs = [], topX = 0, H = 2.4;
+  function layout() {
+    segs = [];
+    if (S.mode === 'rail') { H = 2.4; segs.push({ f: 1, x0: 0, y0: 0, n: 12 }); }
+    else if (S.mode === 'land') { H = 6; if (S.land) { segs.push({ f: 1, x0: 0, y0: 0, n: 15 }); segs.push({ f: 0, x0: 4.5, x1: 5.7, y: 3 }); segs.push({ f: 1, x0: 5.7, y0: 3, n: 15 }); } else segs.push({ f: 1, x0: 0, y0: 0, n: 30 }); }
+    else { H = 3; segs.push({ f: 1, x0: 0, y0: 0, n: 15 }); }
+    segs.forEach(function (s) { if (s.f) { s.x1 = s.x0 + s.n * TR; s.y1 = s.y0 + s.n * RS; } });
+    topX = segs[segs.length - 1].x1;
+  }
+  function yAt(x) {
+    if (x <= 0) return 0; if (x >= topX) return H;
+    for (var i = 0; i < segs.length; i++) { var s = segs[i]; if (x >= s.x0 && x <= s.x1) return s.f ? s.y0 + Math.ceil((x - s.x0) / TR - 1e-6) * RS : s.y; }
+    return H;
+  }
+  function ySmooth(x) { if (x <= 0) return 0; if (x >= topX) return H; for (var i = 0; i < segs.length; i++) { var s = segs[i]; if (x >= s.x0 && x <= s.x1) return s.f ? s.y0 + (x - s.x0) / TR * RS + 0.1 : s.y; } return H; }
+  function onLanding(x) { for (var i = 0; i < segs.length; i++) { var s = segs[i]; if (!s.f && x >= s.x0 && x <= s.x1) return true; } return false; }
+  function hasRail(side) { return S.mode === 'rail' ? (side > 0 ? S.rail : false) : true; }
+
+  var world, man, P, pipe, bundle;
+  function railLine(a, b, z) {
+    var L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(L / 1.5)), i;
+    for (i = 0; i <= n; i++) { var x = a[0] + (b[0] - a[0]) * i / n, y = a[1] + (b[1] - a[1]) * i / n; world.add(setRod(rodMesh(0.022, M.steel), V3(x, y, z), V3(x, y + 0.9, z))); }
+    world.add(setRod(rodMesh(0.016, M.yel), V3(a[0], a[1] + 0.9, z), V3(b[0], b[1] + 0.9, z)));
+    world.add(setRod(rodMesh(0.016, M.yel), V3(a[0], a[1] + 0.45, z), V3(b[0], b[1] + 0.45, z)));
+  }
+  function build() {
+    layout();
+    if (world) { ST.scene.remove(world); world.traverse(function (o) { if (o.geometry) o.geometry.dispose(); }); }
+    world = new THREE.Group(); ST.scene.add(world);
+    var grate = mat(0x3A3F46, { metalness: 0.6, roughness: 0.5 });
+    segs.forEach(function (s) {
+      if (s.f) {
+        for (var i = 0; i < s.n; i++) world.add(box(TR + 0.02, 0.04, WD, grate, s.x0 + i * TR + TR / 2, s.y0 + (i + 1) * RS - 0.02, 0));
+        [-1, 1].forEach(function (k) { world.add(setRod(rodMesh(0.05, M.yel), V3(s.x0, s.y0, k * (WD / 2 + 0.04)), V3(s.x1, s.y1, k * (WD / 2 + 0.04)))); });
+        [-1, 1].forEach(function (k) { if (hasRail(k)) railLine([s.x0, s.y0 + RS], [s.x1, s.y1], k * (WD / 2 + 0.08)); });
+      } else {
+        world.add(box(s.x1 - s.x0, 0.08, WD, grate, (s.x0 + s.x1) / 2, s.y - 0.04, 0));
+        [[s.x0, -1], [s.x0, 1], [s.x1, -1], [s.x1, 1]].forEach(function (p) { world.add(setRod(rodMesh(0.05, M.steel), V3(p[0], 0, p[1] * 0.52), V3(p[0], s.y, p[1] * 0.52))); });
+        [-1, 1].forEach(function (k) { railLine([s.x0, s.y], [s.x1, s.y], k * (WD / 2 + 0.08)); });
+      }
+    });
+    world.add(box(2.4, 0.25, 3, M.concE, topX + 1.2, H - 0.125, 0));                    // 위층 슬래브
+    world.add(box(0.4, H - 0.25, 0.4, M.concE, topX + 2.1, (H - 0.25) / 2, -1.1));
+    if (S.mode === 'rail') world.add(box(topX + 0.2, H + 1.2, 0.25, M.conc, topX / 2 - 0.1, (H + 1.2) / 2, -WD / 2 - 0.3));   // 막힌 쪽 벽
+    bundle = null;
+    if (S.mode === 'clut' && S.clut) {
+      bundle = new THREE.Group(); world.add(bundle);
+      for (var r = 0; r < 3; r++) for (var c = 0; c < 4 - r; c++) bundle.add(setRod(rodMesh(0.05, mat(0xE8ECF0, { metalness: 0.3, roughness: 0.4, emissive: 0x202428 })), V3(0, 0.12 + r * 0.09, -0.08 + c * 0.1 + r * 0.05), V3(1.5, 1.12 + r * 0.09, -0.08 + c * 0.1 + r * 0.05)));
+      [0.25, 1.25].forEach(function (u) { bundle.add(box(0.05, 0.22, 0.34, M.ng, u, u * 0.667 + 0.15, 0.06)); });
+      bundle.position.set(1.55, 1.22, 0);
+    }
+    frame();
+  }
+  function frame() { if (ST.camera) fitCam(topX / 2 + 0.3, H * 0.45, 0.4, H + 2.0, topX + 2.6, 0.3, 0.32, 1.0); }
+
+  function update() {
+    $('cRail').hidden = S.mode !== 'rail'; $('cLand').hidden = S.mode !== 'land'; $('cClut').hidden = S.mode !== 'clut';
+    $('bGo').textContent = S.mode === 'rail' ? '▶ 파이프 들고 내려가기' : S.mode === 'land' ? '▶ 맨 위에서 발 헛디딤' : '▶ 자재 들고 올라가기';
+    $('tryNote').textContent = S.mode === 'rail' ? '작업자가 어깨에 비계 파이프를 메고 계단을 내려갑니다. 중간에서 한 발을 헛디딥니다.' : S.mode === 'land' ? '6m 계단 맨 위에서 발을 헛디뎌 뒤로 넘어집니다.' : '작업자가 상자를 들고 계단을 올라갑니다. 앞이 잘 안 보입니다.';
+    $('hH').textContent = fmt(H, 1);
+    $('hA').textContent = S.mode === 'rail' ? (S.rail ? '개방된 쪽 난간 있음' : '개방된 쪽 난간 없음') : S.mode === 'land' ? (S.land ? '3m마다 계단참' : '계단참 없음') : (S.clut ? '파이프 묶음 쌓아 둠' : '깨끗함');
+    var fall = S.mode === 'rail' ? 1.7 : S.mode === 'land' ? (S.land ? 3 : 6) : 1.1;
+    $('hBt').textContent = S.mode === 'rail' ? '헛디딘 곳 높이' : '굴러 떨어질 수 있는 높이';
+    $('hB').textContent = fmt(fall, 1) + ' m'; gauge(fall / 6, (S.mode === 'rail' ? !S.rail : S.mode === 'land' ? !S.land : S.clut) ? '#FF6369' : '#4CC38A');
+    $('rChk').innerHTML = S.mode === 'rail' ? ['높이 1m 이상 계단 개방된 측면 안전난간 (제30조)' + badge(S.rail), '폭 1m 이상 (제27조 ①)' + badge(true)].join('<br>') :
+      S.mode === 'land' ? ['3m 이내마다 계단참 1.2m 이상 (제28조)' + badge(S.land), '개방된 측면 안전난간 (제30조)' + badge(true)].join('<br>') :
+      ['계단에 손잡이 외 물건을 쌓아 두지 않음 (제27조 ②)' + badge(!S.clut), '개방된 측면 안전난간 (제30조)' + badge(true)].join('<br>');
+    refresh();
+  }
+  function refresh() {
+    var st = S.state;
+    if (st === 'ground' || st === 'stop') {
+      var d = Math.max(0, S.y0 - (st === 'ground' ? 0 : S.y));
+      if (S.mode === 'rail') { setNow('계단 옆으로 추락', 'ng', '헛디딘 몸이 뚫린 쪽으로 쏠렸는데 막아 줄 난간이 없어, 파이프와 함께 ' + fmt(S.y0, 1) + 'm 아래 바닥으로 떨어졌습니다.'); banner('ng', '계단 옆으로 추락 — 높이 ' + fmt(S.y0, 1) + 'm'); }
+      else if (S.mode === 'land' && !S.land) { setNow('바닥까지 굴러 떨어짐', 'ng', '멈출 평평한 곳이 없어 6m 계단 끝까지 굴렀습니다. 굴러 떨어진 높이 ' + fmt(d, 1) + 'm.'); banner('ng', '계단참 없음 — 6m를 끝까지 구름'); }
+      else if (S.mode === 'land') { setNow('계단참에서 멈춤', 'ok', '3m 아래 계단참에서 몸이 멈췄습니다. 굴러 떨어진 높이 ' + fmt(d, 1) + 'm로 절반이 됐습니다(다칠 수는 있음).'); banner('ok', '계단참에서 멈춤 — 굴러 떨어진 높이 ' + fmt(d, 1) + 'm'); }
+      else { setNow('걸려 넘어져 굴러 떨어짐', 'ng', '계단에 쌓아 둔 파이프 묶음에 발이 걸려 뒤로 넘어졌고, ' + fmt(d, 1) + 'm 아래 바닥까지 굴렀습니다.'); banner('ng', '쌓아 둔 자재에 걸려 넘어짐 — ' + fmt(d, 1) + 'm 구름'); }
+    } else if (st === 'held') { setNow('난간이 막아 줌', 'ok', '헛디뎌 쏠린 몸을 안전난간이 막아 계단 위에 머물렀습니다.'); banner('ok', '난간이 막아 줌'); }
+    else if (st === 'done') { setNow('무사히 올라감', 'ok', '계단에 걸릴 것이 없어 끝까지 올라갔습니다.'); banner('ok', '깨끗한 계단 — 이상 없음'); }
+    else if (st === 'run' || st === 'tumble' || st === 'fall') { setNow(st === 'run' ? '이동 중' : '넘어지는 중', st === 'run' ? 'warn' : 'ng'); banner(null); }
+    else { setNow('대기 중', 'ok', '「' + $('bGo').textContent + '」를 눌러 보세요.'); banner(null); }
+  }
+  function setState(s) { S.state = s; refresh(); }
+
+  function step(dt) {
+    var st = S.state;
+    if (st === 'run') {
+      S.t += dt;
+      if (S.mode === 'rail') {
+        S.x -= 0.75 * dt; S.y = ySmooth(S.x);
+        if (S.x <= 2.4) { S.y0 = S.y; setState('fall'); S.vy = 0; }
+      } else if (S.mode === 'land') {
+        if (S.t > 0.6) { S.y0 = S.y; S.v = 0.5; setState('tumble'); }
+      } else {
+        S.x += 1.0 * dt; S.y = ySmooth(S.x);
+        if (S.clut && S.x >= 1.45) { S.y0 = S.y; S.v = 0.3; setState('tumble'); }
+        if (S.x >= topX + 0.6) { S.x = topX + 0.6; setState('done'); }
+      }
+    } else if (st === 'fall') {
+      S.t += dt;
+      if (S.rail) { S.z = Math.min(0.28, S.z + 1.5 * dt); S.spin = Math.min(0.35, S.spin + dt); if (S.z >= 0.28) setState('held'); return; }
+      S.z = Math.min(1.25, S.z + 1.8 * dt); S.spin = Math.min(1.5, S.spin + 2.4 * dt);
+      if (S.z > 0.55) { S.vy += G * dt; S.y = Math.max(0, S.y - S.vy * dt); if (S.y <= 0) setState('ground'); }
+    } else if (st === 'tumble') {
+      S.v = Math.min(5, S.v + 3.2 * dt); S.x -= S.v * dt * 0.83; S.spin += S.v * dt * 1.6;
+      S.y = ySmooth(S.x);
+      if (onLanding(S.x) && S.x < segs[1].x1 - 0.5) { S.x = (segs[1].x0 + segs[1].x1) / 2; S.y = segs[1].y; setState('stop'); }
+      else if (S.x <= -0.7) { S.x = -0.7; S.y = 0; setState('ground'); }
+    }
+  }
+  function place() {
+    var st = S.state, face = S.mode === 'clut' ? Math.PI / 2 : -Math.PI / 2;
+    man.position.set(S.x, S.y, S.z); man.rotation.set(0, face, 0);
+    standPose(P);
+    if (st === 'run') walkPose(P, S.t, 0.35);
+    if (st === 'ground' || st === 'stop') { lyingPose(P); man.rotation.set(0, face + Math.PI / 2, 0); man.position.y = S.y; }
+    else if (st === 'tumble') { P.b.rotation.x = S.mode === 'clut' ? -S.spin : -S.spin; P.b.position.y = 0.4; P.aL.rotation.x = P.aR.rotation.x = -2.4; }
+    else if (st === 'fall' || st === 'held') { man.rotation.z = -S.spin; P.aL.rotation.x = -2.2; P.lR.rotation.x = 0.6; }
+    // 들고 있는 물건
+    if (S.mode === 'rail') {
+      pipe.visible = true;
+      if (st === 'ground') setRod(pipe, V3(0.6, 0.05, 1.5), V3(3.0, 0.05, 1.0));
+      else { var y = S.y + 1.45; setRod(pipe, V3(S.x - 1.2, y, S.z + 0.18), V3(S.x + 1.2, y + 0.05, S.z + 0.18)); }
+    } else pipe.visible = false;
+  }
+  function reset() {
+    layout();
+    S.state = 'idle'; S.t = 0; S.z = 0; S.vy = 0; S.v = 0; S.spin = 0;
+    S.x = S.mode === 'rail' ? topX + 0.5 : S.mode === 'land' ? topX - 0.15 : -1.0; S.y = ySmooth(S.x); S.y0 = S.y;
+    update();
+  }
+  function bind() {
+    $('expIn').onchange = function () { S.mode = ['rail', 'land', 'clut'].indexOf(this.value) >= 0 ? this.value : 'rail'; build(); reset(); };
+    $('railIn').onchange = function () { S.rail = this.value === '1'; build(); reset(); };
+    $('landIn').onchange = function () { S.land = this.value === '1'; build(); reset(); };
+    $('clutIn').onchange = function () { S.clut = this.value === '0'; build(); reset(); };
+    $('bGo').onclick = function () { reset(); setState('run'); };
+    $('bReset').onclick = function () { $('railIn').value = '0'; $('landIn').value = '0'; $('clutIn').value = '0'; S.rail = false; S.land = false; S.clut = true; build(); reset(); };
+  }
+  stage(frame);
+  P = person(); man = P.g; ST.scene.add(man);
+  pipe = rodMesh(0.024, M.steel); ST.scene.add(pipe);
+  build(); bind(); reset(); loop(step, place);
+  window.GPSim = { S: S };
+
+})();
+</script>
+<script>
+/* 쇼츠 영상과 같은 조건으로 열기: 주소 끝 #이름. #이름&play 는 녹화용 자동 재생 — 2026-12 */
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function set(id, v, ev) { var e = $(id); if (!e) return; e.value = String(v); e.dispatchEvent(new Event(ev || 'change')); }
+  function click(id) { var e = $(id); if (e) e.click(); }
+  function toast(t) {
+    var d = document.createElement('div');
+    d.setAttribute('role', 'status');
+    d.style.cssText = 'position:fixed;left:12px;right:12px;top:70px;margin:0 auto;width:max-content;max-width:min(560px,calc(100vw - 24px));z-index:9999;background:#1B1B1B;color:#fff;border:2px solid #F2B705;border-radius:12px;padding:12px 16px;font:600 14px/1.5 Pretendard,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.5);cursor:pointer';
+    d.innerHTML = '🎬 ' + t + ' <span style="color:#8a8f96;font-weight:500">(눌러서 닫기)</span>';
+    d.onclick = function () { d.remove(); };
+    document.body.appendChild(d); setTimeout(function () { if (d.parentNode) d.remove(); }, 9000);
+  }
+  var P = {
+    stairrail: { msg: '영상과 같은 조건: <b>높이 2.4m 가설계단 · 개방된 쪽 난간 없음 · 비계 파이프를 메고 내려감</b>. 「▶ 파이프 들고 내려가기」를 눌러 보세요. (안전난간 설치로 바꿔 비교해 보세요)',
+      run: function (set, click) { click('bReset'); set('expIn', 'rail'); set('railIn', '0'); } },
+    stairland: { msg: '영상과 같은 조건: <b>높이 6m 가설계단 · 계단참 없이 한 번에 이음</b>. 「▶ 맨 위에서 발 헛디딤」을 눌러 보세요. (3m마다 계단참으로 바꿔 비교해 보세요)',
+      run: function (set, click) { click('bReset'); set('expIn', 'land'); set('landIn', '0'); } },
+    stairclut: { msg: '영상과 같은 조건: <b>높이 3m 가설계단 · 계단에 파이프 묶음을 쌓아 둠</b>. 「▶ 자재 들고 올라가기」를 눌러 보세요. (치움으로 바꿔 비교해 보세요)',
+      run: function (set, click) { click('bReset'); set('expIn', 'clut'); set('clutIn', '0'); } }
+  };
+  function autoPlay(p) {
+    var m = (p.msg || '').match(/「([^」]+)」[^「]*눌러/); if (!m) return;
+    var want = m[1].replace(/[▶⏸↺\s]/g, ''), bs = document.querySelectorAll('button'), i;
+    for (i = 0; i < bs.length; i++) if ((bs[i].textContent || '').replace(/[▶⏸↺\s]/g, '').indexOf(want) === 0) { setTimeout(function (b) { b.click(); }.bind(null, bs[i]), 900); return; }
+  }
+  function go() {
+    var raw = decodeURIComponent((window.GP_HASH0 || location.hash || '').replace('#', '')); window.GP_HASH0 = '';
+    var parts = raw.split('&'), h = parts[0], play = parts.indexOf('play') > 0;
+    var p = P[h]; if (!p) return;
+    try { p.run(set, click); if (play) autoPlay(p); else toast(p.msg); } catch (e) { console.error(e); }
+  }
+  if (document.readyState === 'complete') setTimeout(go, 300); else window.addEventListener('load', function () { setTimeout(go, 300); });
+  window.addEventListener('hashchange', go);
+  window.GPPresets = P;
+})();
+</script>
+<script>(function(){var y=new Date().getFullYear();document.querySelectorAll('.gp-year').forEach(function(e){e.textContent=y});})();</script>
+</body>
+</html>
