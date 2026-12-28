@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>달비계 추락 시뮬레이터 | 가설파트너</title>
-<meta name="description" content="낙하물 방지망을 짧게 내밀거나, 10m보다 넓은 간격으로 치거나, 수평으로 치면 떨어진 물체가 어떻게 되는지 3D로 보는 안전교육 시뮬레이터. 산업안전보건기준에 관한 규칙 제14조 제3항 기준.">
+<title>낙하물방지망 시뮬레이터 | 가설파트너</title>
+<meta name="description" content="낙하물방지망의 내민 길이(벽면에서 2m 이상)와 설치 간격(높이 10m 이내마다)이 왜 필요한지 3D로 보는 안전교육 시뮬레이터. 튕겨 나온 물건을 망이 받는지, 벗어나는지 체험.">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="gp-sim-quality.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -46,9 +46,7 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
 .hcard{background:rgba(0,0,0,.72);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 14px;min-width:220px}
 .hcard .t{font-size:12px;color:#BBBBBB}
 .hcard .n{font-size:22px;font-weight:800;color:#FFFFFF}
-.gauge{height:10px;border-radius:6px;background:#333333;overflow:hidden;margin-top:6px}
-.gauge i{display:block;height:100%;width:0;background:#4CC38A;transition:width .15s,background .15s}
-#banner{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);background:rgba(0,0,0,.8);border:1px solid #FF6369;color:#FFFFFF;border-radius:12px;padding:12px 18px;font-weight:800;font-size:16px;display:none;text-align:center;max-width:92%;pointer-events:none}
+#banner{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);background:rgba(0,0,0,.8);border:1px solid #FF6369;color:#FFFFFF;border-radius:12px;padding:12px 18px;font-weight:800;font-size:16px;display:none;text-align:center;width:max-content;max-width:92%;pointer-events:none}
 #banner.okb{border-color:#4CC38A}
 #hint{position:absolute;right:14px;bottom:14px;font-size:12px;color:#999999;background:rgba(0,0,0,.5);padding:6px 10px;border-radius:8px;pointer-events:none}
 @media(max-width:800px){
@@ -67,9 +65,9 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="가설파트너">
-<meta property="og:title" content="달비계 추락 시뮬레이터 | 가설파트너">
-<meta property="og:description" content="낙하물 방지망을 짧게 내밀거나, 10m보다 넓은 간격으로 치거나, 수평으로 치면 떨어진 물체가 어떻게 되는지 3D로 보는 안전교육 시뮬레이터. 산업안전보건기준에 관한 규칙 제14조 제3항 기준.">
-<meta property="og:url" content="https://gaseolpartner.github.io/gaseol-simulator/suspended-scaffold-simulator.html">
+<meta property="og:title" content="낙하물방지망 시뮬레이터 | 가설파트너">
+<meta property="og:description" content="낙하물방지망의 내민 길이(벽면에서 2m 이상)와 설치 간격(높이 10m 이내마다)이 왜 필요한지 3D로 보는 안전교육 시뮬레이터. 튕겨 나온 물건을 망이 받는지, 벗어나는지 체험.">
+<meta property="og:url" content="https://gaseolpartner.github.io/gaseol-simulator/debris-net-simulator.html">
 <meta property="og:image" content="https://gaseolpartner.github.io/gaseol-simulator/icons/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -79,72 +77,85 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
 
 </head>
 <body>
-<div class="gp-topbar gp-topbar-3d"><div class="gp-topbar-inner"><div class="gp-tb-left"><a class="gp-logo gp-logo-mini" href="index.html" aria-label="가설파트너"><span class="gp-li"></span><span class="gp-lt"><b>가설파트너</b><small>GASEOL PARTNER</small></span></a><a class="gp-back" href="index.html">← 시뮬레이터 목록</a><span class="gp-tb-title gp-hide-m">달비계 추락 시뮬레이터</span></div><div class="gp-tb-left"><a class="gp-hide-m" href="https://gaseolpartner.com"><span class="dot"></span>가설파트너 홈페이지 ↗</a><span class="gp-copy gp-hide-m">ⓒ Gaseolpartner.</span></div></div></div>
+<div class="gp-topbar gp-topbar-3d"><div class="gp-topbar-inner"><div class="gp-tb-left"><a class="gp-logo gp-logo-mini" href="index.html" aria-label="가설파트너"><span class="gp-li"></span><span class="gp-lt"><b>가설파트너</b><small>GASEOL PARTNER</small></span></a><a class="gp-back" href="index.html">← 시뮬레이터 목록</a><span class="gp-tb-title gp-hide-m">낙하물방지망 시뮬레이터</span></div><div class="gp-tb-left"><a class="gp-hide-m" href="https://gaseolpartner.com"><span class="dot"></span>가설파트너 홈페이지 ↗</a><span class="gp-copy gp-hide-m">ⓒ Gaseolpartner.</span></div></div></div>
 
 <div id="app">
   <div id="view">
     <div id="hud">
-      <div class="hcard"><div class="t">외벽 작업 높이 <span id="hH">19</span>m · 벽돌 2.5kg</div><div class="n" id="hA">-</div><div class="t" id="hA2">-</div></div>
-      <div class="hcard"><div class="t">망 높이에서 벽돌이 벽과 떨어진 거리 / 망 끝</div><div class="n" id="hB">-</div><div class="gauge"><i id="hG"></i></div></div>
+      <div class="hcard"><div class="t" id="hXt">벽면에서 날아간 거리</div><div class="n" id="hX">1.71 m</div><div class="t" id="hX2">10m 떨어지는 동안 · 1.43초</div></div>
+      <div class="hcard"><div class="t" id="hTipT">망 끝까지 거리 (내민 2.0m)</div><div class="n" id="hTip">1.81 m</div><div class="t" id="hRes">망이 받습니다</div></div>
     </div>
     <div id="banner"></div>
     <div id="hint">마우스 끌기: 돌리기 · 휠: 확대</div>
   </div>
   <aside id="panel">
-    <h1>낙하물 방지망 시뮬레이터</h1>
-    <p class="lead">외벽 작업 중 발판에서 차여 나간 벽돌은 똑바로 떨어지지 않고 벽에서 조금씩 멀어지며 떨어집니다. 높이 떨어질수록 더 멀리 나가므로, 방지망은 충분히 내밀고, 촘촘한 간격으로, 바깥을 들어 올려 쳐야 받아 냅니다.</p>
-
-    <div class="sec">
-      <h2>체험 선택</h2>
-      <div class="row"><select id="expIn" aria-label="체험 선택" style="width:100%">
-        <option value="short" selected>① 방지망을 짧게 내밀면?</option>
-        <option value="gap">② 방지망을 아래층에만 치면? (간격)</option>
-        <option value="angle">③ 방지망을 수평으로 치면? (각도)</option></select></div>
-    </div>
+    <h1>낙하물방지망 시뮬레이터</h1>
+    <p class="lead">위에서 떨어진 물건은 벽에 부딪혀 바깥으로 튕겨 나옵니다. 망을 얼마나 내밀고, 몇 m마다 달아야 받아 낼 수 있는지 직접 확인해 보세요.</p>
 
     <div class="sec">
       <h2>① 해 보기</h2>
       <div class="btns">
-        <button class="btn" id="bGo" type="button">▶ 벽돌이 떨어짐</button>
+        <button class="btn" id="bDrop" type="button">▶ 물건 떨어뜨리기</button>
         <button class="btn line" id="bReset" type="button">↺ 처음으로</button>
       </div>
-      <p class="note">외벽 발판에서 벽돌 한 장이 발에 차여 초속 1.2m로 벽 바깥쪽을 향해 떨어집니다(가정). 아래 통로에는 작업자가 지나가고 있습니다.</p>
+      <p class="note">물건은 건물 맨 위(높이 30m)에서 튕겨 나와, 바로 아래 망까지 설치 간격만큼 떨어집니다(가장 불리한 경우). 잘 보이도록 물건은 실제보다 크게 그렸습니다.</p>
     </div>
 
     <div class="sec">
       <h2>② 조건</h2>
-      <div id="cShort">
-        <div class="row"><label for="lenIn">벽에서 내민 길이</label><select id="lenIn">
-          <option value="1" selected>1m</option><option value="2">2m (기준)</option></select></div>
-      </div>
-      <div id="cGap" hidden>
-        <div class="row"><label for="gapIn">설치 높이</label><select id="gapIn">
-          <option value="one" selected>3m 한 단만 (작업 높이 21m)</option><option value="two">3m + 13m (10m 이내마다)</option></select></div>
-      </div>
-      <div id="cAngle" hidden>
-        <div class="row"><label for="angIn">수평면과의 각도</label><select id="angIn">
-          <option value="0" selected>0° (수평)</option><option value="25">25° (바깥을 들어 올림)</option></select></div>
-      </div>
+      <div class="row"><label for="reachIn">내민 길이 (벽면에서)</label><select id="reachIn">
+        <option value="1.0">1.0m</option><option value="1.5">1.5m</option><option value="2.0" selected>2.0m</option><option value="3.0">3.0m</option></select></div>
+      <div class="row"><label for="gapIn">설치 간격 (높이)</label><select id="gapIn">
+        <option value="10" selected>10m마다</option><option value="20">20m마다 (한 단 건너뜀)</option></select></div>
+      <div class="row"><label for="angIn">망 각도 (수평면에서)</label><select id="angIn">
+        <option value="20">20도</option><option value="25" selected>25도</option><option value="30">30도</option><option value="45">45도 (기준 밖 · 비교용)</option></select></div>
+      <div class="row"><label for="objIn">떨어지는 물건 (가정)</label><select id="objIn">
+        <option value="bolt">볼트 0.1kg</option><option value="clamp" selected>강관 클램프 1kg</option><option value="brick">벽돌 2kg</option><option value="sbolt">작은 볼트 (지름 1.2cm) 0.05kg</option></select></div>
+      <div class="slider"><div class="top"><span>벽에서 튕겨 나오는 속도 (가정)</span><b id="vLbl">1.2 m/s</b></div><input type="range" id="vIn" min="0.2" max="3" step="0.1" value="1.2"></div>
+      <div class="row"><label for="wgIn">망과 비계 사이 틈</label><select id="wgIn">
+        <option value="0" selected>붙여 설치 (틈 없음)</option><option value="25">25cm (기준 한계)</option><option value="50">50cm (기준 밖)</option></select></div>
+      <div class="row"><label for="jtIn">옆 망과 이음</label><select id="jtIn">
+        <option value="lap" selected>15cm 이상 겹침</option><option value="open">겹치지 않음 (30cm 벌어짐)</option></select></div>
+      <div class="row"><label for="lowIn">맨 아래 단 (출입구 위)</label><select id="lowIn">
+        <option value="net" selected>낙하물 방지망 (그물코 20mm)</option><option value="shelf">방호 선반 (틈 없는 판)</option></select></div>
+      <p class="note">맨 아래 단 아래에는 사람이 드나드는 출입구가 있다고 봅니다. 그물코(20mm)보다 작은 물건은 끝부터 떨어지면 그물코를 빠져나갈 수 있다고 본 교육용 가정입니다(지금은 「작은 볼트」만 해당).</p>
     </div>
 
     <div class="sec">
       <h2>③ 결과</h2>
-      <div class="res"><div class="k">기준 확인 (제14조 제3항)</div><div class="s" id="rChk"></div></div>
+      <div class="res"><div class="k" id="rTk">망까지 떨어지는 시간 (높이 10m)</div><div class="v" id="rT">-</div><div class="s">시간 = √(2 × 떨어지는 높이 ÷ 9.81)</div></div>
+      <div class="res"><div class="k">그동안 벽면에서 날아간 거리 (속도 × 시간)</div><div class="v" id="rX">-</div><div class="s" id="rXS"></div></div>
+      <div class="res"><div class="k">망 끝까지 수평 거리 (내민 길이 × cos 각도)</div><div class="v" id="rTip">-</div><div class="s" id="rTipS"></div></div>
+      <div class="res"><div class="k">기준 확인</div><div class="s" id="rStd"></div></div>
+      <div class="res"><div class="k">망을 벗어나 땅까지 떨어지면 (높이 30m)</div><div class="v" id="rG">-</div><div class="s" id="rGS"></div></div>
       <div class="res"><div class="k">지금 상태</div><div class="v" id="rNow">-</div><div class="s" id="rNowS"></div></div>
     </div>
 
     <div class="sec">
+      <h2>④ 높은 곳에서 자재 버리기</h2>
+      <div class="row"><label for="dumpIn">버리는 방법 (높이 30m)</label><select id="dumpIn">
+        <option value="chute" selected>투하설비로 내림 (아래 울타리 안 수거함)</option><option value="throw">그냥 바깥으로 던짐</option></select></div>
+      <div class="btns"><button class="btn line" id="bDump" type="button">▶ 자재 버리기</button></div>
+      <div class="res"><div class="k">떨어지는 곳</div><div class="v" id="rDump">-</div><div class="s" id="rDumpS"></div></div>
+      <p class="note">외부 비계 맨 위 발판(높이 30m)에서 남은 각재 토막(2kg, 가정)을 버리는 경우입니다. 던지는 속도 초속 3m(바깥쪽으로 수평)는 가정이고, 공기저항·회전은 무시했습니다. 투하설비(위가 넓은 통)는 아래 수거함까지 이어지고, 수거함 둘레에 울타리와 출입 금지 표지판을 둔다고 봅니다. 투하설비 안에서 내려가는 모습은 화면용입니다.</p>
+    </div>
+
+    <div class="sec">
       <h2>기준</h2>
-      <p class="note">산업안전보건기준에 관한 규칙 제14조(낙하물에 의한 위험의 방지) ② 작업으로 인하여 물체가 떨어지거나 날아올 위험이 있는 경우 낙하물 방지망, 수직보호망 또는 방호선반의 설치, 출입금지구역의 설정, 보호구의 착용 등 위험을 방지하기 위하여 필요한 조치를 하여야 한다. ③ 낙하물 방지망 또는 방호선반을 설치하는 경우: 1. 높이 10미터 이내마다 설치하고, 내민 길이는 벽면으로부터 2미터 이상으로 할 것 2. 수평면과의 각도는 20도 이상 30도 이하를 유지할 것.</p>
-      <p class="note">교육용 단순화(모두 가정): 벽돌은 공기 저항 없이 초속 1.2m로 벽 바깥쪽을 향해 떨어짐. 수평 망에 떨어지면 튕겨 오르고(초속 2.5m), 바깥을 들어 올린 망에 떨어지면 벽 쪽으로 굴러 모인다고 둠. 실제 결과는 물체 모양·망 처짐에 따라 다릅니다.</p>
-      <p class="note">교육용 시뮬레이션입니다. 실제 현장은 작업계획서와 안전 기준을 따르세요.</p>
+      <p class="note">산업안전보건기준에 관한 규칙 제14조(낙하물에 의한 위험의 방지) 제3항 — 낙하물 방지망 또는 방호선반을 설치하는 경우: ① 높이 10미터 이내마다 설치하고, 내민 길이는 벽면으로부터 2미터 이상으로 할 것 ② 수평면과의 각도는 20도 이상 30도 이하를 유지할 것.</p>
+      <p class="note">KCS 21 70 15(낙하물재해 방지시설) 3.1 — (3) 낙하물 방지망과 비계 또는 구조체와의 간격은 250mm 이하, (5) 낙하물 방지망의 이음은 150mm 이상의 겹침을 두어 망과 망 사이에 틈이 없도록. (2026-11-19 추가: 「망과 비계 사이 틈」「옆 망과 이음」 — 물건이 그 틈 위로 떨어지면 망에 닿지 않고 빠진다고 본 교육용 단순화. 이음이 벌어진 경우 물건은 이음 바로 위로 떨어진다고 가정)</p>
+      <p class="note">같은 조 제2항 — 물체가 떨어지거나 날아올 위험이 있으면 낙하물 방지망·수직보호망·방호선반 설치, 출입금지구역 설정, 보호구 착용 등 필요한 조치를 해야 합니다.</p>
+      <p class="note">KCS 21 70 15 — 2.1 (1) 낙하물 방지망은 그물코 크기가 20mm 이하, 3.2 (2) 근로자, 보행자 및 차량 등의 통행이 빈번한 곳의 첫 단은 낙하물 방지망 대신에 방호 선반을 설치, (3) 방호 선반은 틈새가 없어야 합니다. (2026-11-26 추가: 「맨 아래 단 (출입구 위)」「작은 볼트」 — 그물코보다 작은 물건이 그물코를 빠져나간다고 본 것은 교육용 가정이며, 실제로는 떨어지는 자세에 따라 걸리기도 합니다. 방호 선반은 틈 없는 판으로 그렸고 강도는 다루지 않습니다)</p>
+      <p class="note">교육용 단순화: 건물 높이 30m, 물건 무게(볼트 0.1kg·클램프 1kg·벽돌 2kg), 튕겨 나오는 속도(0.5~3.0m/s), 아래 사람 위치(벽면에서 4.5m)는 모두 가정한 예시 값입니다. 물건은 맨 위에서 벽면 위치를 수평으로 떠난다고 보았고 공기저항·바람·회전은 무시했습니다(시간 = √(2×높이÷9.81), 날아간 거리 = 속도×시간, 땅에 닿는 속도 = √(2×9.81×30), 에너지 = 무게×9.81×30). 떨어지는 높이는 망 끝 높이까지(= 설치 간격)로 보았고, 망 안쪽이 끝보다 낮아 조금 더 떨어지는 것은 무시했습니다. 화면에서는 외벽에 붙은 비계의 바깥면을 벽면 위치로 보고 내민 길이를 쟀습니다. 망의 강도·처짐은 다루지 않고, 그물코 크기는 「작은 볼트」를 고른 경우에만 다룹니다(지름이 그물코 20mm보다 작으면 빠진다고 본 가정).</p>
+      <p class="note">산업안전보건기준에 관한 규칙 제15조(투하설비 등) — 높이가 3미터 이상인 장소로부터 물체를 투하하는 경우 적당한 투하설비를 설치하거나 감시인을 배치하는 등 위험을 방지하기 위하여 필요한 조치를 해야 합니다. KCS 21 70 15 3.4 — (1) 물체의 비산 등을 방지하기 위하여 적당한 투하설비, (2) 투하설비와 구조물의 연결은 분리되지 않도록 견고하게, (4) 투하설비 최하부에는 표지판 및 울타리를 설치하여 관계자 이외의 출입을 금지. (2026-12-08 추가: 「④ 높은 곳에서 자재 버리기」 — 각재 무게·던지는 속도·지나는 작업자 위치는 가정, 낙하물 방지망은 내민 끝 안쪽에 떨어지는 물건만 받는다고 본 교육용 단순화)</p>
+      <p class="note">교육용 시뮬레이션입니다. 실제 설치는 안전인증 제품과 작업계획서를 따르세요.</p>
     </div>
 
     <div class="sec links">
       <h2>더 알아보기</h2>
       <a href="quiz.html">✅ 체험 확인 퀴즈 5문항 · 확인서 받기 →</a>
-      <a href="fall-net-simulator.html">추락방호망 시뮬레이터 →</a>
-      <a href="guardrail-simulator.html">안전난간 시뮬레이터 (발끝막이판) →</a>
+      <a href="guardrail-simulator.html">안전난간 추락 시뮬레이터 →</a>
+      <a href="wind-simulator.html">비계 바람 시뮬레이터 →</a>
     </div>
   </aside>
 </div>
@@ -153,32 +164,69 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var G = 9.81, UP = new THREE.Vector3(0, 1, 0), _d = new THREE.Vector3();
+  var G = 9.81, HB = 30, WALLX = -1.0, MANX = 4.5, PRE = 0.4, ZB = 5, ZN = 4, DOT = 0.07, NU = 8, NZ = 10;
+  var OBJ = { bolt: { kg: 0.1, name: '볼트', r: 0.3 }, clamp: { kg: 1, name: '강관 클램프', r: 0.3 }, brick: { kg: 2, name: '벽돌', r: 0.24 }, sbolt: { kg: 0.05, name: '작은 볼트', r: 0.3, small: true } };
+  var MESH = 2.0;   // 그물코 크기 cm (KCS 21 70 15 2.1 (1) 20mm 이하)
+  var TV = 3.0, DKG = 2, CHX = 0.7, CHZ = -(ZN + 0.9);   // ④ 자재 버리기: 던지는 속도(가정)·각재 토막 무게(가정)·투하설비 위치 (2026-12-08)
+  var S = { reach: 2, gap: 10, ang: 25, obj: 'clamp', v: 1.2, wg: 0, jt: 'lap', low: 'net', mode: 'fall', dump: 'chute', state: 'idle', t: 0, ts: 0, sag: 0, nDot: 0, p: { x: 0, y: HB, r: 0, z: 0 } };
+
+  function rad() { return S.ang * Math.PI / 180; }
+  function kg() { return OBJ[S.obj].kg; }
+  function small() { return !!OBJ[S.obj].small; }                  // 그물코(20mm)보다 작은 물건
+  function yLow() { var y = HB - S.gap; while (y - S.gap > 0.5) y -= S.gap; return y; }   // 맨 아래 단(출입구 위) 높이
+  function shelfCatch() { return small() && S.low === 'shelf'; }   // 위 망은 빠지고 맨 아래 방호 선반이 받는 경우
+  function D() { return shelfCatch() ? HB - yLow() : S.gap; }     // 받는 단까지 떨어지는 높이(m)
+  function tFall() { return Math.sqrt(2 * D() / G); }            // 망 높이까지 떨어지는 시간(초)
+  function xFly() { return S.v * tFall(); }                        // 그동안 벽면에서 날아간 거리(m)
+  function tipX() { return S.reach * Math.cos(rad()); }            // 망 끝의 수평 거리(m)
+  function hole() { // 망에 닿지 않고 빠지는 이유: 'tip'(망 끝 밖) | 'wall'(망과 비계 사이 틈) | 'joint'(이음 틈) | ''
+    var x = xFly();
+    if (x > tipX() + 1e-9) return 'tip';
+    if (x < S.wg / 100 - 1e-9) return 'wall';
+    if (S.jt === 'open' && !shelfCatch()) return 'joint';
+    if (small() && S.low !== 'shelf') return 'mesh';
+    return '';
+  }
+  function caught() { return !hole(); }
+  var WHY = { tip: '망 끝을 벗어납니다', wall: '망과 비계 사이 틈으로 빠집니다', joint: '망 이음 틈으로 빠집니다', mesh: '그물코(20mm)보다 작아 망을 빠져나갑니다' };
+  function netY() { return HB - D(); }                           // 받는 망의 끝 높이(m)
+  function tGround() { return Math.sqrt(2 * HB / G); }
+  function xGround() { return S.v * tGround(); }
+  function vGround() { return Math.sqrt(2 * G * HB); }
+  function energy() { return kg() * G * HB; }
+  function wx0() { return S.wg / 100; }
+  function surfY(x) { return netY() - (tipX() - x) * Math.tan(rad()); }   // 받는 망 윗면 높이
+  // ④ 자재 버리기 (제15조·KCS 21 70 15 3.4): 높이 30m에서 바깥으로 초속 3m(가정)로 던지면 망 끝보다 멀리 날아가 땅으로
+  function dumpT() { return Math.sqrt(2 * HB / G); }                       // 땅까지 떨어지는 시간
+  function dumpNetX() { return TV * Math.sqrt(2 * S.gap / G); }            // 바로 아래 망 높이에서 벽면과의 거리
+  function dumpX() { return TV * dumpT(); }                                 // 던진 자재가 땅에 닿는 곳 (벽면에서)
+  function dumpV() { return Math.sqrt(TV * TV + 2 * G * HB); }              // 땅에 닿는 속도 (던진 속도 포함)
+  function dumpE() { return 0.5 * DKG * dumpV() * dumpV(); }
+  function dumpSafe() { return S.dump === 'chute'; }
+  function tCatch() { // 기울어진 망 윗면에 닿는 시각 (화면용)
+    var b = S.v * Math.tan(rad());
+    return (-b + Math.sqrt(b * b + 2 * G * (D() + S.reach * Math.sin(rad())))) / G;
+  }
+
+  // ---------- 3D ----------
+  var man2, man3, scene, camera, renderer, controls, clock, world, thing, halo, ring, dots = [], nets = [], M = {};
+  var UP = new THREE.Vector3(0, 1, 0), _d = new THREE.Vector3();
   function V3(x, y, z) { return new THREE.Vector3(x, y, z); }
   function mat(c, o) { return new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.6, metalness: 0.2 }, o || {})); }
-  function rodMesh(r, m) { return new THREE.Mesh(new THREE.CylinderGeometry(r, r, 1, 10), m); }
-  function setRod(o, a, b) {
+  function rod(a, b, r, m) {
     _d.subVectors(b, a); var L = _d.length() || 1e-4;
+    var o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 1, 10), m);
     o.position.copy(a).addScaledVector(_d, 0.5); o.scale.set(1, L, 1); o.quaternion.setFromUnitVectors(UP, _d.clone().multiplyScalar(1 / L)); return o;
   }
   function box(w, h, d, m, x, y, z) { var o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); return o; }
-  function fmt(n, d) { return n.toLocaleString('ko-KR', { minimumFractionDigits: d, maximumFractionDigits: d }); }
-  function badge(ok) { return ' <span class="badge ' + (ok ? 'ok">OK' : 'ng">NG') + '</span>'; }
-  function stripeTex() { // 노랑·검정 사선 (위험 표시)
-    var c = document.createElement('canvas'); c.width = c.height = 64; var x = c.getContext('2d'), i;
-    x.fillStyle = '#F2B705'; x.fillRect(0, 0, 64, 64); x.fillStyle = '#1B1B1B';
-    for (i = -64; i < 128; i += 32) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 16, 0); x.lineTo(i + 16 - 64, 64); x.lineTo(i - 64, 64); x.closePath(); x.fill(); }
-    var t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+  function label(txt, x, y, z, h, col) {
+    var c = document.createElement('canvas'); c.width = 512; c.height = 96;
+    var g = c.getContext('2d'); g.font = '800 58px Pretendard, "Malgun Gothic", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.lineWidth = 10; g.strokeStyle = 'rgba(0,0,0,.75)'; g.strokeText(txt, 256, 50); g.fillStyle = col || '#C9CED6'; g.fillText(txt, 256, 50);
+    var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthTest: false }));
+    sp.scale.set(h * 512 / 96, h, 1); sp.position.set(x, y, z); sp.renderOrder = 5; return sp;
   }
-  var M = {
-    steel: mat(0xC9CED6, { metalness: 0.7, roughness: 0.35 }), dark: mat(0x2B2F35, { metalness: 0.4 }), conc: mat(0xA7ADB4, { metalness: 0.02, roughness: 0.95 }),
-    concE: mat(0x868C93, { metalness: 0.02, roughness: 0.95 }), ply: mat(0xC8A46B, { metalness: 0, roughness: 0.85 }), wood: mat(0x9A7448, { metalness: 0, roughness: 0.85 }),
-    yel: mat(0xF2B705, { metalness: 0.25 }), ng: mat(0xFF6369, { metalness: 0, emissive: 0x400A0A }), ok: mat(0x4CC38A, { metalness: 0 }),
-    vest: mat(0xFF7A1A, { metalness: 0 }), pants: mat(0x2F3A4A, { metalness: 0 }), boot: mat(0x1A1A1A, { metalness: 0 }), skin: mat(0xE0B990, { metalness: 0 }),
-    helm: mat(0xF2B705, { metalness: 0.1 }), belt: mat(0x1F2A44, { metalness: 0 }), lan: mat(0x2E7DFF, { metalness: 0, emissive: 0x0A2050 }),
-    load: mat(0x8B4A2B, { metalness: 0.1 }), win: mat(0x3B4A5A, { metalness: 0.4, roughness: 0.3 })
-  };
-  function person() {
+  function person(helm) {
     var g = new THREE.Group(), b = new THREE.Group(); g.add(b);
     var lL = new THREE.Group(), lR = new THREE.Group(), aL = new THREE.Group(), aR = new THREE.Group();
     lL.position.set(-0.11, 0.86, 0); lR.position.set(0.11, 0.86, 0);
@@ -186,163 +234,329 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     lL.add(box(0.15, 0.08, 0.28, M.boot, 0, -0.82, 0.05)); lR.add(box(0.15, 0.08, 0.28, M.boot, 0, -0.82, 0.05));
     b.add(lL); b.add(lR);
     b.add(box(0.42, 0.58, 0.24, M.vest, 0, 1.15, 0));
-    b.add(box(0.44, 0.06, 0.26, M.belt, 0, 0.95, 0));
     aL.position.set(-0.27, 1.40, 0); aR.position.set(0.27, 1.40, 0);
     aL.add(box(0.11, 0.6, 0.12, M.vest, 0, -0.3, 0)); aR.add(box(0.11, 0.6, 0.12, M.vest, 0, -0.3, 0));
     b.add(aL); b.add(aR);
     var head = new THREE.Mesh(new THREE.SphereGeometry(0.115, 16, 12), M.skin); head.position.set(0, 1.56, 0); b.add(head);
-    var hm = new THREE.Mesh(new THREE.SphereGeometry(0.135, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), M.helm); hm.position.set(0, 1.6, 0); b.add(hm);
-    return { g: g, b: b, lL: lL, lR: lR, aL: aL, aR: aR };
+    var hm = new THREE.Mesh(new THREE.SphereGeometry(0.135, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), helm); hm.position.set(0, 1.6, 0); b.add(hm);
+    return g;
   }
-  function walkPose(p, t, amp) { var s = Math.sin(t * 7) * (amp == null ? 0.45 : amp); p.lL.rotation.x = s; p.lR.rotation.x = -s; p.aL.rotation.x = -s * 0.7; p.aR.rotation.x = s * 0.7; }
-  function standPose(p) { p.lL.rotation.set(0, 0, 0); p.lR.rotation.set(0, 0, 0); p.aL.rotation.set(0, 0, 0); p.aR.rotation.set(0, 0, 0); p.b.rotation.set(0, 0, 0); p.b.position.set(0, 0, 0); }
-  function lyingPose(p) { standPose(p); p.b.rotation.x = -Math.PI / 2; p.b.position.set(0, 0.14, 0); p.aL.rotation.x = p.aR.rotation.x = -2.6; }
-  var ST = {};
-  function stage(onFrame) {
-    var view = $('view');
-    ST.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
-    ST.renderer.setClearColor(0x15171A); view.insertBefore(ST.renderer.domElement, view.firstChild);
-    ST.scene = new THREE.Scene(); ST.scene.fog = new THREE.Fog(0x15171A, 60, 160);
-    ST.camera = new THREE.PerspectiveCamera(45, 1, 0.05, 300);
-    ST.controls = new THREE.OrbitControls(ST.camera, ST.renderer.domElement);
-    ST.controls.enableDamping = true; ST.controls.maxPolarAngle = Math.PI * 0.495; ST.controls.minDistance = 2; ST.controls.maxDistance = 90;
-    ST.scene.add(new THREE.HemisphereLight(0xffffff, 0x30343a, 0.85));
-    var dl = new THREE.DirectionalLight(0xffffff, 0.75); dl.position.set(12, 30, 18); ST.scene.add(dl);
-    var ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), mat(0x2A2D31, { metalness: 0, roughness: 1 })); ground.rotation.x = -Math.PI / 2; ST.scene.add(ground);
-    var gh = new THREE.GridHelper(60, 60, 0x3A3E44, 0x30343A); gh.position.y = 0.005; ST.scene.add(gh);
-    ST.clock = new THREE.Clock(); ST.onFrame = onFrame;
-    function resize() {
-      var w = view.clientWidth, h = view.clientHeight; if (!w || !h) return;
-      ST.renderer.setSize(w, h, false); ST.camera.aspect = w / h; ST.camera.updateProjectionMatrix(); if (ST.onFrame) ST.onFrame();
-    }
-    ST.resize = resize; resize(); window.addEventListener('resize', resize);
+  function init() {
+    var view = $('view'), i;
+    renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    renderer.setClearColor(0x15171A); view.insertBefore(renderer.domElement, view.firstChild);
+    scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x15171A, 160, 420);
+    camera = new THREE.PerspectiveCamera(30, 1, 0.5, 600);
+    controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.495; controls.minDistance = 6; controls.maxDistance = 220;
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x30343a, 0.85));
+    var dl = new THREE.DirectionalLight(0xffffff, 0.75); dl.position.set(14, 30, 22); scene.add(dl);
+    var ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ color: 0x2A2D31, roughness: 1 }));
+    ground.rotation.x = -Math.PI / 2; scene.add(ground);
+    var gh = new THREE.GridHelper(60, 60, 0x3A3E44, 0x30343A); gh.position.y = 0.01; scene.add(gh);
+    M = { conc: mat(0x8E949B, { roughness: 0.9, metalness: 0 }), slab: mat(0xA3A9B0, { roughness: 0.9, metalness: 0 }), win: mat(0x2B3644, { roughness: 0.4, metalness: 0.3 }),
+      pipe: mat(0xB9C0C8, { metalness: 0.5, roughness: 0.4 }), deck: mat(0x5A6068, { metalness: 0.3 }), tip: mat(0xF2B705, { metalness: 0.3, emissive: 0x4A3800 }),
+      net: new THREE.MeshStandardMaterial({ color: 0x2FA36B, roughness: 0.9, metalness: 0, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false }),
+      netW: new THREE.MeshBasicMaterial({ color: 0x9FE8C4, wireframe: true, transparent: true, opacity: 0.75 }),
+      thing: mat(0xFF5A1F, { metalness: 0.1, roughness: 0.5, emissive: 0xC8380A }), halo: new THREE.MeshBasicMaterial({ color: 0xFF7A2A, transparent: true, opacity: 0.28, depthWrite: false }),
+      dot: new THREE.MeshBasicMaterial({ color: 0xFF8A3A }), gapR: new THREE.MeshBasicMaterial({ color: 0xFF6369 }), guide: new THREE.MeshBasicMaterial({ color: 0xF2B705, transparent: true, opacity: 0.55 }), ring: new THREE.MeshBasicMaterial({ color: 0xFF6369, side: THREE.DoubleSide }),
+      vest: mat(0xFF7A1A, { metalness: 0 }), pants: mat(0x2F3A4A, { metalness: 0 }), boot: mat(0x1A1A1A, { metalness: 0 }), skin: mat(0xE0B990, { metalness: 0 }),
+      helm: mat(0xFFFFFF, { metalness: 0.1 }), shelf: mat(0x8C6A43, { metalness: 0.1, roughness: 0.8 }), door: mat(0x111418, { metalness: 0 }),
+      chute: new THREE.MeshStandardMaterial({ color: 0xF2B705, roughness: 0.6, metalness: 0.1, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false }), bin: mat(0x2F6B4F, { metalness: 0.2 }) };
+    var man = person(M.helm); man.position.set(MANX, 0, -1.5); man.rotation.y = -0.5; scene.add(man);
+    man2 = person(M.helm); man2.rotation.y = Math.PI / 2; man2.visible = false; scene.add(man2);
+    man3 = person(M.helm); man3.rotation.y = Math.PI / 2; man3.visible = false; scene.add(man3);   // ④ 자재를 버리는 작업자 (맨 위 발판)
+    thing = new THREE.Group(); scene.add(thing);
+    halo = new THREE.Mesh(new THREE.SphereGeometry(0.62, 16, 12), M.halo); scene.add(halo);
+    ring = new THREE.Mesh(new THREE.RingGeometry(0.45, 0.62, 28), M.ring); ring.rotation.x = -Math.PI / 2; ring.visible = false; scene.add(ring);
+    var dg = new THREE.SphereGeometry(0.15, 10, 8);
+    for (i = 0; i < 60; i++) { var d = new THREE.Mesh(dg, M.dot); d.visible = false; scene.add(d); dots.push(d); }
+    // 바닥 눈금 (벽면에서 수평 거리)
+    var tickM = new THREE.MeshBasicMaterial({ color: 0x8A9099 });
+    for (i = 0; i <= 8; i++) { var tk = box(0.05, 0.02, i % 2 ? 0.5 : 1.0, tickM, i, 0.03, ZB + 1.2); scene.add(tk); }
+    scene.add(box(8, 0.02, 0.05, tickM, 4, 0.03, ZB + 1.2));
+    scene.add(label('벽면 0', 0, -1.0, ZB + 1.2, 1.0)); scene.add(label('2m', 2, -1.0, ZB + 1.2, 1.0, '#F2B705'));
+    scene.add(label('4m', 4, -1.0, ZB + 1.2, 1.0)); scene.add(label('6m', 6, -1.0, ZB + 1.2, 1.0)); scene.add(label('8m', 8, -1.0, ZB + 1.2, 1.0));
+    clock = new THREE.Clock();
+    makeThing(); build(); resize(); window.addEventListener('resize', resize);
     if (window.ResizeObserver) new ResizeObserver(resize).observe(view);
-    return ST;
   }
-  // 위 정보창·아래 알림창 사이(화면 세로 약 56%)에 needV 높이, needW 폭이 들어오게
-  function fitCam(tx, ty, tz, needV, needW, dx, dy, dz) {
-    var a = ST.camera.aspect, d = Math.max(needV / 0.56 / 0.828, needW / (0.828 * a)), L = Math.sqrt(dx * dx + dy * dy + dz * dz);
-    ST.controls.target.set(tx, ty, tz); ST.camera.position.set(tx + dx / L * d, ty + dy / L * d, tz + dz / L * d); ST.controls.update();
+  function makeThing() { // 잘 보이도록 실제보다 훨씬 크게 그림
+    while (thing.children.length) { var c = thing.children[0]; thing.remove(c); if (c.geometry) c.geometry.dispose(); }
+    var o;
+    if (S.mode === 'dump') {   // 각재 토막
+      thing.add(box(1.1, 0.28, 0.28, M.thing, 0, 0, 0));
+    } else if (S.obj === 'sbolt') {
+      o = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.7, 10), M.thing); thing.add(o);
+      o = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.14, 6), M.thing); o.position.y = 0.35; thing.add(o);
+    } else if (S.obj === 'bolt') {
+      o = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.8, 12), M.thing); thing.add(o);
+      o = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.2, 6), M.thing); o.position.y = 0.4; thing.add(o);
+    } else if (S.obj === 'brick') {
+      thing.add(box(0.95, 0.46, 0.6, M.thing, 0, 0, 0));
+    } else {
+      thing.add(box(0.7, 0.5, 0.4, M.thing, 0, 0, 0));
+      o = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.8, 10), M.thing); o.rotation.z = Math.PI / 2; o.position.y = 0.22; thing.add(o);
+    }
   }
-  function loop(step, place) {
-    (function anim() {
-      requestAnimationFrame(anim);
-      var dt = Math.min(ST.clock.getDelta(), 0.1), n = Math.ceil(dt / 0.01), i;
-      for (i = 0; i < n; i++) step(dt / n);
-      place(); ST.controls.update(); ST.renderer.render(ST.scene, ST.camera);
-    })();
+  function netGeom(yTip, z0, z1) {
+    var a = rad(), R = S.reach, y0 = yTip - R * Math.sin(a), u0 = S.wg / 100 / Math.cos(a), pos = [], idx = [], i, j;
+    if (z0 === undefined) { z0 = -ZN; z1 = ZN; }
+    for (i = 0; i <= NU; i++) for (j = 0; j <= NZ; j++) { var u = u0 + (R - u0) * i / NU; pos.push(u * Math.cos(a), y0 + u * Math.sin(a), z0 + (z1 - z0) * j / NZ); }
+    for (i = 0; i < NU; i++) for (j = 0; j < NZ; j++) { var p = i * (NZ + 1) + j; idx.push(p, p + 1, p + NZ + 1, p + 1, p + NZ + 2, p + NZ + 1); }
+    var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+    g.userData.base = pos.slice(); return g;
   }
-  function banner(kind, text) { var b = $('banner'); if (!kind) { b.style.display = 'none'; return; } b.className = kind === 'ok' ? 'okb' : ''; b.style.display = 'block'; b.textContent = (kind === 'ok' ? '✔ ' : '⚠ ') + text; }
-  function setNow(txt, cls, sub) { $('rNow').textContent = txt; $('rNow').className = 'v ' + cls; $('rNowS').textContent = sub || ''; }
-  function gauge(frac, color) { var g = $('hG'); g.style.width = Math.max(0, Math.min(100, frac * 100)) + '%'; g.style.background = color; }
-  var VX = 1.2, KG = 2.5, ZW = 7;
-  var S = { mode: 'short', len: 1, two: false, ang: 0, state: 'idle', x: 0.15, y: 19, vy: 0, vx: VX, t: 0, bounced: false, hitNet: null };
-  function drop() { return S.mode === 'gap' ? 21 : 19; }
-  function nets() { // {h, L, a(rad)}
-    if (S.mode === 'short') return [{ h: 10, L: S.len, a: 25 * Math.PI / 180 }];
-    if (S.mode === 'gap') return S.two ? [{ h: 13, L: 2, a: 25 * Math.PI / 180 }, { h: 3, L: 2, a: 25 * Math.PI / 180 }] : [{ h: 3, L: 2, a: 25 * Math.PI / 180 }];
-    return [{ h: 10, L: 2, a: S.ang * Math.PI / 180 }];
-  }
-  function xAt(h) { return 0.15 + VX * Math.sqrt(2 * Math.max(0, drop() - h) / G); }
-
-  var world, brick, man, P, trail, tpts = [];
   function build() {
-    if (world) { ST.scene.remove(world); world.traverse(function (o) { if (o.geometry) o.geometry.dispose(); }); }
-    world = new THREE.Group(); ST.scene.add(world);
-    var Hb = drop() + 2, i, j;
-    world.add(box(6, Hb, ZW + 0.4, M.conc, -3, Hb / 2, 0));
-    for (i = 1; i * 3 < Hb; i++) { world.add(box(6.02, 0.06, ZW + 0.42, M.concE, -3, i * 3, 0)); for (j = -1; j <= 1; j++) world.add(box(0.04, 1.3, 1.4, M.win, 0.01, i * 3 - 1.5, j * 2.4)); world.add(box(1.4, 1.3, 0.04, M.win, -3, i * 3 - 1.5, ZW / 2 + 0.21)); }
-    world.add(box(1.0, 0.05, ZW, M.wood, 0.5, drop() - 0.05, 0));                       // 작업 발판
-    var netM = new THREE.MeshStandardMaterial({ color: 0x2EAF6A, transparent: true, opacity: 0.28, side: THREE.DoubleSide, metalness: 0, roughness: 1 });
-    var netW = new THREE.MeshBasicMaterial({ color: 0x4CC38A, wireframe: true, transparent: true, opacity: 0.55 });
-    nets().forEach(function (n) {
-      var g = new THREE.Group(); g.position.set(0, n.h, 0); g.rotation.z = n.a; world.add(g);
-      var pg = new THREE.PlaneGeometry(n.L, ZW, Math.max(2, Math.round(n.L * 8)), ZW * 8); pg.rotateX(-Math.PI / 2); pg.translate(n.L / 2, 0, 0);
-      g.add(new THREE.Mesh(pg, netM)); g.add(new THREE.Mesh(pg, netW));
-      for (var z = -ZW / 2; z <= ZW / 2 + 0.01; z += ZW / 4) g.add(setRod(rodMesh(0.024, M.steel), V3(0, 0, z), V3(n.L, 0, z)));
-      g.add(setRod(rodMesh(0.024, M.steel), V3(n.L, 0, -ZW / 2), V3(n.L, 0, ZW / 2)));
-    });
-    world.add(box(1.4, 0.02, 12, mat(0x3E444B, { metalness: 0, roughness: 1 }), 2.6, 0.012, 0));     // 아래 통로
+    if (world) { scene.remove(world); world.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map) { o.material.map.dispose(); o.material.dispose(); } }); }
+    world = new THREE.Group(); scene.add(world); nets = [];
+    var i, k, z, y, W = 10, a = rad(), R = S.reach;
+    // 건물 (10층, 높이 30m)
+    world.add(box(W, HB, 2 * ZB, M.conc, WALLX - W / 2, HB / 2, 0));
+    for (k = 1; k <= 10; k++) {
+      world.add(box(W + 0.06, 0.18, 2 * ZB + 0.06, M.slab, WALLX - W / 2, k * 3 - 0.09, 0));
+      for (i = 0; i < 3; i++) world.add(box(1.7, 1.4, 0.06, M.win, WALLX - 2 - i * 3, k * 3 - 1.5, ZB));
+    }
+    // 외부 비계 (벽에 붙여 세움 · 바깥 기둥 줄이 벽면 위치 0)
+    var XI = WALLX + 0.12, XO = -0.03, HT = HB + 1.2;
+    for (z = -5.4; z <= 5.41; z += 1.8) { world.add(rod(V3(XI, 0, z), V3(XI, HT, z), 0.03, M.pipe)); world.add(rod(V3(XO, 0, z), V3(XO, HT, z), 0.03, M.pipe)); }
+    for (y = 0.4; y <= HT; y += 1.9) {
+      world.add(rod(V3(XI, y, -5.4), V3(XI, y, 5.4), 0.025, M.pipe)); world.add(rod(V3(XO, y, -5.4), V3(XO, y, 5.4), 0.025, M.pipe));
+      for (z = -5.4; z <= 5.41; z += 1.8) world.add(rod(V3(XI, y, z), V3(XO, y, z), 0.022, M.pipe));
+      world.add(box(XO - XI - 0.1, 0.05, 10.8, M.deck, (XI + XO) / 2, y + 0.05, 0));
+    }
+    // 낙하물방지망: 설치 간격마다 (끝 높이 기준)
+    var yl = yLow();
+    for (y = HB - S.gap; y > 0.5; y -= S.gap) {
+      if (S.low === 'shelf' && Math.abs(y - yl) < 1e-6) { // 방호 선반: 틈 없는 판 (맨 아래 단, 출입구 위)
+        var sy0 = y - R * Math.sin(a), stx = R * Math.cos(a), sh = new THREE.Mesh(new THREE.BoxGeometry(R, 0.06, 2 * ZN), M.shelf);
+        sh.position.set(stx / 2, (sy0 + y) / 2, 0); sh.rotation.z = a; world.add(sh);
+        world.add(rod(V3(stx, y, -ZN), V3(stx, y, ZN), 0.08, M.tip));
+        [-ZN, -ZN / 3, ZN / 3, ZN].forEach(function (zz) { world.add(rod(V3(0, sy0 - 0.05, zz), V3(stx, y - 0.05, zz), 0.03, M.pipe)); world.add(rod(V3(stx, y, zz), V3(0, y + 1.6, zz), 0.012, M.pipe)); });
+        world.add(label('방호 선반', 3.6, y - 1.4, ZN, 1.25, '#F2B705'));
+        continue;
+      }
+      var g = netGeom(y), y0 = y - R * Math.sin(a), tx = R * Math.cos(a), g2 = null;
+      if (S.jt === 'open') { g.dispose(); g = netGeom(y, -ZN, -0.15); g2 = netGeom(y, 0.15, ZN); world.add(new THREE.Mesh(g2, M.net)); world.add(new THREE.Mesh(g2, M.netW)); }
+      world.add(new THREE.Mesh(g, M.net)); world.add(new THREE.Mesh(g, M.netW));
+      world.add(rod(V3(tx, y, -ZN), V3(tx, y, ZN), 0.08, M.tip));
+      world.add(rod(V3(0, y0, -ZN), V3(0, y0, ZN), 0.03, M.pipe));
+      [-ZN, -ZN / 3, ZN / 3, ZN].forEach(function (zz) {
+        world.add(rod(V3(0, y0, zz), V3(tx, y, zz), 0.03, M.pipe));
+        world.add(rod(V3(tx, y, zz), V3(0, y + 1.6, zz), 0.012, M.pipe));
+      });
+      nets.push({ g: g, y: y });
+      if (S.wg > 0) { var wx = S.wg / 100, wy = y0 + (wx / Math.cos(a)) * Math.sin(a); world.add(rod(V3(wx, wy, -ZN), V3(wx, wy, ZN), 0.03, M.pipe)); world.add(rod(V3(0.02, wy, 0), V3(wx - 0.02, wy, 0), 0.05, M.gapR)); }
+      if (S.jt === 'open') world.add(rod(V3(wx0(), y0 + wx0() * Math.tan(a) + 0.02, 0), V3(tx, y + 0.02, 0), 0.03, M.gapR));
+    }
+    if (small()) { // 출입구와 드나드는 작업자 (작은 볼트를 고른 경우만)
+      world.add(box(0.1, 2.4, 2.2, M.door, WALLX + 0.02, 1.2, 0.9)); world.add(label('출입구', WALLX - 0.2, 3.0, 0.9 + ZN / 2, 0.9, '#C9CED6'));
+      man2.visible = true; man2.position.set(xGround() + 0.35, 0, 0.45);
+    } else if (man2) man2.visible = false;
+    if (S.mode === 'dump') buildDump();
+    else man3.visible = false;
+    if (S.wg > 0) world.add(label('틈 ' + S.wg + 'cm', 3.4, netY() - 1.6, ZN, 1.25, '#FF6369'));
+    if (S.jt === 'open') world.add(label('이음 틈 30cm', 3.6, netY() - 1.6, ZN, 1.25, '#FF6369'));
+    world.add(rod(V3(tipX(), 0.02, 0), V3(tipX(), netY(), 0), 0.035, M.guide));
+    world.add(label('망 끝 ' + fmt(tipX(), 2) + 'm', tipX() + 3.4, netY() + 0.9, ZN, 1.25, '#F2B705'));
+    world.add(label('30m', WALLX - 11.6, 30, ZB, 1.2)); world.add(label('20m', WALLX - 11.6, 20, ZB, 1.2)); world.add(label('10m', WALLX - 11.6, 10, ZB, 1.2));
     frame();
   }
-  function frame() { if (ST.camera) fitCam(0.4, drop() * 0.5, 0, drop() + 1.5, 9, 0.25, 0.12, 1.0); }
+  function buildDump() { // ④ 투하설비(위가 넓은 통)·아래 수거함·울타리, 맨 위 발판의 작업자, 아래를 지나는 작업자
+    var top = HB + 0.9, bot = 1.0, ch = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, top - bot, 16, 1, true), M.chute);
+    ch.position.set(CHX, (top + bot) / 2, CHZ); world.add(ch);
+    var hp = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.32, 0.8, 16, 1, true), M.chute); hp.position.set(CHX, top + 0.4, CHZ); world.add(hp);
+    for (var y = 3; y < HB; y += 6) world.add(rod(V3(-0.03, y, CHZ), V3(CHX - 0.3, y, CHZ), 0.03, M.pipe));   // 비계에 단단히 연결
+    world.add(box(1.3, 0.9, 1.3, M.bin, CHX, 0.45, CHZ));
+    var fx0 = CHX - 1.4, fx1 = CHX + 1.4, fz0 = CHZ - 1.4, fz1 = CHZ + 1.4;
+    [[fx0, fz0], [fx1, fz0], [fx1, fz1], [fx0, fz1]].forEach(function (c, i, a) {
+      var n = a[(i + 1) % 4]; world.add(rod(V3(c[0], 0, c[1]), V3(c[0], 1.2, c[1]), 0.04, M.gapR));
+      world.add(rod(V3(c[0], 1.1, c[1]), V3(n[0], 1.1, n[1]), 0.03, M.gapR)); world.add(rod(V3(c[0], 0.6, c[1]), V3(n[0], 0.6, n[1]), 0.03, M.gapR));
+    });
+    world.add(label('투하설비', CHX + 2.6, 24, CHZ, 1.25, '#F2B705'));
+    world.add(label('울타리 · 출입 금지', CHX + 3.2, 2.6, CHZ + 1.4, 1.0, '#FF6369'));
+    var y0 = 0.4 + 1.9 * 15;   // 맨 위 발판 (28.9m) — 손 높이 약 30m
+    man3.visible = true;
+    if (dumpSafe()) { man3.position.set(-0.45, y0 + 0.05, CHZ + 0.75); man3.rotation.y = Math.PI / 2; }
+    else { man3.position.set(-0.45, y0 + 0.05, 0); man3.rotation.y = Math.PI / 2; }
+    man2.visible = true; man2.position.set(dumpX() + 0.35, 0, 0.45);
+    world.add(label('지나는 작업자', dumpX() + 2.6, 2.6, 0.45, 1.0, '#C9CED6'));
+  }
+  function sagNet() { // 물건을 받은 망이 살짝 처짐
+    var n = nets[0]; if (!n) return;
+    var b = n.g.userData.base, p = n.g.attributes.position, a = rad(), u0 = S.p.x / Math.cos(a), i, cnt = p.count;
+    for (i = 0; i < cnt; i++) {
+      var u = b[i * 3] / Math.cos(a), z = b[i * 3 + 2], w = Math.exp(-((u - u0) * (u - u0) + z * z) / 0.9) * Math.min(1, u / 0.25);
+      p.setY(i, b[i * 3 + 1] - S.sag * w);
+    }
+    p.needsUpdate = true;
+  }
+  function resize() {
+    var v = $('view'), w = v.clientWidth, h = v.clientHeight; if (!w || !h) return;
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); frame();
+  }
+  function frame() { // 세로로 긴 화면(쇼츠)은 위·아래 띠에 가려지는 만큼 더 물러남. 맨 위(30m)와 땅이 가려지지 않게 맞춤
+    if (!camera) return;
+    var h = $('view').clientHeight || 600, tall = camera.aspect < 0.8, top = tall ? 240 : 100, bot = tall ? 262 : 72;
+    var ext = Math.max(31.5 * h / Math.max(120, h - top - bot), 17 / camera.aspect), d = ext / 2 / Math.tan(camera.fov * Math.PI / 360);
+    var tx = tall ? 0.6 : 1.5, ty = (h / 2 - bot) * ext / h - 0.6;
+    controls.target.set(tx, ty, 0); camera.position.set(tx + d * 0.07, ty + d * 0.06, d * 0.995); controls.update();
+  }
 
+  // ---------- 화면 ----------
+  function fmt(n, d) { return n.toLocaleString('ko-KR', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  function badge(ok) { return ' <span class="badge ' + (ok ? 'ok">OK' : 'ng">NG') + '</span>'; }
   function update() {
-    $('cShort').hidden = S.mode !== 'short'; $('cGap').hidden = S.mode !== 'gap'; $('cAngle').hidden = S.mode !== 'angle';
-    $('hH').textContent = drop();
-    var ns = nets(), top = ns[0], xa = xAt(top.h), xe = top.L * Math.cos(top.a);
-    $('hA').textContent = S.mode === 'short' ? '내민 길이 ' + S.len + 'm' : S.mode === 'gap' ? (S.two ? '3m + 13m 두 단' : '3m 한 단만') : '각도 ' + S.ang + '°';
-    $('hA2').textContent = '방지망 ' + ns.map(function (n) { return n.h + 'm'; }).join(' · ') + ' · ' + fmt(top.L, 0) + 'm · ' + fmt(top.a * 180 / Math.PI, 0) + '°';
-    $('hB').textContent = fmt(xa, 2) + ' / ' + fmt(xe, 2) + ' m';
-    var miss = xa > xe, bounce = S.mode === 'angle' && !S.ang;
-    gauge(Math.min(1, xa / Math.max(xe, 0.1) * 0.7), miss || bounce ? '#FF6369' : '#4CC38A');
-    var gapOk = !(S.mode === 'gap' && !S.two), lenOk = !(S.mode === 'short' && S.len < 2), angOk = !(S.mode === 'angle' && !S.ang);
-    $('rChk').innerHTML = ['높이 10m 이내마다 설치' + badge(gapOk) + (S.mode === 'gap' && !S.two ? ' (작업 높이 21m인데 3m에만)' : ''),
-      '벽면에서 내민 길이 2m 이상' + badge(lenOk), '수평면과의 각도 20~30°' + badge(angOk)].join('<br>');
-    refresh();
+    var c = caught(), x = xFly(), tp = tipX();
+    $('vLbl').textContent = fmt(S.v, 1) + ' m/s';
+    $('rDump').innerHTML = dumpSafe() ? '투하설비 → 울타리 안 수거함' + badge(true) : '벽면에서 ' + fmt(dumpX(), 2) + 'm 땅' + badge(false);
+    $('rDumpS').textContent = dumpSafe() ? '투하설비 안으로 떨어져 아래 수거함에 모입니다. 수거함 둘레는 울타리·표지판으로 출입 금지.'
+      : '초속 3m(가정)로 던지면 ' + S.gap + 'm 아래 망 높이에서 이미 벽면에서 ' + fmt(dumpNetX(), 2) + 'm — 망 끝(' + fmt(tp, 2) + 'm) 밖이라 망이 받지 못합니다. 땅까지 ' + fmt(dumpT(), 2) + '초, ' + fmt(dumpV(), 1) + 'm/s(시속 약 ' + fmt(dumpV() * 3.6, 0) + 'km) · 각재 2kg ' + fmt(dumpE(), 0) + 'J';
+    if (S.mode === 'dump') {
+      $('hXt').textContent = '버리는 방법 (높이 30m)'; $('hX').textContent = dumpSafe() ? '투하설비' : '그냥 던짐'; $('hX').className = 'n ' + (dumpSafe() ? '' : 'ng');
+      $('hX2').textContent = dumpSafe() ? '아래 수거함까지 통으로' : '바깥으로 초속 3m (가정)';
+      $('hTipT').textContent = '떨어지는 곳 (벽면에서)'; $('hTip').textContent = dumpSafe() ? '수거함' : fmt(dumpX(), 2) + ' m';
+      refreshNow(); return;
+    }
+    $('hXt').textContent = '벽면에서 날아간 거리';
+    $('hX').textContent = fmt(x, 2) + ' m'; $('hX').className = 'n ' + (c ? '' : 'ng');
+    $('hX2').textContent = D() + 'm 떨어지는 동안 · ' + fmt(tFall(), 2) + '초';
+    $('hTipT').textContent = '망 끝까지 거리 (내민 ' + fmt(S.reach, 1) + 'm)'; $('hTip').textContent = fmt(tp, 2) + ' m';
+    $('rTk').textContent = (shelfCatch() ? '방호 선반까지' : '망까지') + ' 떨어지는 시간 (높이 ' + D() + 'm)'; $('rT').textContent = fmt(tFall(), 2) + '초';
+    $('rX').innerHTML = fmt(x, 2) + 'm' + badge(c);
+    var hw = hole();
+    $('rXS').textContent = fmt(S.v, 1) + 'm/s × ' + fmt(tFall(), 2) + '초 → ' + (c ? '망 끝(' + fmt(tp, 2) + 'm) 안쪽에 떨어집니다' : hw === 'tip' ? '망 끝(' + fmt(tp, 2) + 'm)보다 ' + fmt(x - tp, 2) + 'm 더 날아갑니다' : hw === 'wall' ? '망 안쪽 끝(' + fmt(S.wg / 100, 2) + 'm)보다 벽 쪽 — 망과 비계 사이 틈으로 빠집니다' : hw === 'mesh' ? '망 안쪽에 떨어지지만 그물코(20mm)보다 작아 빠져나갑니다(가정)' : '망 안쪽에 떨어지지만 이음이 벌어진 곳 — 이음 틈으로 빠집니다') + (shelfCatch() ? ' · 위 망은 그물코로 빠지고 맨 아래 방호 선반(높이 ' + yLow() + 'm)이 받습니다' : '');
+    $('rTip').textContent = fmt(tp, 2) + 'm';
+    $('rTipS').textContent = fmt(S.reach, 1) + 'm × cos ' + S.ang + '도';
+    $('rStd').innerHTML = '내민 길이 ' + fmt(S.reach, 1) + 'm (벽면에서 2m 이상)' + badge(S.reach >= 2) + '<br>설치 간격 ' + S.gap + 'm (높이 10m 이내마다)' + badge(S.gap <= 10) + '<br>망 각도 ' + S.ang + '도 (20도 이상 30도 이하)' + badge(S.ang >= 20 && S.ang <= 30)
+      + (small() ? '<br>맨 아래 단(출입구 위): ' + (S.low === 'shelf' ? '방호 선반' : '낙하물 방지망') + ' (통행이 빈번한 곳의 첫 단은 방호 선반, KCS)' + badge(S.low === 'shelf') : '')
+      + (S.wg > 0 ? '<br>망과 비계 사이 틈 ' + S.wg + 'cm (250mm 이하, KCS)' + badge(S.wg <= 25) : '') + (S.jt === 'open' ? '<br>옆 망과 이음 겹침 없음 (150mm 이상 겹침, KCS)' + badge(false) : '');
+    $('rG').textContent = fmt(vGround(), 1) + 'm/s (시속 약 ' + fmt(vGround() * 3.6, 0) + 'km)';
+    $('rGS').textContent = OBJ[S.obj].name + ' ' + kg() + 'kg: 에너지 ' + fmt(energy(), 0) + 'J (무게 × 9.81 × 30m) · 벽면에서 ' + fmt(xGround(), 2) + 'm 지점';
+    refreshNow();
   }
-  function refresh() {
-    var st = S.state, v = Math.sqrt(2 * G * drop()), J = 0.5 * KG * v * v;
-    if (st === 'ground') {
-      var why = S.bounced ? '수평으로 친 망에 떨어진 벽돌이 튕겨 올라 망 바깥으로 넘어갔습니다.' :
-        S.mode === 'gap' ? '3m 망에 닿을 때 벽돌은 이미 벽에서 ' + fmt(xAt(3), 1) + 'm 나가 있어 망 끝(' + fmt(2 * Math.cos(25 * Math.PI / 180), 1) + 'm)을 지나쳤습니다.' :
-        '10m 망 높이에서 벽돌은 벽에서 ' + fmt(xAt(10), 1) + 'm 나가 있는데, 망은 ' + fmt(S.len * Math.cos(25 * Math.PI / 180), 1) + 'm까지만 나와 있었습니다.';
-      setNow('망을 지나쳐 통로로 떨어짐', 'ng', why + ' 바닥에 닿는 속도 약 ' + fmt(v, 1) + 'm/s, 에너지 약 ' + fmt(J, 0) + 'J(2.5kg 벽돌).');
-      banner('ng', '벽돌이 망을 지나쳐 통로로 — ' + drop() + 'm 아래');
-    } else if (st === 'caught') {
-      setNow('방지망이 받아 냄', 'ok', S.hitNet + 'm 망이 벽돌을 받았고, 바깥이 들린 망을 따라 벽 쪽으로 굴러 모였습니다.'); banner('ok', '방지망이 받아 냄 — ' + S.hitNet + 'm 망');
-    } else if (st === 'run') { setNow('떨어지는 중', 'warn'); banner(null); }
-    else { setNow('대기 중', 'ok', '「' + $('bGo').textContent + '」를 눌러 보세요.'); banner(null); }
+  function refreshNow() {
+    var txt, cls, sub = '', b = $('banner'), st = S.state, c = caught(), hr = $('hRes');
+    if (S.mode === 'dump') {
+      if (st === 'bin') { txt = '수거함에 모였습니다'; cls = 'ok'; sub = '투하설비로 내려 울타리 안에 떨어졌습니다. 아래를 지나는 작업자는 안전합니다.'; }
+      else if (st === 'hit') { txt = '망 밖으로 날아가 땅에 떨어짐'; cls = 'ng'; sub = '벽면에서 ' + fmt(dumpX(), 2) + 'm, 지나는 작업자 자리 — ' + fmt(dumpV(), 1) + 'm/s · ' + fmt(dumpE(), 0) + 'J'; }
+      else if (st === 'run') { txt = dumpSafe() ? '투하설비로 내려가는 중' : '떨어지는 중'; cls = 'warn'; }
+      else { txt = '대기 중'; cls = 'ok'; sub = '④에서 「▶ 자재 버리기」를 눌러 보세요.'; }
+      $('rNow').textContent = txt; $('rNow').className = 'v ' + cls; $('rNowS').textContent = sub;
+      hr.textContent = dumpSafe() ? (st === 'bin' ? '✔ 울타리 안 수거함' : '울타리 안 수거함') : (st === 'hit' ? '⚠ 지나는 작업자 자리' : '⚠ 망 끝 밖으로'); hr.className = 't ' + (dumpSafe() ? 'ok' : 'ng');
+      if (st === 'hit') { b.className = ''; b.style.display = 'block'; b.textContent = '⚠ 망 끝 밖으로 — 벽면에서 ' + fmt(dumpX(), 2) + 'm, ' + fmt(dumpV(), 1) + 'm/s (시속 ' + fmt(dumpV() * 3.6, 0) + 'km)'; }
+      else if (st === 'bin') { b.className = 'okb'; b.style.display = 'block'; b.textContent = '✔ 투하설비로 울타리 안 수거함에'; }
+      else b.style.display = 'none';
+      return;
+    }
+    if (st === 'caught' && shelfCatch()) { txt = '방호 선반이 받았습니다'; cls = 'ok'; sub = '위 망은 그물코로 빠졌지만 틈 없는 판이 막았습니다'; }
+    else if (st === 'caught') { txt = '망이 받았습니다'; cls = 'ok'; sub = '날아간 거리 ' + fmt(xFly(), 2) + 'm ≤ 망 끝 ' + fmt(tipX(), 2) + 'm'; }
+    else if (st === 'ground') { var hw = hole(); txt = hw === 'tip' ? '망을 벗어나 땅에 떨어짐' : hw === 'wall' ? '망과 비계 사이 틈으로 빠져 땅에 떨어짐' : hw === 'mesh' ? '그물코를 빠져나가 출입구 앞에 떨어짐' : '망 이음 틈으로 빠져 땅에 떨어짐'; cls = 'ng'; sub = (hw === 'tip' ? '날아간 거리 ' + fmt(xFly(), 2) + 'm > 망 끝 ' + fmt(tipX(), 2) + 'm' : hw === 'wall' ? '날아간 거리 ' + fmt(xFly(), 2) + 'm — 망 안쪽 끝 ' + fmt(S.wg / 100, 2) + 'm보다 벽 쪽' : hw === 'mesh' ? '지름 1.2cm 볼트가 그물코 20mm를 빠져나갔습니다(가정)' : '망과 망 사이가 30cm 벌어져 있었습니다') + '. 땅에 닿는 속도 ' + fmt(vGround(), 1) + 'm/s · ' + fmt(energy(), 0) + 'J'; }
+    else if (st === 'miss') { txt = hole() === 'tip' ? '망을 벗어남' : '망에 닿지 않고 빠짐'; cls = 'ng'; sub = hole() === 'tip' ? '망 끝 바깥을 지나 계속 떨어집니다.' : WHY[hole()] + ' — 계속 떨어집니다.'; }
+    else if (st === 'run') { txt = '떨어지는 중'; cls = 'warn'; }
+    else { txt = '대기 중'; cls = 'ok'; sub = '①에서 「▶ 물건 떨어뜨리기」를 눌러 보세요. 지금 조건이면 ' + (c ? '망이 받습니다.' : WHY[hole()] + '.'); }
+    $('rNow').textContent = txt; $('rNow').className = 'v ' + cls; $('rNowS').textContent = sub;
+    if (st === 'caught') { hr.textContent = shelfCatch() ? '✔ 방호 선반이 받았습니다' : '✔ 망이 받았습니다'; hr.className = 't ok'; }
+    else if (st === 'ground' || st === 'miss') { hr.textContent = hole() === 'tip' ? '⚠ 망을 벗어남' : hole() === 'wall' ? '⚠ 비계 쪽 틈으로 빠짐' : hole() === 'mesh' ? '⚠ 그물코로 빠짐' : '⚠ 이음 틈으로 빠짐'; hr.className = 't ng'; }
+    else { hr.textContent = c ? (shelfCatch() ? '방호 선반이 받습니다' : '망이 받습니다') : hole() === 'tip' ? '망을 벗어납니다' : hole() === 'mesh' ? '그물코로 빠집니다' : '틈으로 빠집니다'; hr.className = 't ' + (c ? 'ok' : 'ng'); }
+    if (st === 'ground') { b.className = ''; b.style.display = 'block'; b.textContent = '⚠ ' + (hole() === 'tip' ? '망을 벗어나' : hole() === 'wall' ? '망과 비계 사이 틈으로' : hole() === 'mesh' ? '그물코를 빠져나가 출입구 앞' : '망 이음 틈으로') + ' 땅으로 — ' + fmt(vGround(), 1) + 'm/s (시속 ' + fmt(vGround() * 3.6, 0) + 'km)'; }
+    else if (st === 'caught' && shelfCatch()) { b.className = 'okb'; b.style.display = 'block'; b.textContent = '✔ 방호 선반이 받았습니다 — 높이 ' + yLow() + 'm'; }
+    else if (st === 'caught') { b.className = 'okb'; b.style.display = 'block'; b.textContent = '✔ 망이 받았습니다 — ' + fmt(xFly(), 2) + 'm ≤ 망 끝 ' + fmt(tipX(), 2) + 'm'; }
+    else b.style.display = 'none';
   }
-  function setState(s) { S.state = s; refresh(); }
-  function surfY(n, x) { return n.h + x * Math.tan(n.a); }
+  function setState(s) { S.state = s; refreshNow(); }
+
+  // ---------- 움직임 ----------
   function step(dt) {
-    if (S.state === 'run') {
-      var px = S.x, py = S.y;
-      S.vy += G * dt; S.x += S.vx * dt; S.y -= S.vy * dt; S.t += dt;
-      var ns = nets();
-      for (var i = 0; i < ns.length; i++) {
-        var n = ns[i], xe = n.L * Math.cos(n.a);
-        if (S.x <= xe && S.x >= 0 && py > surfY(n, px) && S.y <= surfY(n, S.x)) {
-          if (n.a < 0.05 && !S.bounced) { S.y = surfY(n, S.x) + 0.01; S.vy = -2.5; S.bounced = true; }
-          else { S.y = surfY(n, S.x); S.hitNet = n.h; S.roll = n; setState('caught'); }
-          break;
-        }
+    var p = S.p, st = S.state, tf;
+    if (st === 'caught') { // 망이 출렁이다 멈춤
+      if (S.ts >= 2.5) return;
+      S.ts = Math.min(2.5, S.ts + dt); S.sag = S.sagA * (1 - Math.exp(-4.5 * S.ts) * Math.cos(11 * S.ts)); return;
+    }
+    if (st !== 'run' && st !== 'miss') return;
+    S.t += dt; tf = S.t - PRE; if (tf < 0) return;
+    if (S.mode === 'dump') {
+      if (dumpSafe()) { // 통 안으로 떨어져 내려감 (화면용: 통 벽에 부딪히며 천천히)
+        var yc = HB + 1.0 - 0.5 * (G * 0.45) * tf * tf; p.x = CHX; p.z = CHZ; p.r = tf * 2;
+        if (yc <= 1.25) { yc = 1.25; setState('bin'); } p.y = yc;
+      } else {
+        if (tf >= dumpT()) { tf = dumpT(); setState('hit'); }
+        p.x = TV * tf; p.y = HB - 0.5 * G * tf * tf; p.z = 0; p.r = tf * 5;
+        while (S.nDot < dots.length && S.nDot * DOT <= tf) { var td2 = S.nDot * DOT, d2 = dots[S.nDot]; d2.position.set(TV * td2, HB - 0.5 * G * td2 * td2, 0); d2.visible = true; S.nDot++; }
       }
-      if (S.y <= 0.04) { S.y = 0.04; setState('ground'); }
-      if (S.t - (S.lt || 0) > 0.03) { S.lt = S.t; tpts.push(S.x, S.y, 0); }
-    } else if (S.state === 'caught' && S.roll) {
-      S.x = Math.max(0.12, S.x - 0.8 * (1 / 60)); S.y = surfY(S.roll, S.x) + 0.04;
+      return;
+    }
+    if (caught()) {
+      var tc = tCatch(); if (tf >= tc) { tf = tc; S.ts = 0; S.sagA = shelfCatch() ? 0 : 0.3 * Math.min(1, 0.4 + (tipX() - S.v * tc) / 0.5); setState('caught'); }
+    } else {
+      if (st === 'run' && tf >= tFall()) setState('miss');
+      if (tf >= tGround()) { tf = tGround(); setState('ground'); }
+    }
+    p.x = S.v * tf; p.y = HB - 0.5 * G * tf * tf; p.r = tf * 4;
+    while (S.nDot < dots.length && S.nDot * DOT <= tf) { // 지나간 자리(점선)
+      var td = S.nDot * DOT, d = dots[S.nDot]; d.position.set(S.v * td, HB - 0.5 * G * td * td, 0); d.visible = true; S.nDot++;
     }
   }
   function place() {
-    brick.position.set(S.x, S.y, 0); brick.rotation.z = S.state === 'run' ? S.t * 6 : 0;
-    trail.geometry.setAttribute('position', new THREE.Float32BufferAttribute(tpts.length ? tpts : [0, 0, 0], 3)); trail.geometry.computeBoundingSphere();
-    trail.visible = tpts.length > 3;
-    var hit = S.state === 'ground' && Math.abs(S.x - 2.5) < 0.9;
-    if (hit) { lyingPose(P); man.rotation.set(0, Math.PI / 2, 0); } else { standPose(P); man.rotation.set(0, 0, 0); }
-    man.position.set(2.5, 0, hit ? 0 : 0.6); man.rotation.y += hit ? 0 : Math.PI / 2;
+    var p = S.p, st = S.state, r = OBJ[S.obj].r, y = p.y, show = st !== 'idle';
+    if (S.mode === 'dump') {
+      var pre = st === 'run' && S.t < PRE;
+      thing.visible = halo.visible = show;
+      if (pre) thing.position.set(dumpSafe() ? CHX : 0, HB + 1.0, dumpSafe() ? CHZ : 0); else thing.position.set(p.x, st === 'hit' ? 0.14 : p.y, p.z);
+      thing.rotation.set(0, 0.4, st === 'hit' ? 0 : st === 'bin' ? 0.2 : -p.r);
+      halo.position.copy(thing.position);
+      var pl = pre ? 1 + 0.5 * Math.sin(S.t / PRE * Math.PI) : 1; halo.scale.set(pl, pl, pl);
+      ring.visible = st === 'hit'; if (ring.visible) ring.position.set(p.x, 0.04, 0);
+      return;
+    }
+    if (st === 'caught') { y = surfY(p.x) - S.sag + r; sagNet(); }
+    else if (st === 'ground') y = r;
+    else if (st === 'run' && S.t < PRE) y = HB + r;
+    thing.visible = halo.visible = show;
+    thing.position.set(p.x, y, 0); thing.rotation.set(0, 0.5, st === 'caught' ? -rad() : st === 'ground' ? 0 : -p.r);
+    halo.position.copy(thing.position);
+    var pulse = st === 'run' && S.t < PRE ? 1 + 0.5 * Math.sin(S.t / PRE * Math.PI) : 1; halo.scale.set(pulse, pulse, pulse);
+    ring.visible = st === 'ground'; if (ring.visible) ring.position.set(p.x, 0.04, 0);
   }
-  function reset() { S.state = 'idle'; S.x = 0.15; S.y = drop() + 0.08; S.vy = 0; S.vx = VX; S.t = 0; S.lt = 0; S.bounced = false; S.hitNet = null; S.roll = null; tpts = []; update(); }
+  function animate() {
+    requestAnimationFrame(animate);
+    var dt = Math.min(clock.getDelta(), 0.1), n = Math.ceil(dt / 0.01), i;
+    for (i = 0; i < n; i++) step(dt / n);
+    place(); controls.update(); renderer.render(scene, camera);
+  }
+  function reset() {
+    S.state = 'idle'; S.t = 0; S.ts = 0; S.sag = 0; S.sagA = 0; S.nDot = 0; S.p.x = 0; S.p.y = HB; S.p.r = 0; S.p.z = 0;
+    dots.forEach(function (d) { d.visible = false; });
+    if (nets[0]) sagNet();
+    update();
+  }
+  function drop() { reset(); setState('run'); }
+  function setMode(mo) { if (S.mode === mo) return false; S.mode = mo; makeThing(); build(); return true; }   // 'fall' 기본(튕겨 나온 물건) / 'dump' ④ 자재 버리기
+  function fallMode() { setMode('fall'); }
   function bind() {
-    $('expIn').onchange = function () { S.mode = ['short', 'gap', 'angle'].indexOf(this.value) >= 0 ? this.value : 'short'; build(); reset(); };
-    $('lenIn').onchange = function () { S.len = this.value === '2' ? 2 : 1; build(); reset(); };
-    $('gapIn').onchange = function () { S.two = this.value === 'two'; build(); reset(); };
-    $('angIn').onchange = function () { S.ang = this.value === '25' ? 25 : 0; build(); reset(); };
-    $('bGo').onclick = function () { reset(); setState('run'); };
-    $('bReset').onclick = function () { $('lenIn').value = '1'; $('gapIn').value = 'one'; $('angIn').value = '0'; S.len = 1; S.two = false; S.ang = 0; build(); reset(); };
+    $('reachIn').onchange = function () { fallMode(); S.reach = parseFloat(this.value); build(); reset(); };
+    $('gapIn').onchange = function () { fallMode(); S.gap = parseFloat(this.value); build(); reset(); };
+    $('angIn').onchange = function () { fallMode(); S.ang = parseFloat(this.value); build(); reset(); };
+    $('objIn').onchange = function () { fallMode(); S.obj = this.value; makeThing(); build(); reset(); };
+    $('vIn').oninput = function () { var ch = setMode('fall'); S.v = parseFloat(this.value); if (small() || ch) build(); reset(); };
+    $('wgIn').onchange = function () { fallMode(); S.wg = parseFloat(this.value); build(); reset(); };
+    $('jtIn').onchange = function () { fallMode(); S.jt = this.value; build(); reset(); };
+    $('lowIn').onchange = function () { fallMode(); S.low = this.value; build(); reset(); };
+    $('dumpIn').onchange = function () { S.dump = this.value === 'throw' ? 'throw' : 'chute'; S.mode = 'dump'; makeThing(); build(); reset(); };
+    $('bDump').onclick = function () { setMode('dump'); reset(); setState('run'); };
+    $('bDrop').onclick = function () { fallMode(); drop(); };
+    $('bReset').onclick = function () {
+      S.mode = 'fall'; S.dump = 'chute'; $('dumpIn').value = 'chute';
+      $('reachIn').value = '2.0'; $('gapIn').value = '10'; $('angIn').value = '25'; $('objIn').value = 'clamp'; $('vIn').value = 1.2; $('wgIn').value = '0'; $('jtIn').value = 'lap'; $('lowIn').value = 'net';
+      S.reach = 2; S.gap = 10; S.ang = 25; S.obj = 'clamp'; S.v = 1.2; S.wg = 0; S.jt = 'lap'; S.low = 'net'; makeThing(); build(); reset();
+    };
   }
-  stage(frame);
-  brick = box(0.22, 0.07, 0.11, mat(0xB5502E, { metalness: 0, roughness: 0.9 }), 0, 0, 0); brick.scale.set(1.6, 1.6, 1.6); ST.scene.add(brick);
-  trail = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({ color: 0xF2B705 })); ST.scene.add(trail);
-  P = person(); man = P.g; ST.scene.add(man);
-  build(); bind(); reset(); loop(step, place);
-  window.GPSim = { S: S, xAt: xAt };
-
+  window.GPNet = { S: S, dumpT: dumpT, dumpNetX: dumpNetX, dumpX: dumpX, dumpV: dumpV, dumpE: dumpE, hole: hole, D: D, yLow: yLow, shelfCatch: shelfCatch, tFall: tFall, xFly: xFly, tipX: tipX, caught: caught, netY: netY, tGround: tGround, xGround: xGround, vGround: vGround, energy: energy, kg: kg, update: update };
+  bind(); init(); update(); animate();
 })();
 </script>
 <script>
-/* 쇼츠 영상과 같은 조건으로 열기: 주소 끝 #이름. #이름&play 는 녹화용 자동 재생 — 2026-12 */
+/* 쇼츠 영상과 같은 조건으로 열기: 주소 끝 #이름 (예: …html#netreach). 영상 설명란 링크용 — 2026-11 */
 (function () {
   function $(id) { return document.getElementById(id); }
   function set(id, v, ev) { var e = $(id); if (!e) return; e.value = String(v); e.dispatchEvent(new Event(ev || 'change')); }
@@ -350,27 +564,38 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
   function toast(t) {
     var d = document.createElement('div');
     d.setAttribute('role', 'status');
-    d.style.cssText = 'position:fixed;left:12px;right:12px;top:70px;margin:0 auto;width:max-content;max-width:min(560px,calc(100vw - 24px));z-index:9999;background:#1B1B1B;color:#fff;border:2px solid #F2B705;border-radius:12px;padding:12px 16px;font:600 14px/1.5 Pretendard,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.5);cursor:pointer';
+    d.style.cssText = 'position:fixed;left:12px;right:12px;top:70px;margin:0 auto;width:max-content;max-width:min(560px,calc(100vw - 24px));z-index:9999;background:#1B1B1B;color:#fff;border:2px solid #F2B705;border-radius:12px;padding:12px 16px;font:600 14px/1.5 Pretendard,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35);cursor:pointer;word-break:keep-all';
     d.innerHTML = '🎬 ' + t + ' <span style="color:#8a8f96;font-weight:500">(눌러서 닫기)</span>';
     d.onclick = function () { d.remove(); };
     document.body.appendChild(d); setTimeout(function () { if (d.parentNode) d.remove(); }, 9000);
   }
   var P = {
-    debrisshort: { msg: '영상과 같은 조건: <b>외벽 19m에서 벽돌이 떨어짐 · 10m 높이 방지망을 1m만 내밂</b>. 「▶ 벽돌이 떨어짐」을 눌러 보세요. (2m로 바꿔 비교해 보세요)',
-      run: function (set, click) { click('bReset'); set('expIn', 'short'); set('lenIn', '1'); } },
-    debrisgap: { msg: '영상과 같은 조건: <b>외벽 21m에서 벽돌이 떨어짐 · 방지망은 3m 한 단만</b>. 「▶ 벽돌이 떨어짐」을 눌러 보세요. (10m 이내마다로 바꿔 비교해 보세요)',
-      run: function (set, click) { click('bReset'); set('expIn', 'gap'); set('gapIn', 'one'); } },
-    debrisflat: { msg: '영상과 같은 조건: <b>외벽 19m에서 벽돌이 떨어짐 · 10m 방지망 2m를 수평(0°)으로 침</b>. 「▶ 벽돌이 떨어짐」을 눌러 보세요. (25°로 바꿔 비교해 보세요)',
-      run: function (set, click) { click('bReset'); set('expIn', 'angle'); set('angIn', '0'); } }
+    netreach: { msg: '영상과 같은 조건: <b>설치 간격 10m · 내민 길이 1.0m · 클램프 1kg · 튕겨 나오는 속도 1.2m/s(가정)</b>. 「▶ 물건 떨어뜨리기」를 눌러 보세요. (내민 길이를 2.0m로 바꿔 비교해 보세요)',
+      run: function (set, click) { click('bReset'); set('reachIn', '1.0'); } },
+    netgap: { msg: '영상과 같은 조건: <b>내민 길이 2.0m · 설치 간격 20m마다 · 클램프 1kg · 튕겨 나오는 속도 1.2m/s(가정)</b>. 「▶ 물건 떨어뜨리기」를 눌러 보세요. (설치 간격을 10m마다로 바꿔 비교해 보세요)',
+      run: function (set, click) { click('bReset'); set('gapIn', '20'); } },
+    netangle: { msg: '영상과 같은 조건: <b>설치 간격 10m · 내민 길이 2.0m · 망 각도 45도(기준 밖) · 클램프 1kg · 튕겨 나오는 속도 1.2m/s(가정)</b>. 「▶ 물건 떨어뜨리기」를 눌러 보세요. (각도를 25도로 바꿔 비교해 보세요)',
+      run: function (set, click) { click('bReset'); set('angIn', '45'); } },
+    netwall: { msg: '영상과 같은 조건: <b>설치 간격 10m · 내민 길이 2.0m · 망과 비계 사이 틈 50cm(기준 밖) · 클램프 1kg · 벽을 따라 툭 떨어짐(튕겨 나오는 속도 0.3m/s 가정)</b>. 「▶ 물건 떨어뜨리기」를 눌러 보세요. (틈을 25cm로 바꿔 비교해 보세요)',
+      run: function (set, click) { click('bReset'); set('vIn', 0.3, 'input'); set('wgIn', '50'); } },
+    netjoint: { msg: '영상과 같은 조건: <b>설치 간격 10m · 내민 길이 2.0m · 옆 망과 이음이 겹치지 않고 30cm 벌어짐 · 클램프 1kg · 튕겨 나오는 속도 1.2m/s(가정)</b>. 「▶ 물건 떨어뜨리기」를 눌러 보세요. (이음을 「15cm 이상 겹침」으로 바꿔 비교해 보세요)',
+      run: function (set, click) { click('bReset'); set('jtIn', 'open'); } },
+    netshelf: { msg: '영상과 같은 조건: <b>설치 간격 10m · 내민 길이 2.0m · 작은 볼트(지름 1.2cm) · 벽을 따라 툭 떨어짐(튕겨 나오는 속도 0.3m/s 가정) · 맨 아래 단(출입구 위)도 낙하물 방지망</b>. 「▶ 물건 떨어뜨리기」를 눌러 보세요. (맨 아래 단을 「방호 선반」으로 바꿔 비교해 보세요)',
+      run: function (set, click) { click('bReset'); set('vIn', 0.3, 'input'); set('objIn', 'sbolt'); set('lowIn', 'net'); } },
+    netdump: { msg: '영상과 같은 조건: <b>높이 30m 맨 위 발판에서 각재 토막(2kg, 가정)을 바깥으로 그냥 던짐(초속 3m 가정) · 낙하물방지망 10m마다·내민 길이 2.0m</b>. 「▶ 자재 버리기」를 눌러 보세요. (버리는 방법을 「투하설비로 내림」으로 바꿔 비교해 보세요)',
+      run: function (set, click) { click('bReset'); set('dumpIn', 'throw'); } }
   };
-  function autoPlay(p) {
+  function autoPlay(p) { // 안내문 「▶ …」에 적힌 버튼을 찾아 눌러 줌 — 버튼이 없는 장면(바로 시작)은 그대로 둠
     var m = (p.msg || '').match(/「([^」]+)」[^「]*눌러/); if (!m) return;
-    var want = m[1].replace(/[▶⏸↺\s]/g, ''), bs = document.querySelectorAll('button'), i;
-    for (i = 0; i < bs.length; i++) if ((bs[i].textContent || '').replace(/[▶⏸↺\s]/g, '').indexOf(want) === 0) { setTimeout(function (b) { b.click(); }.bind(null, bs[i]), 900); return; }
+    var want = m[1].replace(/[▶⏸↺\s]/g, '');
+    var bs = document.querySelectorAll('button'), i, t;
+    for (i = 0; i < bs.length; i++) { t = (bs[i].textContent || '').replace(/[▶⏸↺\s]/g, ''); if (t === want && bs[i].offsetParent !== null) { setTimeout(function (b) { b.click(); }.bind(null, bs[i]), 900); return; } }
+    for (i = 0; i < bs.length; i++) { t = (bs[i].textContent || '').replace(/[▶⏸↺\s]/g, ''); if (t && t.indexOf(want) === 0) { setTimeout(function (b) { b.click(); }.bind(null, bs[i]), 900); return; } }
   }
   function go() {
     var raw = decodeURIComponent((window.GP_HASH0 || location.hash || '').replace('#', '')); window.GP_HASH0 = '';
     var parts = raw.split('&'), h = parts[0], play = parts.indexOf('play') > 0;
+    var ALIAS = {debrisshort:'netreach',debrisgap:'netgap',debrisflat:'netangle'}; h = ALIAS[h] || h;   // 12-27에 따로 만든 같은 장면 주소도 이 화면으로 (2026-12-28 합침)   // #이름&play = 녹화용: 안내창 없이 버튼까지 자동으로 누름 (2026-12-26)
     var p = P[h]; if (!p) return;
     try { p.run(set, click); if (play) autoPlay(p); else toast(p.msg); } catch (e) { console.error(e); }
   }

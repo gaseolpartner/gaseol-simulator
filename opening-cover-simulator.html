@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>달비계 추락 시뮬레이터 | 가설파트너</title>
-<meta name="description" content="슬래브 개구부 덮개를 고정하지 않거나, 약한 판을 덮거나, 덮개를 치운 채 표시·난간을 하지 않으면 어떻게 되는지 3D로 보는 안전교육 시뮬레이터. 산업안전보건기준에 관한 규칙 제43조 기준.">
+<title>개구부 덮개 시뮬레이터 | 가설파트너</title>
+<meta name="description" content="슬래브 개구부 덮개를 고정했을 때와 그냥 올려만 두었을 때를 3D로 비교하는 안전교육 시뮬레이터. 발에 밀린 덮개가 구멍으로 빠지며 일어나는 추락 체험.">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="gp-sim-quality.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -50,6 +50,8 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
 .gauge i{display:block;height:100%;width:0;background:#4CC38A;transition:width .15s,background .15s}
 #banner{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);background:rgba(0,0,0,.8);border:1px solid #FF6369;color:#FFFFFF;border-radius:12px;padding:12px 18px;font-weight:800;font-size:16px;display:none;text-align:center;max-width:92%;pointer-events:none}
 #banner.okb{border-color:#4CC38A}
+#banner.wb{border-color:#F2B705}
+#banner{width:max-content}
 #hint{position:absolute;right:14px;bottom:14px;font-size:12px;color:#999999;background:rgba(0,0,0,.5);padding:6px 10px;border-radius:8px;pointer-events:none}
 @media(max-width:800px){
   #app{flex-direction:column}
@@ -67,9 +69,9 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="가설파트너">
-<meta property="og:title" content="달비계 추락 시뮬레이터 | 가설파트너">
-<meta property="og:description" content="슬래브 개구부 덮개를 고정하지 않거나, 약한 판을 덮거나, 덮개를 치운 채 표시·난간을 하지 않으면 어떻게 되는지 3D로 보는 안전교육 시뮬레이터. 산업안전보건기준에 관한 규칙 제43조 기준.">
-<meta property="og:url" content="https://gaseolpartner.github.io/gaseol-simulator/suspended-scaffold-simulator.html">
+<meta property="og:title" content="개구부 덮개 시뮬레이터 | 가설파트너">
+<meta property="og:description" content="슬래브 개구부 덮개를 고정했을 때와 그냥 올려만 두었을 때를 3D로 비교하는 안전교육 시뮬레이터. 발에 밀린 덮개가 구멍으로 빠지며 일어나는 추락 체험.">
+<meta property="og:url" content="https://gaseolpartner.github.io/gaseol-simulator/opening-cover-simulator.html">
 <meta property="og:image" content="https://gaseolpartner.github.io/gaseol-simulator/icons/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -79,75 +81,65 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
 
 </head>
 <body>
-<div class="gp-topbar gp-topbar-3d"><div class="gp-topbar-inner"><div class="gp-tb-left"><a class="gp-logo gp-logo-mini" href="index.html" aria-label="가설파트너"><span class="gp-li"></span><span class="gp-lt"><b>가설파트너</b><small>GASEOL PARTNER</small></span></a><a class="gp-back" href="index.html">← 시뮬레이터 목록</a><span class="gp-tb-title gp-hide-m">달비계 추락 시뮬레이터</span></div><div class="gp-tb-left"><a class="gp-hide-m" href="https://gaseolpartner.com"><span class="dot"></span>가설파트너 홈페이지 ↗</a><span class="gp-copy gp-hide-m">ⓒ Gaseolpartner.</span></div></div></div>
+<div class="gp-topbar gp-topbar-3d"><div class="gp-topbar-inner"><div class="gp-tb-left"><a class="gp-logo gp-logo-mini" href="index.html" aria-label="가설파트너"><span class="gp-li"></span><span class="gp-lt"><b>가설파트너</b><small>GASEOL PARTNER</small></span></a><a class="gp-back" href="index.html">← 시뮬레이터 목록</a><span class="gp-tb-title gp-hide-m">개구부 덮개 시뮬레이터</span></div><div class="gp-tb-left"><a class="gp-hide-m" href="https://gaseolpartner.com"><span class="dot"></span>가설파트너 홈페이지 ↗</a><span class="gp-copy gp-hide-m">ⓒ Gaseolpartner.</span></div></div></div>
 
 <div id="app">
   <div id="view">
     <div id="hud">
-      <div class="hcard"><div class="t">슬래브 개구부 1.0×1.0m · 아래층까지 <span id="hH">3</span>m</div><div class="n" id="hA">-</div><div class="t" id="hA2">-</div></div>
-      <div class="hcard"><div class="t" id="hBt">-</div><div class="n" id="hB">-</div><div class="gauge"><i id="hG"></i></div></div>
+      <div class="hcard"><div class="t">개구부 덮개 (아래층까지 <span id="hH">3</span>m)</div><div class="n" id="hC">고정한 덮개</div><div class="t" id="hC2">「개구부」 표시 있음</div></div>
+      <div class="hcard"><div class="t">발에 밀린 거리 / 걸친 길이 (가정)</div><div class="n" id="hL">0cm / 10cm</div><div class="gauge"><i id="hG"></i></div><div class="t" id="hV" style="margin-top:5px">떨어지면 7.7m/s</div></div>
     </div>
     <div id="banner"></div>
     <div id="hint">마우스 끌기: 돌리기 · 휠: 확대</div>
   </div>
   <aside id="panel">
-    <h1>개구부 덮개 추락 시뮬레이터</h1>
-    <p class="lead">슬래브의 설비 구멍, 엘리베이터 자리, 계단 자리처럼 뚫린 곳은 판 한 장으로 덮어 두는 일이 많습니다. 그 판이 밀리거나, 깨지거나, 잠깐 치운 사이에 사람이 지나가면 아래층으로 떨어집니다.</p>
-
-    <div class="sec">
-      <h2>체험 선택</h2>
-      <div class="row"><select id="expIn" aria-label="체험 선택" style="width:100%">
-        <option value="fix" selected>① 덮개를 고정하지 않고 얹어만 두면?</option>
-        <option value="weak">② 얇은 판으로 덮으면?</option>
-        <option value="open">③ 덮개를 잠깐 치운 사이에 지나가면?</option></select></div>
-    </div>
+    <h1>개구부 덮개 시뮬레이터</h1>
+    <p class="lead">슬래브에 뚫린 설비 개구부를 덮개로 막아 두었습니다. 덮개를 고정했을 때와 그냥 올려만 두었을 때, 작업자가 밟고 지나가면 어떻게 되는지 확인해 보세요.</p>
 
     <div class="sec">
       <h2>① 해 보기</h2>
       <div class="btns">
-        <button class="btn" id="bGo" type="button">▶ 자재 들고 지나가기</button>
+        <button class="btn" id="bWalk" type="button">▶ 작업자 지나가기</button>
         <button class="btn line" id="bReset" type="button">↺ 처음으로</button>
       </div>
-      <p class="note" id="tryNote">-</p>
+      <p class="note">작업자가 슬래브 위를 걸어 개구부 쪽으로 갑니다. 아래 ②에서 덮개 상태를 바꾼 뒤 다시 눌러 비교해 보세요.</p>
     </div>
 
     <div class="sec">
       <h2>② 조건</h2>
-      <div id="cFix">
-        <div class="row"><label for="fixIn">덮개 설치</label><select id="fixIn">
-          <option value="0" selected>얹어만 둠 (고정·표시 없음)</option><option value="1">철물로 고정 + 개구부 표시</option></select></div>
-      </div>
-      <div id="cWeak" hidden>
-        <div class="row"><label for="strIn">덮개 재료</label><select id="strIn">
-          <option value="thin" selected>얇은 합판 한 장 (견디는 힘 1.0kN, 가정)</option><option value="thick">두꺼운 합판 + 각재 받침 (견디는 힘 3.5kN, 가정)</option></select></div>
-      </div>
-      <div id="cOpen" hidden>
-        <div class="row"><label for="openIn">덮개를 치운 동안</label><select id="openIn">
-          <option value="0" selected>아무 조치 없음</option><option value="1">안전난간을 둘러 설치</option></select></div>
-      </div>
-      <div class="row"><label for="hIn">아래층 바닥까지</label><select id="hIn">
-        <option value="3" selected>3m (한 층)</option><option value="6">6m (두 층 뚫림)</option></select></div>
+      <div class="row"><label for="covIn">덮개 상태</label><select id="covIn">
+        <option value="fixed" selected>고정한 덮개 + 「개구부」 표시</option><option value="loose">고정 안 한 덮개 (그냥 올려놓음)</option><option value="none">덮개 없음</option><option value="thin">얇은 판을 덮어만 둠 (합판 4mm · 각재 없음)</option><option value="plain">표시 없는 합판 덮개 (고정 안 함)</option><option value="cart">사람용 덮개 위로 운반 대차 800kg (가정)</option></select></div>
+      <div class="row"><label for="lapIn">덮개가 구멍 가장자리에 걸친 길이 (가정)</label><select id="lapIn">
+        <option value="10" selected>10cm</option><option value="5">5cm</option><option value="2">2cm</option></select></div>
+      <div class="row"><label for="pushIn">발에 차여 밀리는 거리 (가정)</label><select id="pushIn">
+        <option value="5">5cm</option><option value="10" selected>10cm</option><option value="15">15cm</option></select></div>
+      <div class="slider"><div class="top"><span>아래층 바닥까지 높이</span><b id="hLbl">3 m</b></div><input type="range" id="hIn" min="3" max="10" step="1" value="3"></div>
+      <p class="note">개구부 크기 80×80cm는 예시입니다. 「밀리는 거리」는 고정 안 한 덮개에만 적용됩니다. 덮개 없음·얇은 판은 작업자가 자재를 들고 가느라 앞을 못 본 경우입니다. 「표시 없는 합판 덮개」는 다른 작업자가 자재로 알고 가져간 뒤 지나가는 경우(가정)입니다. 「운반 대차」는 고정·표시한 사람용 덮개(12mm 합판 + 각재) 위로 자재를 실은 대차를 밀고 지나가는 경우입니다.</p>
     </div>
 
     <div class="sec">
       <h2>③ 결과</h2>
-      <div class="res"><div class="k">기준 확인 (제43조 제1항)</div><div class="s" id="rChk"></div></div>
-      <div class="res"><div class="k" id="rFk">밟는 힘 / 덮개가 견디는 힘</div><div class="v" id="rF">-</div><div class="s" id="rFs"></div></div>
+      <div class="res"><div class="k">덮개 (뒤집히거나 떨어지지 않게 설치 · 개구부임을 표시)</div><div class="v" id="rCov">-</div><div class="s" id="rCovS"></div></div>
+      <div class="res"><div class="k">걸친 길이와 밀리는 거리 (가정)</div><div class="v" id="rLap">-</div><div class="s" id="rLapS"></div></div>
+      <div class="res"><div class="k">이 높이에서 떨어지면</div><div class="v" id="rV">-</div><div class="s" id="rVS"></div></div>
       <div class="res"><div class="k">지금 상태</div><div class="v" id="rNow">-</div><div class="s" id="rNowS"></div></div>
     </div>
 
     <div class="sec">
       <h2>기준</h2>
-      <p class="note">산업안전보건기준에 관한 규칙 제43조(개구부 등의 방호 조치) ① 작업발판 및 통로의 끝이나 개구부로서 근로자가 추락할 위험이 있는 장소에는 안전난간, 울타리, 수직형 추락방망 또는 덮개 등의 방호 조치를 충분한 강도를 가진 구조로 튼튼하게 설치하여야 하며, 덮개를 설치하는 경우에는 뒤집히거나 떨어지지 않도록 설치하여야 한다. 이 경우 어두운 장소에서도 알아볼 수 있도록 개구부임을 표시해야 한다. ② 난간등을 설치하는 것이 매우 곤란하거나 작업의 필요상 임시로 난간등을 해체하여야 하는 경우 추락방호망을 설치하여야 한다.</p>
-      <p class="note">교육용 단순화(모두 가정): 작업자 75kg + 든 자재 40kg. 밟는 순간 힘은 몸무게의 1.5배로 둠. 얹어만 둔 덮개는 걸음에 밀려 0.7m 미끄러진다고 둠. 덮개 재료가 견디는 힘은 예시 값이며 실제는 재료·받침 간격에 따라 다릅니다.</p>
-      <p class="note">교육용 시뮬레이션입니다. 실제 현장은 작업계획서와 안전 기준을 따르세요.</p>
+      <p class="note">산업안전보건기준에 관한 규칙 제43조(개구부 등의 방호 조치) 제1항 — 작업발판 및 통로의 끝이나 개구부로서 근로자가 추락할 위험이 있는 장소에는 안전난간, 울타리, 수직형 추락방망 또는 덮개 등의 방호 조치를 충분한 강도를 가진 구조로 튼튼하게 설치해야 하며, 덮개를 설치하는 경우에는 뒤집히거나 떨어지지 않도록 설치해야 합니다. 이 경우 어두운 장소에서도 알아볼 수 있도록 개구부임을 표시해야 합니다.</p>
+      <p class="note">제2항 — 난간 등을 설치하는 것이 매우 곤란하거나 작업의 필요상 임시로 난간 등을 해체해야 하는 경우에는 추락방호망을 설치하고, 추락방호망을 설치하기 곤란한 경우에는 근로자에게 안전대를 착용하도록 하는 등 추락 위험을 방지하기 위한 조치를 해야 합니다.</p>
+      <p class="note">교육용 단순화: 조문에는 치수 숫자가 없습니다. 개구부 크기(80×80cm), 걸친 길이(10·5·2cm), 발에 밀리는 거리(5·10·15cm)는 모두 가정한 예시 값입니다. 고정 안 한 덮개는 발에 차이면 「밀리는 거리」만큼 걷는 방향으로 미끄러지고, 밀린 거리가 걸친 길이와 같거나 더 크면 덮개 한쪽이 구멍 안으로 빠져 뒤집힌다고 가정했습니다(걷는 방향의 걸침만 보았습니다). 고정한 덮개는 밟아도 움직이지 않는다고 보았고, 덮개의 강도(사람·자재 무게를 견디는지)는 다루지 않습니다. 떨어지는 속도는 공기저항을 무시한 값(속도 = √(2×9.81×높이))입니다.</p>
+      <p class="note">KCS 21 70 10(추락재해 방지시설) 3.3 개구부 수평보호덮개 — (1) 12mm 합판과 45mm × 45mm 각재 등으로 설치, (3) 근로자·장비 등의 2배 이상의 무게를 견딜 수 있도록, (11) 자재 등을 개구부에 덮어 놓거나 자재 등으로 개구부가 가려지지 않도록. 「얇은 판을 덮어만 둠」(2026-11-19 추가)은 교육용 단순화: 작업자 75kg + 들고 있는 자재 25kg = 100kg(가정), 판이 견디는 무게 = 4 × 휨 파괴강도 × 단면계수 ÷ 경간(80cm 가운데 하중)으로 보았고 휨 파괴강도 30MPa·발이 누르는 폭 30cm는 가정 값입니다(4mm 합판 약 12kg, 12mm 합판 + 45×45mm 각재 2개 약 570kg). 견디는 무게보다 무거우면 판이 가운데에서 부러진다고 보았습니다.</p>
+      <p class="note">같은 3.3 — (4) 수평보호덮개는 바람, 장비 및 근로자에 의해 이탈되지 않도록 설치, (8) 판재를 사용하는 경우 근로자가 개구부 덮개임을 확인할 수 있도록 표지판을 설치, (10) 위험표지판은 어두운 곳에서도 눈에 띌 수 있는 형광페인트 등으로 표시. 「표시 없는 합판 덮개」(2026-11-26 추가)는 표시도 고정도 없는 합판을 다른 작업자가 자재로 알고 가져가는 상황을 가정한 교육용 장면입니다(가져가는 사람·시각은 가정).</p>
+      <p class="note">같은 3.3 — (2) 차도 및 운송로 등에 위치한 수평보호덮개는 해당 현장에서 가장 큰 운송수단의 2배 이상의 하중을 견딜 수 있도록, (3) 근로자, 장비 등의 2배 이상의 무게를 견딜 수 있도록 설치. 「사람용 덮개 위로 운반 대차 800kg」(2026-12-04 추가)은 교육용 단순화: 대차와 실은 자재 800kg은 가정한 값이고, 덮개가 견디는 무게는 위 「얇은 판」과 같은 식(12mm 합판 + 45×45mm 각재 2개, 약 570kg)으로 보았으며, 대차 무게가 덮개 가운데에 한꺼번에 실린다고 보았습니다(바퀴 위치·충격은 미반영). 견디는 무게보다 무거우면 덮개가 가운데에서 부러지고 대차가 아래층으로 떨어진다고 보았습니다.</p>
+      <p class="note">교육용 시뮬레이션입니다. 실제 덮개의 재료·두께·고정 방법은 현장 작업계획과 관리감독자의 지시를 따르세요.</p>
     </div>
 
     <div class="sec links">
       <h2>더 알아보기</h2>
       <a href="quiz.html">✅ 체험 확인 퀴즈 5문항 · 확인서 받기 →</a>
-      <a href="guardrail-simulator.html">안전난간 시뮬레이터 →</a>
-      <a href="fall-net-simulator.html">추락방호망 시뮬레이터 →</a>
+      <a href="guardrail-simulator.html">안전난간 추락 시뮬레이터 →</a>
     </div>
   </aside>
 </div>
@@ -156,32 +148,30 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var G = 9.81, UP = new THREE.Vector3(0, 1, 0), _d = new THREE.Vector3();
-  function V3(x, y, z) { return new THREE.Vector3(x, y, z); }
+  var G = 9.81, HALF = 0.4, TS = 0.2, CT = 0.03, X0 = -2.0, X1 = 1.4, SPD = 1.4;
+  /* HALF: 개구부 반폭(80cm 예시), TS: 슬래브 두께, CT: 덮개 두께(보이도록 실제보다 두껍게) */
+  var S = { H: 3, cov: 'fixed', lap: 0.10, push: 0.10, state: 'idle', t: 0, slid: 0, lay: 0, vHit: 0,
+    man: { x: X0, y: 0, vy: 0, rx: 0 }, cv: { mode: 'rest', x: 0, y: 0, th: 0, w: 0, vy: 0 } };
+
+  function willSlide() { return S.cov === 'loose'; }
+  var HX0 = 3.2, HXC = HALF + 0.55, TK0 = 1.6, TK1 = 2.4, TK2 = 3.9;   /* 표시 없는 덮개: 가져가는 작업자 출발 위치·덮개 옆 위치, 도착·들어 올림·떠남 시각(초, 가정) */
+  var LOAD = 100, NEED = 200, FB = 30, BW = 300, SPANMM = 800;   /* 얇은 판: 작업자+자재 100kg(가정), KCS 2배 = 200kg, 휨 파괴강도 30MPa·누르는 폭 30cm(가정) */
+  function capKg(t, joist) { var Z = BW * t * t / 6 + (joist ? 2 * 45 * 45 * 45 / 6 : 0); return 4 * FB * Z / SPANMM / G; }
+  var CART = 800;   /* 운반 대차 + 자재 800kg (가정, 2026-12-04) */
+  function strength() { return { thin: capKg(4, false), std: capKg(12, true), load: LOAD, need: NEED, cart: CART, cneed: CART * 2 }; }
+  function outcome() { // 'safe' | 'shifted' | 'fall'
+    if (S.cov === 'none' || S.cov === 'thin' || S.cov === 'plain' || S.cov === 'cart') return 'fall';
+    if (S.cov === 'fixed') return 'safe';
+    return S.push >= S.lap - 1e-9 ? 'fall' : 'shifted';
+  }
+  function remain() { return Math.max(0, S.lap - S.slid); }
+  function dropV() { return Math.sqrt(2 * G * S.H); }
+
+  // ---------- 3D ----------
+  var cartG = null, taker, scene, camera, renderer, controls, clock, bldg, coverG, thinL = null, thinR = null, man, body, legL, legR, armL, armR, carry, M = {}, signTex;
   function mat(c, o) { return new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.6, metalness: 0.2 }, o || {})); }
-  function rodMesh(r, m) { return new THREE.Mesh(new THREE.CylinderGeometry(r, r, 1, 10), m); }
-  function setRod(o, a, b) {
-    _d.subVectors(b, a); var L = _d.length() || 1e-4;
-    o.position.copy(a).addScaledVector(_d, 0.5); o.scale.set(1, L, 1); o.quaternion.setFromUnitVectors(UP, _d.clone().multiplyScalar(1 / L)); return o;
-  }
   function box(w, h, d, m, x, y, z) { var o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); return o; }
-  function fmt(n, d) { return n.toLocaleString('ko-KR', { minimumFractionDigits: d, maximumFractionDigits: d }); }
-  function badge(ok) { return ' <span class="badge ' + (ok ? 'ok">OK' : 'ng">NG') + '</span>'; }
-  function stripeTex() { // 노랑·검정 사선 (위험 표시)
-    var c = document.createElement('canvas'); c.width = c.height = 64; var x = c.getContext('2d'), i;
-    x.fillStyle = '#F2B705'; x.fillRect(0, 0, 64, 64); x.fillStyle = '#1B1B1B';
-    for (i = -64; i < 128; i += 32) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 16, 0); x.lineTo(i + 16 - 64, 64); x.lineTo(i - 64, 64); x.closePath(); x.fill(); }
-    var t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
-  }
-  var M = {
-    steel: mat(0xC9CED6, { metalness: 0.7, roughness: 0.35 }), dark: mat(0x2B2F35, { metalness: 0.4 }), conc: mat(0xA7ADB4, { metalness: 0.02, roughness: 0.95 }),
-    concE: mat(0x868C93, { metalness: 0.02, roughness: 0.95 }), ply: mat(0xC8A46B, { metalness: 0, roughness: 0.85 }), wood: mat(0x9A7448, { metalness: 0, roughness: 0.85 }),
-    yel: mat(0xF2B705, { metalness: 0.25 }), ng: mat(0xFF6369, { metalness: 0, emissive: 0x400A0A }), ok: mat(0x4CC38A, { metalness: 0 }),
-    vest: mat(0xFF7A1A, { metalness: 0 }), pants: mat(0x2F3A4A, { metalness: 0 }), boot: mat(0x1A1A1A, { metalness: 0 }), skin: mat(0xE0B990, { metalness: 0 }),
-    helm: mat(0xF2B705, { metalness: 0.1 }), belt: mat(0x1F2A44, { metalness: 0 }), lan: mat(0x2E7DFF, { metalness: 0, emissive: 0x0A2050 }),
-    load: mat(0x8B4A2B, { metalness: 0.1 }), win: mat(0x3B4A5A, { metalness: 0.4, roughness: 0.3 })
-  };
-  function person() {
+  function person(helm) {
     var g = new THREE.Group(), b = new THREE.Group(); g.add(b);
     var lL = new THREE.Group(), lR = new THREE.Group(), aL = new THREE.Group(), aR = new THREE.Group();
     lL.position.set(-0.11, 0.86, 0); lR.position.set(0.11, 0.86, 0);
@@ -189,188 +179,282 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     lL.add(box(0.15, 0.08, 0.28, M.boot, 0, -0.82, 0.05)); lR.add(box(0.15, 0.08, 0.28, M.boot, 0, -0.82, 0.05));
     b.add(lL); b.add(lR);
     b.add(box(0.42, 0.58, 0.24, M.vest, 0, 1.15, 0));
-    b.add(box(0.44, 0.06, 0.26, M.belt, 0, 0.95, 0));
     aL.position.set(-0.27, 1.40, 0); aR.position.set(0.27, 1.40, 0);
     aL.add(box(0.11, 0.6, 0.12, M.vest, 0, -0.3, 0)); aR.add(box(0.11, 0.6, 0.12, M.vest, 0, -0.3, 0));
     b.add(aL); b.add(aR);
     var head = new THREE.Mesh(new THREE.SphereGeometry(0.115, 16, 12), M.skin); head.position.set(0, 1.56, 0); b.add(head);
-    var hm = new THREE.Mesh(new THREE.SphereGeometry(0.135, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), M.helm); hm.position.set(0, 1.6, 0); b.add(hm);
+    var hm = new THREE.Mesh(new THREE.SphereGeometry(0.135, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), helm); hm.position.set(0, 1.6, 0); b.add(hm);
     return { g: g, b: b, lL: lL, lR: lR, aL: aL, aR: aR };
   }
-  function walkPose(p, t, amp) { var s = Math.sin(t * 7) * (amp == null ? 0.45 : amp); p.lL.rotation.x = s; p.lR.rotation.x = -s; p.aL.rotation.x = -s * 0.7; p.aR.rotation.x = s * 0.7; }
-  function standPose(p) { p.lL.rotation.set(0, 0, 0); p.lR.rotation.set(0, 0, 0); p.aL.rotation.set(0, 0, 0); p.aR.rotation.set(0, 0, 0); p.b.rotation.set(0, 0, 0); p.b.position.set(0, 0, 0); }
-  function lyingPose(p) { standPose(p); p.b.rotation.x = -Math.PI / 2; p.b.position.set(0, 0.14, 0); p.aL.rotation.x = p.aR.rotation.x = -2.6; }
-  var ST = {};
-  function stage(onFrame) {
+  function drawSign() { /* 노란 바탕 + 검은 사선 띠 + 「개구부」 글자 */
+    var c = signTex.image, x = c.getContext('2d'), n = c.width, i;
+    x.fillStyle = '#F2B705'; x.fillRect(0, 0, n, n);
+    x.save(); x.beginPath(); x.rect(0, 0, n, n); x.rect(n * 0.09, n * 0.09, n * 0.82, n * 0.82); x.clip('evenodd');
+    x.fillStyle = '#1B1B1B';
+    for (i = -n; i < n * 2; i += n * 0.14) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + n * 0.07, 0); x.lineTo(i + n * 0.07 - n, n); x.lineTo(i - n, n); x.closePath(); x.fill(); }
+    x.restore();
+    x.fillStyle = '#111111'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.font = '900 ' + Math.round(n * 0.25) + 'px Pretendard,"Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif';
+    x.fillText('개구부', n / 2, n * 0.42);
+    x.font = '800 ' + Math.round(n * 0.12) + 'px Pretendard,"Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif';
+    x.fillText('추락 주의', n / 2, n * 0.70);
+    signTex.needsUpdate = true;
+  }
+  function init() {
     var view = $('view');
-    ST.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
-    ST.renderer.setClearColor(0x15171A); view.insertBefore(ST.renderer.domElement, view.firstChild);
-    ST.scene = new THREE.Scene(); ST.scene.fog = new THREE.Fog(0x15171A, 60, 160);
-    ST.camera = new THREE.PerspectiveCamera(45, 1, 0.05, 300);
-    ST.controls = new THREE.OrbitControls(ST.camera, ST.renderer.domElement);
-    ST.controls.enableDamping = true; ST.controls.maxPolarAngle = Math.PI * 0.495; ST.controls.minDistance = 2; ST.controls.maxDistance = 90;
-    ST.scene.add(new THREE.HemisphereLight(0xffffff, 0x30343a, 0.85));
-    var dl = new THREE.DirectionalLight(0xffffff, 0.75); dl.position.set(12, 30, 18); ST.scene.add(dl);
-    var ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), mat(0x2A2D31, { metalness: 0, roughness: 1 })); ground.rotation.x = -Math.PI / 2; ST.scene.add(ground);
-    var gh = new THREE.GridHelper(60, 60, 0x3A3E44, 0x30343A); gh.position.y = 0.005; ST.scene.add(gh);
-    ST.clock = new THREE.Clock(); ST.onFrame = onFrame;
-    function resize() {
-      var w = view.clientWidth, h = view.clientHeight; if (!w || !h) return;
-      ST.renderer.setSize(w, h, false); ST.camera.aspect = w / h; ST.camera.updateProjectionMatrix(); if (ST.onFrame) ST.onFrame();
-    }
-    ST.resize = resize; resize(); window.addEventListener('resize', resize);
+    renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    renderer.setClearColor(0x15171A); view.insertBefore(renderer.domElement, view.firstChild);
+    scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x15171A, 40, 110);
+    camera = new THREE.PerspectiveCamera(45, 1, 0.05, 300);
+    controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.495; controls.minDistance = 3; controls.maxDistance = 70;
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x30343a, 0.85));
+    var dl = new THREE.DirectionalLight(0xffffff, 0.75); dl.position.set(10, 18, 12); scene.add(dl);
+    var ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: 0x2A2D31, roughness: 1 }));
+    ground.rotation.x = -Math.PI / 2; scene.add(ground);
+    var gh = new THREE.GridHelper(40, 40, 0x3A3E44, 0x30343A); gh.position.y = 0.005; scene.add(gh);
+    var cvs = document.createElement('canvas'); cvs.width = cvs.height = 512; signTex = new THREE.CanvasTexture(cvs); signTex.anisotropy = 8;
+    drawSign();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawSign);
+    M = { conc: mat(0x8E949B, { roughness: 0.9, metalness: 0 }), slab: mat(0x7C828A, { roughness: 0.9, metalness: 0 }),
+      cut: mat(0x6F757C, { roughness: 0.95, metalness: 0 }),
+      ghost: mat(0xA3A9B0, { roughness: 0.9, metalness: 0, transparent: true, opacity: 0.2, depthWrite: false }),
+      ply: mat(0xC9A46A, { roughness: 0.85, metalness: 0 }), plyY: mat(0xD9A300, { roughness: 0.8, metalness: 0 }),
+      sign: new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.7, metalness: 0, emissive: 0x554000, emissiveMap: signTex }),
+      fix: mat(0x3A3F46, { metalness: 0.6, roughness: 0.4 }), bolt: mat(0xDDE2E8, { metalness: 0.7, roughness: 0.3 }),
+      crate: mat(0xB98A4E, { roughness: 0.9, metalness: 0 }), bag: mat(0x9AA3AD, { roughness: 0.95, metalness: 0 }),
+      vest: mat(0xFF7A1A, { metalness: 0 }), pants: mat(0x2F3A4A, { metalness: 0 }), boot: mat(0x1A1A1A, { metalness: 0 }), skin: mat(0xE0B990, { metalness: 0 }),
+      helm: mat(0xF2B705, { metalness: 0.1 }), edge: mat(0xFF6369, { metalness: 0 }), helm2: mat(0xFFFFFF, { metalness: 0.1 }) };
+    var p = person(M.helm); man = p.g; body = p.b; legL = p.lL; legR = p.lR; armL = p.aL; armR = p.aR;
+    man.rotation.y = Math.PI / 2;
+    carry = box(0.5, 0.42, 0.34, M.crate, 0, 1.42, 0.36); body.add(carry);
+    scene.add(man);
+    taker = person(M.helm2); taker.g.visible = false; scene.add(taker.g);
+    clock = new THREE.Clock();
+    build(); resize(); window.addEventListener('resize', resize);
     if (window.ResizeObserver) new ResizeObserver(resize).observe(view);
-    return ST;
   }
-  // 위 정보창·아래 알림창 사이(화면 세로 약 56%)에 needV 높이, needW 폭이 들어오게
-  function fitCam(tx, ty, tz, needV, needW, dx, dy, dz) {
-    var a = ST.camera.aspect, d = Math.max(needV / 0.56 / 0.828, needW / (0.828 * a)), L = Math.sqrt(dx * dx + dy * dy + dz * dz);
-    ST.controls.target.set(tx, ty, tz); ST.camera.position.set(tx + dx / L * d, ty + dy / L * d, tz + dz / L * d); ST.controls.update();
-  }
-  function loop(step, place) {
-    (function anim() {
-      requestAnimationFrame(anim);
-      var dt = Math.min(ST.clock.getDelta(), 0.1), n = Math.ceil(dt / 0.01), i;
-      for (i = 0; i < n; i++) step(dt / n);
-      place(); ST.controls.update(); ST.renderer.render(ST.scene, ST.camera);
-    })();
-  }
-  function banner(kind, text) { var b = $('banner'); if (!kind) { b.style.display = 'none'; return; } b.className = kind === 'ok' ? 'okb' : ''; b.style.display = 'block'; b.textContent = (kind === 'ok' ? '✔ ' : '⚠ ') + text; }
-  function setNow(txt, cls, sub) { $('rNow').textContent = txt; $('rNow').className = 'v ' + cls; $('rNowS').textContent = sub || ''; }
-  function gauge(frac, color) { var g = $('hG'); g.style.width = Math.max(0, Math.min(100, frac * 100)) + '%'; g.style.background = color; }
-  var W = 75, LOADKG = 40, IMPACT = 1.5;
-  var S = { mode: 'fix', fixed: false, thick: false, rail: false, h: 3, state: 'idle', x: -3.2, y: 0, v: 0, t: 0, slide: 0, brk: 0, tip: 0 };
-  function force() { return (W + LOADKG) * G / 1000 * IMPACT; }            // kN
-  function cap() { return S.thick ? 3.5 : 1.0; }
-  function speed() { return Math.sqrt(2 * G * S.h); }
-
-  var world, cover, coverA, coverB, rails, man, crate, P;
   function build() {
-    if (world) { ST.scene.remove(world); world.traverse(function (o) { if (o.geometry) o.geometry.dispose(); }); }
-    world = new THREE.Group(); ST.scene.add(world);
-    var H = S.h, T = 0.25, y = H - T / 2;
-    world.add(box(4.5, T, 5, M.concE, -2.25, y, 0)); world.add(box(3, T, 5, M.concE, 2.5, y, 0));
-    world.add(box(1, T, 2, M.concE, 0.5, y, 1.5)); world.add(box(1, T, 2, M.concE, 0.5, y, -1.5));
-    [[-4.2, -2.2], [3.7, -2.2]].forEach(function (p) { world.add(box(0.45, H - T, 0.45, M.concE, p[0], (H - T) / 2, p[1])); });
-    world.add(box(9, 0.02, 6, mat(0x6E747B, { metalness: 0, roughness: 1 }), -0.25, 0.01, 0));                  // 아래층 바닥
-    // 덮개
-    var th = S.thick ? 0.04 : 0.012;
-    cover = new THREE.Group(); world.add(cover);
-    coverA = new THREE.Group(); coverB = new THREE.Group(); cover.add(coverA); cover.add(coverB);
-    var topM = M.ply;
-    if (S.mode === 'fix' && S.fixed) { var sm = new THREE.MeshStandardMaterial({ map: stripeTex(), roughness: 0.8 }); sm.map.repeat.set(3, 3); topM = sm; }
-    // 두 조각(깨질 때 가운데에서 꺾임)
-    var a = box(0.65, th, 1.3, topM, -0.325, th / 2, 0), b = box(0.65, th, 1.3, topM, 0.325, th / 2, 0);
-    coverA.position.set(0.5, H, 0); coverB.position.set(0.5, H, 0); coverA.add(a); coverB.add(b);
-    if (S.thick) { [-0.45, 0, 0.45].forEach(function (z) { coverA.add(box(0.65, 0.06, 0.06, M.wood, -0.325, -0.03, z)); coverB.add(box(0.65, 0.06, 0.06, M.wood, 0.325, -0.03, z)); }); }
-    if (S.mode === 'fix' && S.fixed) [[-0.6, -0.6], [-0.6, 0.6], [0.6, -0.6], [0.6, 0.6]].forEach(function (p) { world.add(box(0.08, 0.05, 0.08, M.steel, 0.5 + p[0], H + 0.03, p[1])); });
-    cover.visible = S.mode !== 'open';
-    if (S.mode === 'open') { world.add(box(1.3, 0.012, 1.3, M.ply, 2.9, H + 0.01, -1.5)); }
-    // 안전난간 (치운 동안)
-    if (S.mode === 'open' && S.rail) {
-      var r0 = -0.15, r1 = 1.15, z0 = -0.65, z1 = 0.65;
-      [[r0, z0], [r0, z1], [r1, z0], [r1, z1]].forEach(function (p) { world.add(setRod(rodMesh(0.024, M.steel), V3(p[0], H, p[1]), V3(p[0], H + 1.0, p[1]))); });
-      [1.0, 0.5].forEach(function (hh) {
-        world.add(setRod(rodMesh(0.0135, M.yel), V3(r0, H + hh, z0), V3(r0, H + hh, z1))); world.add(setRod(rodMesh(0.0135, M.yel), V3(r1, H + hh, z0), V3(r1, H + hh, z1)));
-        world.add(setRod(rodMesh(0.0135, M.yel), V3(r0, H + hh, z0), V3(r1, H + hh, z0))); world.add(setRod(rodMesh(0.0135, M.yel), V3(r0, H + hh, z1), V3(r1, H + hh, z1)));
-      });
+    if (bldg) { scene.remove(bldg); bldg.traverse(function (o) { if (o.geometry) o.geometry.dispose(); }); }
+    bldg = new THREE.Group(); scene.add(bldg);
+    var H = S.H, W = 7, ZB = -2.6, ZF = HALF, ys = H - TS / 2, sw = W / 2 - HALF, e = 0.03, k;
+    /* 슬래브: 개구부 왼쪽·오른쪽·뒤쪽 세 덩어리. 앞쪽은 잘라 낸 단면이라 구멍 안과 아래층이 보인다 */
+    bldg.add(box(sw, TS, ZF - ZB, M.slab, -(HALF + sw / 2), ys, (ZF + ZB) / 2));
+    bldg.add(box(sw, TS, ZF - ZB, M.slab, HALF + sw / 2, ys, (ZF + ZB) / 2));
+    bldg.add(box(HALF * 2, TS, -HALF - ZB, M.slab, 0, ys, (-HALF + ZB) / 2));
+    bldg.add(box(W, TS, 0.25, M.ghost, 0, ys, ZF + 0.125));
+    bldg.add(box(sw, TS - 0.01, 0.012, M.cut, -(HALF + sw / 2), ys, ZF + 0.004));
+    bldg.add(box(sw, TS - 0.01, 0.012, M.cut, HALF + sw / 2, ys, ZF + 0.004));
+    /* 개구부 테두리 표시 */
+    bldg.add(box(e, 0.01, HALF * 2, M.edge, -HALF - e / 2, H + 0.004, 0));
+    bldg.add(box(e, 0.01, HALF * 2, M.edge, HALF + e / 2, H + 0.004, 0));
+    bldg.add(box(HALF * 2 + e * 2, 0.01, e, M.edge, 0, H + 0.004, -HALF - e / 2));
+    /* 뒤쪽 벽과 기둥 */
+    bldg.add(box(W, H - TS, 0.2, M.conc, 0, (H - TS) / 2, ZB + 0.1));
+    for (k = 1; k < Math.floor(H / 3); k++) bldg.add(box(W + 0.02, 0.06, 0.02, M.slab, 0, k * 3, ZB + 0.21));
+    /* 덮개 */
+    coverG = new THREE.Group(); bldg.add(coverG);
+    thinL = thinR = null;
+    if (S.cov === 'thin' || S.cov === 'cart') { /* 얇은 판 두 쪽: 구멍 가장자리를 축으로 가운데가 꺾여 내려감 (cart: 노란 사람용 덮개) */
+      var hl = HALF + S.lap, tt = S.cov === 'cart' ? CT : 0.012, pm = S.cov === 'cart' ? M.plyY : M.ply;
+      thinL = new THREE.Group(); thinL.position.set(-HALF, -CT / 2 + tt / 2, 0); coverG.add(thinL);
+      thinL.add(box(hl, tt, hl * 2, pm, -S.lap + hl / 2, 0, 0));
+      thinR = new THREE.Group(); thinR.position.set(HALF, -CT / 2 + tt / 2, 0); coverG.add(thinR);
+      thinR.add(box(hl, tt, hl * 2, pm, S.lap - hl / 2, 0, 0));
+      if (S.cov === 'cart') { thinL.add(box(hl * 0.8, 0.004, hl * 1.2, M.sign, -S.lap + hl / 2, tt / 2 + 0.002, 0)); thinL.position.y = 0; thinR.position.y = 0; }
+    } else if (S.cov !== 'none') {
+      var cw = (HALF + S.lap) * 2, fx = S.cov === 'fixed';   /* plain: 표시·고정 없는 합판 */
+      var side = fx ? M.plyY : M.ply;
+      coverG.add(new THREE.Mesh(new THREE.BoxGeometry(cw, CT, cw), fx ? [side, side, M.sign, side, side, side] : side));
+      if (fx) {
+        [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (c) {
+          var px = c[0] * (cw / 2 - 0.05), pz = c[1] * (cw / 2 - 0.05);
+          coverG.add(box(0.09, 0.012, 0.09, M.fix, px, CT / 2 + 0.006, pz));
+          var b = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.03, 10), M.bolt); b.position.set(px, CT / 2 + 0.022, pz); coverG.add(b);
+        });
+      }
+    }
+    if (cartG) { scene.remove(cartG); cartG.traverse(function (o) { if (o.geometry) o.geometry.dispose(); }); cartG = null; }
+    if (S.cov === 'cart') { /* 운반 대차 (0.7 × 0.55m) + 자재 */
+      cartG = new THREE.Group(); scene.add(cartG);
+      cartG.add(box(0.7, 0.05, 0.55, M.fix, 0, 0.2, 0));
+      [-0.27, 0.27].forEach(function (x) { [-0.22, 0.22].forEach(function (z) { var w = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.05, 14), M.fix); w.rotation.x = Math.PI / 2; w.position.set(x, 0.075, z); cartG.add(w); }); });
+      cartG.add(box(0.04, 0.75, 0.5, M.fix, -0.37, 0.55, 0));
+      for (k = 0; k < 3; k++) cartG.add(box(0.62, 0.14, 0.48, M.bag, 0, 0.3 + k * 0.145, 0));
     }
     frame();
   }
-  function frame() { if (ST.camera) fitCam(0.1, S.h * 0.5 + 0.3, 0, S.h + 2.4, 8.5, 0.45, 0.32, 1.0); }
+  function resize() {
+    var v = $('view'), w = v.clientWidth, h = v.clientHeight; if (!w || !h) return;
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); frame();
+  }
+  function frame() {
+    if (!camera) return;
+    var H = S.H, d = (H * 1.3 + 4.3) / Math.min(1, camera.aspect * 1.2), el = 0.40, az = 0.26, ty = H * 0.5 + 0.95;
+    controls.target.set(-0.3, ty, 0);
+    camera.position.set(-0.3 + d * Math.sin(az) * Math.cos(el), ty + d * Math.sin(el), d * Math.cos(az) * Math.cos(el)); controls.update();
+  }
 
+  // ---------- 화면 ----------
+  function fmt(n, d) { return n.toLocaleString('ko-KR', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  function cm(m) { return fmt(m * 100, 0) + 'cm'; }
+  function badge(ok, t) { return ' <span class="badge ' + (ok ? 'ok">' + (t || 'OK') : 'ng">' + (t || 'NG')) + '</span>'; }
   function update() {
-    $('cFix').hidden = S.mode !== 'fix'; $('cWeak').hidden = S.mode !== 'weak'; $('cOpen').hidden = S.mode !== 'open';
-    $('tryNote').textContent = S.mode === 'fix' ? '작업자가 자재 40kg을 들고 덮개 위를 지나갑니다. 자재 때문에 발밑이 잘 안 보입니다.' :
-      S.mode === 'weak' ? '작업자가 자재 40kg을 들고 덮개 한가운데를 밟고 지나갑니다.' : '설비 배관을 넣으려고 덮개를 잠깐 치웠습니다. 그 사이 다른 작업자가 자재를 들고 지나갑니다.';
-    $('hH').textContent = S.h;
-    $('hA').textContent = S.mode === 'fix' ? (S.fixed ? '고정 + 표시' : '얹어만 둠') : S.mode === 'weak' ? (S.thick ? '두꺼운 판 + 받침' : '얇은 합판') : (S.rail ? '덮개 치움 + 난간' : '덮개 치움, 조치 없음');
-    $('hA2').textContent = '작업자 75kg + 자재 40kg';
-    var f = force(), c = cap();
-    if (S.mode === 'weak') { $('hBt').textContent = '밟는 힘 / 덮개가 견디는 힘'; $('hB').textContent = fmt(f, 2) + ' / ' + fmt(c, 1) + ' kN'; gauge(f / c, f > c ? '#FF6369' : '#4CC38A'); }
-    else { var bad = S.mode === 'fix' ? !S.fixed : !S.rail; $('hBt').textContent = '떨어지면 바닥에 닿는 속도'; $('hB').textContent = fmt(speed(), 1) + ' m/s'; gauge(speed() / 12, bad ? '#FF6369' : '#4CC38A'); }
-    $('rF').textContent = fmt(f, 2) + ' kN / ' + fmt(c, 1) + ' kN'; $('rF').className = 'v ' + (S.mode === 'weak' && f > c ? 'ng' : '');
-    $('rFs').textContent = '(75kg + 40kg) × 9.81 × 1.5배 = ' + fmt(f, 2) + 'kN' + (S.mode === 'weak' ? (f > c ? ' → 덮개가 견디는 힘보다 큼' : ' → 견딤') : '');
-    $('rChk').innerHTML = [
-      '뒤집히거나 떨어지지 않게 설치' + badge(!(S.mode === 'fix' && !S.fixed) && S.mode !== 'open'),
-      '충분한 강도' + badge(!(S.mode === 'weak' && !S.thick) && S.mode !== 'open'),
-      '개구부임을 표시' + badge(S.mode === 'fix' && S.fixed),
-      '덮개를 치운 동안 난간등' + (S.mode === 'open' ? badge(S.rail) : ' <span class="badge warn">해당 없음</span>')].join('<br>');
-    refresh();
-  }
-  function refresh() {
-    var st = S.state, v = speed();
-    if (st === 'ground') {
-      var why = S.mode === 'fix' ? '얹어만 둔 덮개가 걸음에 밀려 미끄러지면서 구멍이 드러났고, 그대로 ' + S.h + 'm 아래로 떨어졌습니다.' :
-        S.mode === 'weak' ? '밟는 힘 ' + fmt(force(), 2) + 'kN이 얇은 합판이 견디는 힘 ' + fmt(cap(), 1) + 'kN보다 커서 판이 꺾였습니다.' : '덮개를 치운 구멍에 표시도 난간도 없어, 자재를 든 작업자가 보지 못하고 빠졌습니다.';
-      setNow('아래층으로 추락', 'ng', why + ' 바닥에 닿는 속도 약 ' + fmt(v, 1) + 'm/s(시속 ' + fmt(v * 3.6, 0) + 'km).');
-      banner('ng', (S.mode === 'fix' ? '덮개가 밀려 추락' : S.mode === 'weak' ? '덮개가 깨져 추락' : '치운 구멍에 추락') + ' — 높이 ' + S.h + 'm');
-    } else if (st === 'done') {
-      setNow('무사히 지나감', 'ok', S.mode === 'fix' ? '철물로 고정한 덮개는 밟아도 밀리지 않습니다. 줄무늬 표시로 구멍인 것도 알 수 있습니다.' : '받침을 댄 두꺼운 덮개가 힘을 견뎠습니다.');
-      banner('ok', S.mode === 'fix' ? '고정한 덮개 — 밀리지 않음' : '튼튼한 덮개 — 견딤');
-    } else if (st === 'blocked') {
-      setNow('난간이 막아 줌', 'ok', '덮개를 치운 동안 둘러친 안전난간에 걸려 구멍으로 들어가지 않았습니다.'); banner('ok', '난간이 막아 줌');
-    } else if (st === 'run' || st === 'fall') { setNow(st === 'fall' ? '떨어지는 중' : '지나가는 중', st === 'fall' ? 'ng' : 'warn'); banner(null); }
-    else { setNow('대기 중', 'ok', '「' + $('bGo').textContent + '」를 눌러 보세요.'); banner(null); }
-  }
-  function setState(s) { S.state = s; refresh(); }
-
-  function step(dt) {
-    if (S.state === 'run') {
-      S.t += dt; S.x += 1.1 * dt;
-      if (S.mode === 'fix') {
-        if (!S.fixed && S.x > -0.2) S.slide = Math.min(0.7, S.slide + 2.2 * dt);
-        if (!S.fixed && S.x > 0.2 && S.x < 0.9) { S.v = 0; setState('fall'); }
-      } else if (S.mode === 'weak') {
-        if (!S.thick && S.x > 0.35) { S.v = 0; setState('fall'); }
-      } else {
-        if (S.rail && S.x > -0.45) { S.x = -0.45; setState('blocked'); }
-        else if (!S.rail && S.x > 0.2) { S.v = 0; setState('fall'); }
-      }
-      if (S.x > 2.6) setState('done');
-    } else if (S.state === 'fall') {
-      S.v += G * dt; S.y += S.v * dt; S.tip = Math.min(1.4, S.tip + 2.2 * dt);
-      if (S.mode === 'weak') S.brk = Math.min(1.35, S.brk + 5 * dt);
-      if (S.y >= S.h - 0.05) { S.y = S.h; setState('ground'); }
-    }
-  }
-  function place() {
-    var H = S.h, ground = S.state === 'ground';
-    man.position.set(ground ? 0.5 : S.x, ground ? 0 : H - S.y, 0);
-    man.rotation.set(0, Math.PI / 2, 0);
-    if (ground) { lyingPose(P); }
+    var v = dropV(), oc = outcome();
+    $('hH').textContent = fmt(S.H, 0); $('hLbl').textContent = fmt(S.H, 0) + ' m';
+    var st = strength();
+    $('hC').textContent = S.cov === 'plain' ? '표시 없는 덮개' : S.cov === 'fixed' ? '고정한 덮개' : S.cov === 'loose' ? '고정 안 한 덮개' : S.cov === 'thin' ? '얇은 판 (4mm)' : '덮개 없음';
+    $('hC2').textContent = S.cov === 'plain' ? '고정 안 함 · 「개구부」 표시 없음' : S.cov === 'fixed' ? '「개구부」 표시 있음' : S.cov === 'loose' ? '그냥 올려놓음 · 표시 없음' : S.cov === 'thin' ? '자재로 덮어 둠 · 표시 없음' : '구멍이 그대로 열려 있음';
+    $('hV').textContent = '떨어지면 ' + fmt(v, 1) + 'm/s (시속 약 ' + fmt(v * 3.6, 0) + 'km)';
+    $('rCov').innerHTML = (S.cov === 'plain' ? '표시 없음 · 고정 안 함' : S.cov === 'fixed' ? '고정함 · 표시 있음' : S.cov === 'loose' ? '고정 안 함 · 표시 없음' : S.cov === 'thin' ? '얇은 판을 덮어만 둠 · 표시 없음' : '덮개 없음') + badge(S.cov === 'fixed');
+    $('rCovS').textContent = S.cov === 'plain' ? '그냥 합판처럼 보여, 다른 작업자가 자재로 알고 가져갈 수 있습니다(가정).' : S.cov === 'fixed' ? '네 귀퉁이를 고정해 밟아도 움직이지 않습니다.' : S.cov === 'loose' ? '발에 차이면 밀려서 어긋나거나 구멍으로 빠질 수 있습니다.' : S.cov === 'thin' ? '덮개가 아니라 자재(얇은 합판)로 가려 둔 것입니다. 구멍이 있는 줄 모르고 밟게 됩니다.' : '덮개·안전난간 등 막아 주는 것이 없습니다.';
+    if (S.cov === 'thin') { $('rLap').innerHTML = '견디는 무게 약 ' + fmt(st.thin, 0) + 'kg · 올라선 무게 ' + st.load + 'kg' + badge(false, '부러짐'); $('rLapS').textContent = '기준은 근로자·장비 무게의 2배(' + st.need + 'kg) 이상 견딜 것 — 12mm 합판 + 45×45mm 각재 덮개는 약 ' + fmt(Math.floor(st.std / 5) * 5, 0) + 'kg(교육용 계산)'; }
+    else if (S.cov === 'plain') { $('rLap').innerHTML = '덮개를 치워 감' + badge(false); $('rLapS').textContent = '덮개는 개구부임을 알아볼 수 있게 표시하고, 뒤집히거나 떨어지지 않게(이탈되지 않게) 설치해야 합니다.'; }
+    else if (S.cov === 'none') { $('rLap').innerHTML = '덮개 없음' + badge(false); $('rLapS').textContent = '자재를 들고 가 앞을 못 보면 그대로 구멍에 빠집니다.'; }
+    else if (S.cov === 'fixed') { $('rLap').innerHTML = '걸친 길이 ' + cm(S.lap) + ' · 밀리지 않음' + badge(true); $('rLapS').textContent = '고정한 덮개는 발에 차여도 밀리지 않습니다.'; }
     else {
-      standPose(P);
-      if (S.state === 'run') walkPose(P, S.t, 0.4);
-      P.aL.rotation.x = P.aR.rotation.x = -1.25;
-      if (S.state === 'fall') { P.b.rotation.x = S.tip * 0.6; P.aL.rotation.x = P.aR.rotation.x = -2.6; }
+      $('rLap').innerHTML = '걸친 길이 ' + cm(S.lap) + ' · 밀리는 거리 ' + cm(S.push) + (oc === 'fall' ? badge(false, '빠짐') : ' <span class="badge warn">어긋남</span>');
+      $('rLapS').textContent = oc === 'fall' ? '밀리는 거리가 걸친 길이와 같거나 더 큽니다 → 덮개 한쪽이 구멍으로 빠집니다.' : '밀려도 ' + cm(S.lap - S.push) + '는 걸쳐 있지만, 한 번 더 차이면 빠질 수 있습니다.';
     }
-    if (ground || S.state === 'fall') crate.position.set(ground ? 1.2 : 0.75, ground ? 0.18 : Math.max(0.18, H - S.y + 0.9), ground ? 0.5 : 0);
-    else crate.position.set(S.x + 0.38, H + 1.05, 0);
-    cover.position.x = S.slide;
-    coverA.rotation.z = S.brk; coverB.rotation.z = -S.brk;
-    coverA.position.x = 0.5 - (S.brk ? 0 : 0); 
+    if (S.cov === 'cart') {
+      $('hC').textContent = '사람용 덮개 + 운반 대차'; $('hC2').textContent = '고정·「개구부」 표시 있음 · 대차 ' + st.cart + 'kg (가정)';
+      $('rCov').innerHTML = '고정함 · 표시 있음 (사람용)' + badge(true); $('rCovS').textContent = '사람이 밟는 데에는 충분하지만, 대차가 지나가는 길로는 약합니다.';
+      $('rLap').innerHTML = '견디는 무게 약 ' + fmt(Math.floor(st.std / 5) * 5, 0) + 'kg · 대차 ' + st.cart + 'kg' + badge(false, '부러짐');
+      $('rLapS').textContent = '장비·운송수단이 지나가면 그 무게의 2배(' + fmt(st.cneed, 0) + 'kg) 이상 견딜 것 — 사람(작업자+자재 100kg, 가정)에는 2배 ' + st.need + 'kg보다 커서 충분(교육용 계산)';
+    }
+    $('rV').textContent = fmt(v, 1) + ' m/s (시속 약 ' + fmt(v * 3.6, 0) + 'km)';
+    $('rVS').textContent = '아래층 바닥까지 ' + fmt(S.H, 0) + 'm · 공기저항을 무시한 값';
+    refreshNow();
   }
-  function reset() { S.state = 'idle'; S.x = -3.2; S.y = 0; S.v = 0; S.t = 0; S.slide = 0; S.brk = 0; S.tip = 0; update(); }
-  function bind() {
-    $('expIn').onchange = function () { S.mode = ['fix', 'weak', 'open'].indexOf(this.value) >= 0 ? this.value : 'fix'; build(); reset(); };
-    $('fixIn').onchange = function () { S.fixed = this.value === '1'; build(); reset(); };
-    $('strIn').onchange = function () { S.thick = this.value === 'thick'; build(); reset(); };
-    $('openIn').onchange = function () { S.rail = this.value === '1'; build(); reset(); };
-    $('hIn').onchange = function () { S.h = this.value === '6' ? 6 : 3; build(); reset(); };
-    $('bGo').onclick = function () { reset(); setState('run'); };
-    $('bReset').onclick = function () { $('fixIn').value = '0'; $('strIn').value = 'thin'; $('openIn').value = '0'; $('hIn').value = '3'; S.fixed = false; S.thick = false; S.rail = false; S.h = 3; build(); reset(); };
+  function refreshNow() {
+    var txt, cls, sub = '', b = $('banner'), st = S.state, v = dropV(), gi = $('hG'), r;
+    if (S.cov === 'none') { $('hL').textContent = '덮개 없음'; r = 2; }
+    else if (S.cov === 'plain') { $('hL').textContent = S.tk >= TK1 ? '덮개 치워 감' : '표시 없음'; r = S.tk >= TK1 ? 2 : 0.5; }
+    else if (S.cov === 'thin') { $('hL').textContent = '견딤 ' + fmt(strength().thin, 0) + 'kg / ' + strength().load + 'kg'; r = 2; }
+    else if (S.cov === 'cart') { $('hL').textContent = '견딤 ' + fmt(Math.floor(strength().std / 5) * 5, 0) + 'kg / 대차 ' + CART + 'kg'; r = 2; }
+    else { $('hL').textContent = cm(S.slid) + ' / ' + cm(S.lap); r = S.slid / S.lap; }
+    gi.style.width = Math.min(100, r * 100) + '%'; gi.style.background = r >= 1 - 1e-9 ? '#FF6369' : r > 0 ? '#F2B705' : '#4CC38A';
+    if (S.cov === 'cart' && (st === 'cdrop' || st === 'cfell')) { txt = '덮개 부러짐 · 대차 추락'; cls = 'ng'; sub = '사람용 덮개(견딤 약 ' + fmt(Math.floor(strength().std / 5) * 5, 0) + 'kg)가 대차 ' + CART + 'kg에 부러져 대차가 ' + fmt(S.H, 0) + 'm 아래층으로 떨어졌습니다. 닿는 속도 ' + fmt(v, 1) + 'm/s'; }
+    else if (st === 'fall' || st === 'fell') { txt = '작업자 추락'; cls = 'ng'; sub = S.cov === 'plain' ? '표시 없는 덮개를 다른 작업자가 자재로 알고 가져가 구멍이 열려 있었습니다. 닿는 속도 ' + fmt(v, 1) + 'm/s' : S.cov === 'none' ? '덮개가 없는 개구부로 떨어졌습니다. 닿는 속도 ' + fmt(v, 1) + 'm/s' : S.cov === 'thin' ? '얇은 판(견딤 약 ' + fmt(strength().thin, 0) + 'kg)이 ' + strength().load + 'kg에 부러져 함께 떨어졌습니다. 닿는 속도 ' + fmt(v, 1) + 'm/s' : '발에 ' + cm(S.slid) + ' 밀린 덮개(걸친 길이 ' + cm(S.lap) + ')가 구멍으로 빠지며 함께 떨어졌습니다. 닿는 속도 ' + fmt(v, 1) + 'm/s'; }
+    else if (st === 'shifted') { txt = '위험 (덮개 어긋남)'; cls = 'warn'; sub = '덮개가 ' + cm(S.slid) + ' 밀렸습니다. 남은 걸침 ' + cm(remain()) + ' — 바로 제자리에 놓고 고정하세요.'; }
+    else if (st === 'safe') { txt = '안전하게 건넘'; cls = 'ok'; sub = '고정한 덮개는 밟아도 그대로입니다.'; }
+    else if (st === 'run') { txt = '진행 중'; cls = 'warn'; }
+    else { txt = '대기 중'; cls = 'ok'; sub = '①에서 「▶ 작업자 지나가기」를 눌러 보세요.'; }
+    $('rNow').textContent = txt; $('rNow').className = 'v ' + cls; $('rNowS').textContent = sub;
+    if (st === 'run' && S.cov === 'plain' && S.tk >= TK1) { b.className = 'wb'; b.style.display = 'block'; b.textContent = '⚠ 표시가 없어 덮개를 자재로 알고 가져감'; }
+    else if (st === 'cfell') { b.className = ''; b.style.display = 'block'; b.textContent = '⚠ 덮개 부러짐 — 대차 ' + CART + 'kg 아래층으로 추락 (' + fmt(v, 1) + 'm/s)'; }
+    else if (st === 'cdrop') { b.className = ''; b.style.display = 'block'; b.textContent = '⚠ 덮개가 부러집니다'; }
+    else if (st === 'fell') { b.className = ''; b.style.display = 'block'; b.textContent = '⚠ 추락 — ' + fmt(S.H, 0) + 'm 아래 · ' + fmt(v, 1) + 'm/s (시속 ' + fmt(v * 3.6, 0) + 'km)'; }
+    else if (st === 'shifted') { b.className = 'wb'; b.style.display = 'block'; b.textContent = '⚠ 위험 — 덮개가 ' + cm(S.slid) + ' 밀려 어긋남 (남은 걸침 ' + cm(remain()) + ')'; }
+    else if (st === 'safe') { b.className = 'okb'; b.style.display = 'block'; b.textContent = '✔ 덮개는 그대로 — 안전하게 건넘'; }
+    else b.style.display = 'none';
   }
-  stage(frame);
-  P = person(); man = P.g; ST.scene.add(man);
-  crate = box(0.5, 0.35, 0.45, M.load, 0, 0, 0); ST.scene.add(crate);
-  build(); bind(); reset(); loop(step, place);
-  window.GPSim = { S: S, force: force, cap: cap };
+  function setState(s) { S.state = s; refreshNow(); }
 
+  // ---------- 움직임 ----------
+  function carrying() { return S.cov === 'none' || S.cov === 'thin' || S.cov === 'plain' || S.cov === 'cart'; }
+  function walk(t, amp) { var s = Math.sin(t * 9) * amp; legL.rotation.x = s; legR.rotation.x = -s; if (!carrying()) { armL.rotation.x = -s * 0.8; armR.rotation.x = s * 0.8; } }
+  function still() { legL.rotation.x = legR.rotation.x = 0; armL.rotation.x = armR.rotation.x = carrying() ? -1.25 : 0; }
+  function step(dt) {
+    var m = S.man, c = S.cv, H = S.H, xk, px, rx0;
+    if (S.state === 'run' && S.cov === 'plain' && S.tk < TK2) { // 다른 작업자가 덮개를 자재로 알고 가져감 (가정)
+      var tk0 = S.tk; S.tk += dt; var tg = taker, k;
+      if (S.tk < TK0) { k = S.tk / TK0; tg.g.position.set(HX0 + (HXC - HX0) * k, H, -0.2); tg.g.rotation.y = -Math.PI / 2; var sw = Math.sin(S.tk * 9) * 0.45; tg.lL.rotation.x = sw; tg.lR.rotation.x = -sw; tg.aL.rotation.x = -sw * 0.8; tg.aR.rotation.x = sw * 0.8; }
+      else if (S.tk < TK1) { k = (S.tk - TK0) / (TK1 - TK0); tg.g.position.set(HXC, H, -0.2); tg.lL.rotation.x = tg.lR.rotation.x = 0; tg.b.rotation.x = 0; tg.b.position.y = 0; tg.aL.rotation.x = tg.aR.rotation.x = -1.3 * k; c.mode = 'held'; c.x = (HXC - 0.45) * k; c.z = -0.2 * k; c.y = H + CT / 2 + 0.9 * k; c.th = 0.25 * k; }
+      else { k = (S.tk - TK1) / (TK2 - TK1); tg.g.rotation.y = Math.PI / 2 - 0.5; tg.g.position.set(HXC + 2.6 * k, H, -0.2 - 1.6 * k); var sw2 = Math.sin(S.tk * 9) * 0.45; tg.lL.rotation.x = sw2; tg.lR.rotation.x = -sw2; tg.aL.rotation.x = tg.aR.rotation.x = -1.3;
+        c.x = tg.g.position.x + 0.45; c.y = H + 1.0; c.th = 0.25; c.z = tg.g.position.z; if (S.tk >= TK2) { tg.g.visible = false; c.mode = 'gone'; } }
+      if (tk0 < TK1 && S.tk >= TK1) refreshNow();
+      if (S.tk < TK2) return;
+    }
+    if (S.cov === 'cart' && (S.state === 'run' || S.state === 'cdrop' || S.state === 'cfell')) { stepCart(dt); return; }
+    if (S.state === 'run') {
+      S.t += dt;
+      if (S.cov === 'loose') {
+        xk = -(HALF + S.lap) - 0.12;
+        if (m.x >= xk && S.slid < S.push) { // 발끝에 차여 덮개가 밀림
+          S.slid = Math.min(S.push, S.slid + 0.5 * dt); m.x += SPD * 0.5 * dt; walk(S.t, 0.3); refreshNow(); return;
+        }
+      }
+      m.x += SPD * dt; walk(S.t, 0.5);
+      if ((S.cov === 'none' || S.cov === 'plain') && m.x >= -HALF + 0.14) { startFall(); return; }
+      if (S.cov === 'thin' && m.x >= -0.12) { S.brk = 0.001; startFall(); return; }
+      if (S.cov === 'loose' && outcome() === 'fall' && m.x >= -HALF + 0.2) { c.mode = 'tilt'; c.th = 0; c.w = 0; startFall(); return; }
+      if (m.x >= X1) { m.x = X1; still(); setState(S.cov === 'fixed' ? 'safe' : 'shifted'); }
+    } else if (S.state === 'fall') {
+      if (S.brk > 0) S.brk = Math.min(1.45, S.brk + (S.brk * 9 + 2.5) * dt);
+      m.vy -= G * dt; m.y += m.vy * dt; if (m.x < -0.1) m.x = Math.min(-0.1, m.x + 0.5 * dt);
+      m.rx = Math.max(-0.22, m.rx - 0.5 * dt);
+      if (H + m.y <= 0) { m.y = -H; S.vHit = Math.sqrt(2 * G * H); S.lay = 0; setState('fell'); }
+    } else if (S.state === 'fell' && S.lay < 1) { // 바닥에 누움
+      S.lay = Math.min(1, S.lay + dt / 0.3);
+      m.rx = -0.22 + (-Math.PI / 2 + 0.22) * S.lay; m.y = -H + 0.13 * S.lay;
+      legL.rotation.x = legR.rotation.x = 0; armL.rotation.x = armR.rotation.x = -2.6 + 1.6 * S.lay;
+    }
+    /* 덮개: 구멍 오른쪽 모서리를 축으로 왼쪽이 내려가며 뒤집혀 떨어짐 */
+    if (c.mode === 'tilt') {
+      c.w += 16 * dt; c.th += c.w * dt; px = S.slid - HALF;
+      c.x = HALF + px * Math.cos(c.th); c.y = H + px * Math.sin(c.th) + CT / 2;
+      if (c.th >= 1.3) { c.mode = 'free'; c.vy = c.w * px * Math.cos(c.th); }
+    } else if (c.mode === 'free') {
+      c.vy -= G * dt; c.y += c.vy * dt; c.th = Math.min(Math.PI, c.th + Math.min(c.w, 5) * dt);
+      if (c.y < H - TS - 0.75) c.x += 0.9 * dt;
+      if (c.y <= CT / 2) { c.y = CT / 2; c.mode = 'down'; }
+    } else if (c.mode === 'down') { c.th = Math.min(Math.PI, c.th + 12 * dt); }
+  }
+  function stepCart(dt) {
+    var m = S.man, k = S.ck;
+    if (S.state === 'run') {
+      S.t += dt; m.x += SPD * 0.75 * dt; walk(S.t, 0.4); k.x = m.x + 0.85;
+      if (k.x >= -0.02) { S.brk = 0.001; k.vy = 0; still(); armL.rotation.x = armR.rotation.x = -1.6; setState('cdrop'); }
+    } else if (S.state === 'cdrop') {
+      if (S.brk > 0) S.brk = Math.min(1.45, S.brk + (S.brk * 9 + 2.5) * dt);
+      k.vy -= G * dt; k.y += k.vy * dt; k.rz = Math.max(-0.35, k.rz - 0.6 * dt);
+      m.x = Math.max(m.x - 0.4 * dt, -HALF - S.lap - 0.95); body.rotation.x = Math.max(-0.25, body.rotation.x - 0.6 * dt);
+      if (S.H + k.y <= 0) { k.y = -S.H; k.rz = -0.12; setState('cfell'); }
+    }
+  }
+  function startFall() { var m = S.man; m.vy = 0; legL.rotation.x = 0.25; legR.rotation.x = -0.15; armL.rotation.x = armR.rotation.x = -2.6; setState('fall'); }
+  function pose() {
+    var m = S.man, c = S.cv;
+    man.position.set(m.x, S.H + m.y, 0); if (S.cov !== 'cart') body.rotation.x = m.rx; carry.visible = carrying() && S.cov !== 'cart';
+    if (cartG && S.ck) { cartG.position.set(S.ck.x, S.H + S.ck.y, 0); cartG.rotation.z = S.ck.rz; }
+    if (thinL) { thinL.rotation.z = -S.brk; thinR.rotation.z = S.brk; }
+    coverG.visible = c.mode !== 'gone';
+    if (c.mode === 'held') { coverG.position.set(c.x, c.y, c.z || 0); coverG.rotation.set(0, 0, c.th); }
+    else if (c.mode === 'rest') { coverG.position.set(S.slid, S.H + CT / 2, 0); coverG.rotation.z = 0; }
+    else { coverG.position.set(c.x, c.y, 0); coverG.rotation.z = c.th; }
+  }
+  function animate() {
+    requestAnimationFrame(animate);
+    var dt = Math.min(clock.getDelta(), 0.1), n = Math.ceil(dt / 0.01), i;
+    for (i = 0; i < n; i++) step(dt / n);
+    pose(); controls.update(); renderer.render(scene, camera);
+  }
+  function reset() {
+    S.state = 'idle'; S.t = 0; S.slid = 0; S.lay = 0; S.vHit = 0; S.brk = 0; S.tk = 0;
+    if (taker) { taker.g.visible = S.cov === 'plain'; taker.g.position.set(HX0, S.H, -0.2); taker.g.rotation.y = -Math.PI / 2; taker.aL.rotation.x = taker.aR.rotation.x = taker.lL.rotation.x = taker.lR.rotation.x = 0; }
+    S.man = { x: X0, y: 0, vy: 0, rx: 0 }; S.cv = { mode: 'rest', x: 0, y: 0, th: 0, w: 0, vy: 0 };
+    S.ck = { x: X0 + 0.85, y: 0, vy: 0, rz: 0 }; if (body) body.rotation.x = 0;
+    still(); update();
+  }
+  function start() { reset(); setState('run'); }
+  function bind() {
+    $('covIn').onchange = function () { S.cov = this.value; build(); reset(); };
+    $('lapIn').onchange = function () { S.lap = parseFloat(this.value) / 100; build(); reset(); };
+    $('pushIn').onchange = function () { S.push = parseFloat(this.value) / 100; reset(); };
+    $('hIn').oninput = function () { S.H = parseFloat(this.value); build(); reset(); };
+    $('bWalk').onclick = function () { start(); };
+    $('bReset').onclick = function () {
+      $('covIn').value = 'fixed'; $('lapIn').value = '10'; $('pushIn').value = '10'; $('hIn').value = 3;
+      S.cov = 'fixed'; S.lap = 0.10; S.push = 0.10; S.H = 3; build(); reset();
+    };
+  }
+  window.GPCover = { CART: CART, TK2: TK2, S: S, strength: strength, outcome: outcome, remain: remain, dropV: dropV, update: update };
+  bind(); init(); update(); animate();
 })();
 </script>
 <script>
-/* 쇼츠 영상과 같은 조건으로 열기: 주소 끝 #이름. #이름&play 는 녹화용 자동 재생 — 2026-12 */
+/* 쇼츠 영상과 같은 조건으로 열기: 주소 끝 #이름 (예: …html#coverfix). 영상 설명란 링크용 — 2026-11 */
 (function () {
   function $(id) { return document.getElementById(id); }
   function set(id, v, ev) { var e = $(id); if (!e) return; e.value = String(v); e.dispatchEvent(new Event(ev || 'change')); }
@@ -378,27 +462,34 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
   function toast(t) {
     var d = document.createElement('div');
     d.setAttribute('role', 'status');
-    d.style.cssText = 'position:fixed;left:12px;right:12px;top:70px;margin:0 auto;width:max-content;max-width:min(560px,calc(100vw - 24px));z-index:9999;background:#1B1B1B;color:#fff;border:2px solid #F2B705;border-radius:12px;padding:12px 16px;font:600 14px/1.5 Pretendard,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.5);cursor:pointer';
+    d.style.cssText = 'position:fixed;left:12px;right:12px;top:70px;margin:0 auto;width:max-content;max-width:min(560px,calc(100vw - 24px));z-index:9999;background:#1B1B1B;color:#fff;border:2px solid #F2B705;border-radius:12px;padding:12px 16px;font:600 14px/1.5 Pretendard,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35);cursor:pointer;word-break:keep-all';
     d.innerHTML = '🎬 ' + t + ' <span style="color:#8a8f96;font-weight:500">(눌러서 닫기)</span>';
     d.onclick = function () { d.remove(); };
     document.body.appendChild(d); setTimeout(function () { if (d.parentNode) d.remove(); }, 9000);
   }
   var P = {
-    coverloose: { msg: '영상과 같은 조건: <b>슬래브 개구부 · 덮개를 얹어만 둠(고정·표시 없음) · 아래층까지 3m</b>. 「▶ 자재 들고 지나가기」를 눌러 보세요. (철물로 고정으로 바꿔 비교해 보세요)',
-      run: function (set, click) { click('bReset'); set('expIn', 'fix'); set('fixIn', '0'); } },
-    coverweak: { msg: '영상과 같은 조건: <b>얇은 합판 한 장으로 덮음 · 작업자 75kg + 자재 40kg</b>. 「▶ 자재 들고 지나가기」를 눌러 보세요. (두꺼운 판 + 받침으로 바꿔 비교해 보세요)',
-      run: function (set, click) { click('bReset'); set('expIn', 'weak'); set('strIn', 'thin'); } },
-    coveropen: { msg: '영상과 같은 조건: <b>배관 작업으로 덮개를 잠깐 치움 · 표시·난간 없음</b>. 「▶ 자재 들고 지나가기」를 눌러 보세요. (안전난간 설치로 바꿔 비교해 보세요)',
-      run: function (set, click) { click('bReset'); set('expIn', 'open'); set('openIn', '0'); } }
+    coverfix: { msg: '영상과 같은 조건: <b>아래층까지 3m · 고정 안 한 덮개 · 걸친 길이 5cm · 밀리는 거리 10cm(가정)</b>. 「▶ 작업자 지나가기」를 눌러 보세요. (덮개 상태를 「고정한 덮개」로 바꿔 비교해 보세요)',
+      run: function (set, click) { click('bReset'); set('covIn', 'loose'); set('lapIn', '5'); set('pushIn', '10'); } },
+    nocover: { msg: '영상과 같은 조건: <b>아래층까지 3m · 덮개 없음 · 자재를 들고 지나감</b>. 「▶ 작업자 지나가기」를 눌러 보세요. (덮개 상태를 「고정한 덮개」로 바꿔 비교해 보세요)',
+      run: function (set, click) { click('bReset'); set('covIn', 'none'); } },
+    coverplain: { msg: '영상과 같은 조건: <b>아래층까지 3m · 「개구부」 표시도 고정도 없는 합판 덮개 · 다른 작업자가 자재로 알고 가져감(가정) · 자재를 들고 지나감</b>. 「▶ 작업자 지나가기」를 눌러 보세요. (덮개 상태를 「고정한 덮개 + 「개구부」 표시」로 바꿔 비교해 보세요)',
+      run: function (set, click) { click('bReset'); set('covIn', 'plain'); } },
+    coverthin: { msg: '영상과 같은 조건: <b>아래층까지 3m · 덮개 대신 얇은 판(합판 4mm·각재 없음)을 덮어만 둠 · 작업자+자재 100kg(가정)</b>. 「▶ 작업자 지나가기」를 눌러 보세요. (덮개 상태를 「고정한 덮개」로 바꿔 비교해 보세요)',
+      run: function (set, click) { click('bReset'); set('covIn', 'thin'); } },
+    covercart: { msg: '영상과 같은 조건: <b>아래층까지 3m · 고정·표시한 사람용 덮개(12mm 합판 + 각재) · 운반 대차와 자재 800kg(가정)</b>. 「▶ 작업자 지나가기」를 눌러 보세요. (덮개 상태를 「고정한 덮개」로 바꿔 사람만 지나갈 때와 비교해 보세요)',
+      run: function (set, click) { click('bReset'); set('covIn', 'cart'); } }
   };
-  function autoPlay(p) {
+  function autoPlay(p) { // 안내문 「▶ …」에 적힌 버튼을 찾아 눌러 줌 — 버튼이 없는 장면(바로 시작)은 그대로 둠
     var m = (p.msg || '').match(/「([^」]+)」[^「]*눌러/); if (!m) return;
-    var want = m[1].replace(/[▶⏸↺\s]/g, ''), bs = document.querySelectorAll('button'), i;
-    for (i = 0; i < bs.length; i++) if ((bs[i].textContent || '').replace(/[▶⏸↺\s]/g, '').indexOf(want) === 0) { setTimeout(function (b) { b.click(); }.bind(null, bs[i]), 900); return; }
+    var want = m[1].replace(/[▶⏸↺\s]/g, '');
+    var bs = document.querySelectorAll('button'), i, t;
+    for (i = 0; i < bs.length; i++) { t = (bs[i].textContent || '').replace(/[▶⏸↺\s]/g, ''); if (t === want && bs[i].offsetParent !== null) { setTimeout(function (b) { b.click(); }.bind(null, bs[i]), 900); return; } }
+    for (i = 0; i < bs.length; i++) { t = (bs[i].textContent || '').replace(/[▶⏸↺\s]/g, ''); if (t && t.indexOf(want) === 0) { setTimeout(function (b) { b.click(); }.bind(null, bs[i]), 900); return; } }
   }
   function go() {
     var raw = decodeURIComponent((window.GP_HASH0 || location.hash || '').replace('#', '')); window.GP_HASH0 = '';
     var parts = raw.split('&'), h = parts[0], play = parts.indexOf('play') > 0;
+    var ALIAS = {coverloose:'coverfix',coverweak:'coverthin',coveropen:'nocover'}; h = ALIAS[h] || h;   // 12-27에 따로 만든 같은 장면 주소도 이 화면으로 (2026-12-28 합침)   // #이름&play = 녹화용: 안내창 없이 버튼까지 자동으로 누름 (2026-12-26)
     var p = P[h]; if (!p) return;
     try { p.run(set, click); if (play) autoPlay(p); else toast(p.msg); } catch (e) { console.error(e); }
   }
