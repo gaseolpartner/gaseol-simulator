@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>바람이 그린 에펠탑 | 가설파트너</title>
+<meta name="description" content="탑의 폭을 바꿔 가며 바람에 버티는 에펠탑 모양을 찾아보는 건축 체험">
+<meta name="theme-color" content="#1B1B1B">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="가설파트너">
+<meta property="og:title" content="바람이 그린 에펠탑 | 가설파트너">
+<meta property="og:description" content="탑의 폭을 바꿔 가며 바람에 버티는 에펠탑 모양을 찾아보는 건축 체험">
+<meta property="og:url" content="https://gaseolpartner.github.io/gaseol-simulator/arch-eiffel.html">
+<meta property="og:image" content="https://gaseolpartner.github.io/gaseol-simulator/arch/eiffel.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="gp-common.css">
+<link rel="stylesheet" href="gp-arch.css">
+<style>
+.ax-stage{height:clamp(300px,calc(100vh - 560px),540px)}
+@media(max-width:700px){.ax-stage{height:38vh;min-height:280px}}
+.seg{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px;color:#555}
+.seg button{border:1.5px solid #CFCFCF;background:#fff;border-radius:8px;padding:9px 16px;font-size:15px;font-weight:700;color:#1B1B1B}
+.seg button[aria-pressed=true]{border-color:#1B1B1B;background:#1B1B1B;color:#fff}
+.rng{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:700}
+.rng input{width:220px;height:28px;accent-color:#1B1B1B}
+.act{display:flex;align-items:center;gap:14px 26px;flex-wrap:wrap}
+@media(max-width:700px){.seg{gap:6px;font-size:13px}.seg button{padding:9px 12px}.act{gap:10px}.rng{width:100%;font-size:14px}.rng input{flex:1;min-width:0}.act .ax-big{width:100%}}
+.meter{margin:0 0 16px}.meter .t{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;color:#555;margin-bottom:6px}
+.meter b{font-size:21px;color:#1B1B1B;font-variant-numeric:tabular-nums}
+.bar{position:relative;height:16px;border-radius:4px;background:#EDEBE4}.bar i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:#1B1B1B}
+.bar u{position:absolute;top:-4px;bottom:-4px;width:4px;margin-left:-2px;background:#F2B705;border-radius:2px}
+.ax-end{border-top:1px solid #E3E3E3;margin-top:18px;padding-top:18px}
+.grab{touch-action:none;cursor:pointer}
+@media(max-width:700px){.meter{margin-bottom:12px}.meter .t{font-size:13px}.meter b{font-size:17px}}
+.wid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 30px;margin-bottom:14px}.wid .rng{width:100%}.wid label{width:4em;flex:none}.wid .rng input{flex:1 1 0;width:0;min-width:0}.ax-note{top:12px;bottom:auto}
+.key{gap:6px}.key i{width:14px;height:14px;border-radius:3px;margin-left:8px}
+@media(max-width:700px){.wid{gap:2px 14px}.wid .rng{gap:6px;font-size:13px}.wid label{width:3.4em}}
+</style>
+</head>
+<body>
+<div class="gp-topbar"><div class="gp-topbar-inner"><a href="https://gaseolpartner.com"><span class="dot"></span>가설파트너 홈페이지 ↗</a><nav><a href="https://gaseolpartner.com/pages/introduction">가설 설계 프로그램</a><a href="https://gaseolpartner.com/pages/precio">가설재 견적 비교</a><a href="https://gaseolpartner.com/pages/structureatuntroduction">구조검토</a><a href="https://gaseolpartner.com/pages/calculators">무료 도구</a><a href="https://gaseolpartner.com/pages/support">고객지원</a></nav></div></div>
+<header class="gp-brandbar"><div class="gp-brandbar-inner"><a class="gp-logo" href="architecture.html" aria-label="가설파트너"><span class="gp-li"></span><span class="gp-lt"><b>가설파트너</b><small>GASEOL PARTNER</small></span></a><div class="gp-brand-links"><a class="gp-hide-m" href="architecture.html">건축 체험</a><a class="gp-cta" href="https://pf.kakao.com/_xovuVG/chat" target="_blank" rel="noopener">카카오톡 문의</a></div></div></header>
+<main class="ax">
+<a class="ax-back" href="architecture.html">← 건축 체험 목록</a>
+<h1>바람이 그린 에펠탑</h1>
+<p class="ax-lead">에펠탑은 왜 아래가 벌어져 있을까요? 폭을 바꿔서 바람에 버티게 해 보세요.</p>
+<div class="ax-stage"><svg id="sv" viewBox="-350 0 1900 602" preserveAspectRatio="xMidYMid slice" role="img" aria-label="폭을 바꿀 수 있는 철탑"></svg><span class="ax-note">단순하게 계산했어요</span></div>
+<div class="ax-ctl">
+ <p class="ax-msg" id="msg" aria-live="polite"></p>
+<div class="wid"><div class="rng"><label for="w3">위쪽</label><input type="range" id="w3" min="6" max="60"></div><div class="rng"><label for="w2">2층</label><input type="range" id="w2" min="10" max="80"></div><div class="rng"><label for="w1">1층</label><input type="range" id="w1" min="15" max="100"></div><div class="rng"><label for="w0">맨 아래</label><input type="range" id="w0" min="20" max="120"></div></div>
+ <div class="act"><button type="button" class="ax-big y" id="go">바람 불기</button><div class="seg key"><i style="background:#D8432F"></i>약해요 <i style="background:#7A5A3C"></i>알맞아요 <i style="background:#E3B23C"></i>쇠가 남아요</div></div>
+ <div class="ax-end" id="end" hidden>
+  <h2>에펠이 가장 먼저 걱정한 것도 바람이었습니다</h2>
+  <p>에펠은 탑을 설계할 때 무엇보다 바람을 먼저 생각했고, 모서리의 곡선은 계산에서 나왔다고 설명했습니다.</p><p>바람이 미는 힘은 아래로 갈수록 쌓입니다. 그래서 아래는 넓게 벌리고, 위는 좁고 가볍게 하면 쇠를 아끼면서 버틸 수 있습니다. 1889년 탑의 높이는 312m였습니다.</p>
+  <div class="ax-work"><p><strong>타워크레인도 바람 앞에서는 똑같습니다.</strong> 높이 설수록 아래쪽이 받는 힘이 커집니다. 그래서 바람이 세지면 작업을 멈추는 기준이 있습니다.</p>
+  <div class="ax-links"><a class="gp-btn" href="tower-crane-wind-simulator.html">바람 센 날 타워크레인은? 체험하기</a><a class="gp-btn-line" href="https://gaseolpartner.com/pages/structureatuntroduction">구조검토 알아보기</a><button type="button" class="ax-again" data-again>처음부터 다시</button></div></div>
+ </div>
+</div>
+<section class="ax-src"><h2>숫자는 어디서 왔나요?</h2><dl>
+<dt>실제 이야기</dt><dd>바람을 가장 먼저 고려함, 곡선은 계산에서 나옴: <a href="https://plus.maths.org/content/shaped-wind" target="_blank" rel="noopener">플러스 매거진(영문)</a>. 높이 312m: <a href="https://www.toureiffel.paris/en/news/history-and-culture/why-does-eiffel-tower-change-size" target="_blank" rel="noopener">에펠탑 공식 누리집(영문)</a></dd>
+<dt>교육용 가정</dt><dd>층마다 필요한 폭, 약함과 남음을 가르는 기준, 넘어지는 모습</dd></dl></section>
+</main>
+<script src="arch-kit.js"></script>
+<script src="arch-eiffel.js"></script>
+<footer class="gp-footer"><div class="gp-footer-inner"><div>회사명 : 가설파트너<span class="gp-sep">|</span>주소 : 서울 강남구 가로수길 5<span class="gp-sep">|</span>이메일 : <a href="mailto:fc112@naver.com">fc112@naver.com</a><span class="gp-sep">|</span>전화 : <a href="tel:01079702108">010-7970-2108</a><span class="gp-sep">|</span>사업자등록번호 : 549-20-01841</div><div class="gp-copyline">ⓒ Gaseolpartner. All rights reserved. · <a href="https://gaseolpartner.com" target="_blank" rel="noopener">gaseolpartner.com</a> · <a href="https://gaseolpartner.github.io/calculators/legal.html">이용 안내 · 저작권</a></div><div class="gp-copyline">계산·시뮬레이션 결과는 참고용입니다. 실제 시공·안전 판단은 도면과 현장 조건으로 확인하세요.</div></div></footer>
+</body>
+</html>

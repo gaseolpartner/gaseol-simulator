@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>수원화성 거중기, 도르래로 돌 들기 | 가설파트너</title>
+<meta name="description" content="도르래를 하나씩 늘려 무거운 성돌을 적은 힘으로 들어 올려 보는 건축 체험">
+<meta name="theme-color" content="#1B1B1B">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="가설파트너">
+<meta property="og:title" content="수원화성 거중기, 도르래로 돌 들기 | 가설파트너">
+<meta property="og:description" content="도르래를 하나씩 늘려 무거운 성돌을 적은 힘으로 들어 올려 보는 건축 체험">
+<meta property="og:url" content="https://gaseolpartner.github.io/gaseol-simulator/arch-geojunggi.html">
+<meta property="og:image" content="https://gaseolpartner.github.io/gaseol-simulator/arch/geojunggi.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="gp-common.css">
+<link rel="stylesheet" href="gp-arch.css">
+<style>
+.ax-stage{height:clamp(300px,calc(100vh - 520px),540px)}
+@media(max-width:700px){.ax-stage{height:38vh;min-height:280px}}
+.seg{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px;color:#555}
+.seg button{border:1.5px solid #CFCFCF;background:#fff;border-radius:8px;padding:9px 16px;font-size:15px;font-weight:700;color:#1B1B1B}
+.seg button[aria-pressed=true]{border-color:#1B1B1B;background:#1B1B1B;color:#fff}
+.rng{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:700}
+.rng input{width:220px;height:28px;accent-color:#1B1B1B}
+.act{display:flex;align-items:center;gap:14px 26px;flex-wrap:wrap}
+@media(max-width:700px){.seg{gap:6px;font-size:13px}.seg button{padding:9px 12px}.act{gap:10px}.rng{width:100%;font-size:14px}.rng input{flex:1;min-width:0}.act .ax-big{width:100%}}
+.meter{margin:0 0 16px}.meter .t{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;color:#555;margin-bottom:6px}
+.meter b{font-size:21px;color:#1B1B1B;font-variant-numeric:tabular-nums}
+.bar{position:relative;height:16px;border-radius:4px;background:#EDEBE4}.bar i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:#1B1B1B}
+.bar u{position:absolute;top:-4px;bottom:-4px;width:4px;margin-left:-2px;background:#F2B705;border-radius:2px}
+.ax-end{border-top:1px solid #E3E3E3;margin-top:18px;padding-top:18px}
+.grab{touch-action:none;cursor:pointer}
+@media(max-width:700px){.meter{margin-bottom:12px}.meter .t{font-size:13px}.meter b{font-size:17px}}
+</style>
+</head>
+<body>
+<div class="gp-topbar"><div class="gp-topbar-inner"><a href="https://gaseolpartner.com"><span class="dot"></span>가설파트너 홈페이지 ↗</a><nav><a href="https://gaseolpartner.com/pages/introduction">가설 설계 프로그램</a><a href="https://gaseolpartner.com/pages/precio">가설재 견적 비교</a><a href="https://gaseolpartner.com/pages/structureatuntroduction">구조검토</a><a href="https://gaseolpartner.com/pages/calculators">무료 도구</a><a href="https://gaseolpartner.com/pages/support">고객지원</a></nav></div></div>
+<header class="gp-brandbar"><div class="gp-brandbar-inner"><a class="gp-logo" href="architecture.html" aria-label="가설파트너"><span class="gp-li"></span><span class="gp-lt"><b>가설파트너</b><small>GASEOL PARTNER</small></span></a><div class="gp-brand-links"><a class="gp-hide-m" href="architecture.html">건축 체험</a><a class="gp-cta" href="https://pf.kakao.com/_xovuVG/chat" target="_blank" rel="noopener">카카오톡 문의</a></div></div></header>
+<main class="ax">
+<a class="ax-back" href="architecture.html">← 건축 체험 목록</a>
+<h1>수원화성 거중기로 돌 들기</h1>
+<p class="ax-lead">혼자서는 꿈쩍도 않는 돌입니다. 도르래를 늘리면 들 수 있을까요?</p>
+<div class="ax-stage"><svg id="sv" viewBox="-350 0 1900 602" preserveAspectRatio="xMidYMid slice" role="img" aria-label="나무틀에 도르래를 달아 돌을 들어 올리는 거중기"></svg><span class="ax-note">거중기 모양은 단순하게 그렸어요</span></div>
+<div class="ax-ctl">
+ <p class="ax-msg" id="msg" aria-live="polite"></p>
+<div class="meter"><div class="t"><span>줄을 당기는 데 드는 힘 (노란 선 = 혼자 낼 수 있는 힘)</span><b id="fv"></b></div><div class="bar"><i id="fb"></i><u style="left:15%"></u></div></div>
+ <div class="act"><div class="seg" role="group" aria-label="아래 도르래 개수"><span>아래 도르래</span><button type="button" data-n="0">0</button><button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button></div>
+ <button type="button" class="ax-big y" id="go">줄 당기기 (꾹 누르기)</button></div>
+ <div class="ax-end" id="end" hidden>
+  <h2>정약용이 만든 거중기도 도르래가 위에 넷, 아래에 넷입니다</h2>
+  <p>아래 도르래가 하나 늘 때마다 돌을 나눠 드는 줄이 두 가닥씩 늘어납니다. 네 개면 여덟 가닥이라, 마찰을 빼고 계산하면 힘이 8분의 1로 줄어듭니다.</p><p>대신 줄은 여덟 배 길게 당겨야 합니다. 힘을 아낀 만큼 더 오래 당기는 셈입니다. 거중기는 조선 정조 때 수원화성을 쌓는 데 쓰였습니다.</p>
+  <div class="ax-work"><p><strong>지금 현장의 크레인도 같은 원리입니다.</strong> 줄을 여러 가닥 걸면 한 가닥이 받는 힘이 줄어듭니다. 하지만 줄을 거는 각도가 벌어지면 힘은 다시 커집니다.</p>
+  <div class="ax-links"><a class="gp-btn" href="rigging-simulator.html#angle">줄걸이 각도를 벌리면? 체험하기</a><a class="gp-btn-line" href="https://gaseolpartner.com/pages/structureatuntroduction">구조검토 알아보기</a><button type="button" class="ax-again" data-again>처음부터 다시</button></div></div>
+ </div>
+</div>
+<section class="ax-src"><h2>숫자는 어디서 왔나요?</h2><dl>
+<dt>실제 이야기</dt><dd>위 4개·아래 4개 도르래: <a href="https://koreascience.kr/article/JAKO200656605503664.pdf" target="_blank" rel="noopener">코리아사이언스 논문</a>. 수원화성에 쓰임: <a href="https://encykorea.aks.ac.kr/Article/E0001891" target="_blank" rel="noopener">한국민족문화대백과</a></dd>
+<dt>교육용 가정</dt><dd>돌 무게 400kg, 혼자 당기는 힘 60kg, 들어 올리는 높이 1m. 도르래의 마찰과 무게는 뺐습니다. 실제 거중기는 양쪽에서 여러 사람이 물레를 돌렸습니다.</dd></dl></section>
+</main>
+<script src="arch-kit.js"></script>
+<script src="arch-geojunggi.js"></script>
+<footer class="gp-footer"><div class="gp-footer-inner"><div>회사명 : 가설파트너<span class="gp-sep">|</span>주소 : 서울 강남구 가로수길 5<span class="gp-sep">|</span>이메일 : <a href="mailto:fc112@naver.com">fc112@naver.com</a><span class="gp-sep">|</span>전화 : <a href="tel:01079702108">010-7970-2108</a><span class="gp-sep">|</span>사업자등록번호 : 549-20-01841</div><div class="gp-copyline">ⓒ Gaseolpartner. All rights reserved. · <a href="https://gaseolpartner.com" target="_blank" rel="noopener">gaseolpartner.com</a> · <a href="https://gaseolpartner.github.io/calculators/legal.html">이용 안내 · 저작권</a></div><div class="gp-copyline">계산·시뮬레이션 결과는 참고용입니다. 실제 시공·안전 판단은 도면과 현장 조건으로 확인하세요.</div></div></footer>
+</body>
+</html>
