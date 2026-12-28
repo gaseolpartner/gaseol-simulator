@@ -602,9 +602,9 @@
         </div>
         <div class="gp-note" style="margin-top:22px">본 시뮬레이터는 <strong>교육 목적</strong>으로 제작되었습니다. 실제 설치는 현장 여건과 관련 기준을 따르세요.</div>
         <div class="sim-contact">
-            <a class="gp-btn" href="https://pf.kakao.com/_xovuVG/chat" target="_blank" rel="noopener">💬 카카오톡 문의·교육 신청</a>
-            <a class="gp-btn-line" href="tel:01079702108">📞 010-7970-2108</a>
-            <a class="gp-btn-line" href="mailto:fc112@naver.com">✉️ fc112@naver.com</a>
+            <a class="gp-btn" href="https://pf.kakao.com/_xovuVG/chat" target="_blank" rel="noopener">카카오톡 문의·교육 신청</a>
+            <a class="gp-btn-line" href="tel:01079702108">010-7970-2108</a>
+            <a class="gp-btn-line" href="mailto:fc112@naver.com">fc112@naver.com</a>
         </div>
     </div>
 </section>
@@ -643,6 +643,84 @@
         document.body.appendChild(ov);
         document.body.appendChild(box);
     }
+</script>
+
+<!-- 12-28 첫 화면 정리: 종류별 버튼(전체·설치 교육·위험 체험·퀴즈), 카드 간단히(설명 목록·아이콘 숨김, 장면 버튼은 접기), 첫 시작 때 이용 조건 창 -->
+<style>
+.sim-filter{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 22px;position:sticky;top:0;z-index:5;background:#fff;padding:12px 0}
+.sim-filter button{font:inherit;font-size:15px;font-weight:700;padding:9px 16px;border-radius:999px;border:1.5px solid #E3E3E3;background:#fff;color:#1B1B1B;cursor:pointer}
+.sim-filter button small{font-size:13px;font-weight:600;color:#888;margin-left:4px}
+.sim-filter button.on{background:#1B1B1B;color:#fff;border-color:#1B1B1B}.sim-filter button.on small{color:#cfcfcf}
+#simulators .gp-cards{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+#simulators .sim-card{padding:20px 18px}
+#simulators .sim-card ul,#simulators .sim-card .gp-card-ico{display:none}
+#simulators .sim-card h3{margin-top:0}
+#simulators .sim-card .gp-card-actions{margin-top:auto}
+.sim-scenes{flex:1 1 100%}
+.sim-scenes summary{cursor:pointer;font-size:14px;font-weight:700;color:#555;padding:6px 0;list-style:none}
+.sim-scenes summary::-webkit-details-marker{display:none}
+.sim-scenes .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.sim-scenes .row .gp-btn-line{flex:1 1 30%}
+.sim-card.sim-off{display:none!important}
+.sh-grid figure.sh-off{display:none}.sh-more{display:block;margin:22px auto 0;font:inherit;font-size:15px;font-weight:800;padding:13px 22px;border-radius:10px;border:1.5px solid #1B1B1B;background:#fff;color:#1B1B1B;cursor:pointer}
+#simulators .sim-card .gp-tag{display:none}
+@media(max-width:640px){#simulators .gp-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#simulators .sim-card{padding:14px 12px}#simulators .sim-card h3{font-size:16px;line-height:1.35}#simulators .sim-card .sim-sub{font-size:12.5px;margin:0 0 10px}#simulators .sim-card .gp-card-actions .gp-btn{padding:10px 8px;font-size:14px}#simulators .sim-card .gp-card-actions .gp-btn-line{flex:1 1 100%;font-size:13px;padding:8px 6px}.sim-scenes summary{font-size:13px}.sim-filter button{font-size:14px;padding:8px 12px}}
+#sim-terms{position:fixed;inset:0;z-index:2000;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:16px}
+#sim-terms.on{display:flex}
+#sim-terms .bx{background:#fff;border-radius:16px;max-width:520px;width:100%;max-height:90vh;overflow:auto;padding:26px 24px 22px;box-shadow:0 20px 50px rgba(0,0,0,.3);color:#1B1B1B;word-break:keep-all}
+#sim-terms h3{margin:0 0 6px;font-size:21px}#sim-terms .s{margin:0 0 14px;font-size:15px;color:#555}
+#sim-terms ul{margin:0 0 14px;padding-left:18px;font-size:15px;line-height:1.7}#sim-terms li{margin-bottom:6px}
+#sim-terms .lk{font-size:13px;color:#555}#sim-terms .lk a{color:#1B1B1B;font-weight:700}
+#sim-terms .bt{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+#sim-terms button{flex:1;min-width:140px;padding:14px 16px;border-radius:10px;font:inherit;font-size:15px;font-weight:800;cursor:pointer;border:0}
+#sim-terms .y{background:#F2B705;color:#1B1B1B}#sim-terms .n{background:#f5f5f2;color:#1B1B1B}
+</style>
+<script>
+(function(){
+ var sec=document.getElementById('simulators');if(!sec)return;
+ var grid=sec.querySelector('.gp-cards'),cards=[].slice.call(grid.querySelectorAll('.sim-card'));
+ function kind(c){var a=c.querySelector('a.gp-btn'),h=a?decodeURIComponent(a.getAttribute('href')||''):'';if(/quiz\.html/.test(h))return 'quiz';if(/_v1\.0\.html|시뮬레이터_v/.test(h))return 'edu';return 'risk';}
+ cards.forEach(function(c){c.setAttribute('data-k',kind(c));
+  var sb=c.querySelector('.sim-sub'),li=c.querySelector('ul li');if(sb&&li&&/위험 체험 시뮬레이터/.test(sb.textContent))sb.textContent=li.textContent.replace(/\s+/g,' ').trim();
+  var act=c.querySelector('.gp-card-actions');if(!act)return;
+  var sc=[].filter.call(act.querySelectorAll('a.gp-btn-line'),function(a){return /#/.test(a.getAttribute('href')||'');});
+  if(sc.length){var d=document.createElement('details');d.className='sim-scenes';d.innerHTML='<summary>장면 바로 보기 ('+sc.length+') ▾</summary><div class="row"></div>';var r=d.querySelector('.row');sc.forEach(function(a){r.appendChild(a);});act.appendChild(d);}
+ });
+ var L=[['all','전체'],['edu','설치 교육'],['risk','위험 체험'],['quiz','퀴즈']];
+ var f=document.createElement('div');f.className='sim-filter';f.setAttribute('role','tablist');
+ f.innerHTML=L.map(function(x,i){var n=x[0]==='all'?cards.length:cards.filter(function(c){return c.getAttribute('data-k')===x[0];}).length;return '<button type="button" role="tab" data-k="'+x[0]+'"'+(i?'':' class="on"')+'>'+x[1]+'<small>'+n+'</small></button>';}).join('');
+ grid.parentNode.insertBefore(f,grid);
+ f.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var k=b.getAttribute('data-k');
+  [].forEach.call(f.children,function(x){x.classList.toggle('on',x===b);});
+  cards.forEach(function(c){c.classList.toggle('sim-off',k!=='all'&&c.getAttribute('data-k')!==k);});});
+
+ // 쇼츠 64편이 한 번에 나와 너무 길어서: 처음 8편만, 나머지는 '더 보기'로 12편씩
+ (function(){var g=document.querySelector('#shorts .sh-grid');if(!g)return;var fs=[].slice.call(g.querySelectorAll('figure')),N=8;if(fs.length<=N)return;
+  fs.forEach(function(f,i){if(i>=N)f.classList.add('sh-off');});
+  var b=document.createElement('button');b.type='button';b.className='sh-more';
+  function lab(){var r=g.querySelectorAll('figure.sh-off').length;b.textContent='쇼츠 더 보기 ('+r+'편 남음)';if(!r)b.remove();}
+  b.addEventListener('click',function(){[].slice.call(g.querySelectorAll('figure.sh-off'),0,12).forEach(function(f){f.classList.remove('sh-off');});lab();});
+  lab();g.parentNode.insertBefore(b,g.nextSibling);})();
+ // 이용 조건 창: 처음 한 번만
+ var KEY='gp-sim-terms-ok',go=null;
+ function ok(){try{return localStorage.getItem(KEY)==='1';}catch(e){return false;}}
+ var m=document.createElement('div');m.id='sim-terms';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
+ m.innerHTML='<div class="bx"><h3>이용 조건</h3><p class="s">시뮬레이터는 로그인·설치 없이 무료로 씁니다. 시작 전에 아래만 확인해 주세요.</p><ul>'
+  +'<li>시뮬레이터와 퀴즈는 <b>교육용 자료</b>입니다. 법정 안전보건교육을 대신하지 않으며 교육 시간으로 인정되지 않습니다.</li>'
+  +'<li>화면의 숫자 일부는 교육용 <b>가정</b>입니다. 실제 설치는 도면·현장 조건과 관련 기준을 따르세요.</li>'
+  +'<li>화면 내용을 그대로 사용해 생긴 손해에 대해 가설파트너는 책임지지 않습니다.</li>'
+  +'<li>내용·기능은 예고 없이 바뀔 수 있습니다.</li></ul>'
+  +'<p class="lk">전체 내용: <a href="https://gaseolpartner.github.io/calculators/legal.html" target="_blank" rel="noopener">이용 안내·저작권</a></p>'
+  +'<div class="bt"><button type="button" class="n" data-x="0">닫기</button><button type="button" class="y" data-x="1">동의하고 시작</button></div></div>';
+ document.body.appendChild(m);
+ function close(){m.classList.remove('on');go=null;}
+ m.addEventListener('click',function(e){var x=e.target.getAttribute&&e.target.getAttribute('data-x');if(e.target===m||x==='0'){close();return;}if(x==='1'){try{localStorage.setItem(KEY,'1');}catch(_){}var u=go;close();if(u)location.href=u;}});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&m.classList.contains('on'))close();});
+ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(!a||ok())return;
+  var h=a.getAttribute('href')||'';if(/^(https?:|mailto:|tel:|#)/.test(h)||/^story\//.test(h)||!/\.html/.test(h))return;
+  if(a.target==='_blank'||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  e.preventDefault();go=a.href;m.classList.add('on');m.querySelector('.y').focus();},true);
+})();
 </script>
 </body>
 </html>
