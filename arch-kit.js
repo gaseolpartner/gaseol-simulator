@@ -1,4 +1,4 @@
-/* 건축 체험 공통 도구 (arch-geojunggi·tacoma·stonearch·opera·eiffel·pantheon) */
+/* 건축 체험 공통 도구 (arch-geojunggi·tacoma·stonearch·eiffel·pantheon) */
 var AX = (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
