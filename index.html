@@ -652,7 +652,21 @@
 .sim-filter button small{font-size:13px;font-weight:600;color:#888;margin-left:4px}
 .sim-filter button.on{background:#1B1B1B;color:#fff;border-color:#1B1B1B}.sim-filter button.on small{color:#cfcfcf}
 #simulators .gp-cards{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
-#simulators .sim-card{padding:20px 18px}
+#simulators .sim-card{padding:0;overflow:hidden;border-radius:16px;border:1px solid #E3E3E3;transition:transform .15s,box-shadow .15s}
+#simulators .sim-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(0,0,0,.10)}
+.sim-thumb{display:block;position:relative;aspect-ratio:16/10;background:#202326;overflow:hidden}
+.sim-thumb img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s}
+.sim-card:hover .sim-thumb img{transform:scale(1.05)}
+.sim-thumb.quiz{background:#F2B705;display:flex;align-items:center;justify-content:center}.sim-thumb .qz{font-size:32px;font-weight:800;color:#1B1B1B}
+.sim-chip{position:absolute;left:10px;top:10px;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:#1B1B1B;color:#fff}
+.sim-chip.edu{background:#F2B705;color:#1B1B1B}.sim-chip.quiz{background:#fff;color:#1B1B1B}
+.sim-body{display:flex;flex-direction:column;flex:1;padding:16px 16px 16px}
+#simulators .sim-card h3{font-size:18px;margin:0 0 4px}
+#simulators .sim-card .sim-sub{margin:0 0 14px;font-size:13.5px;font-weight:600;color:#555;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.9em}
+#simulators .sim-card .gp-card-actions{display:flex;flex-wrap:wrap;gap:6px}
+.sim-mini{flex:1 1 100%;display:flex;gap:4px 14px;flex-wrap:wrap;align-items:center;min-height:30px}.sim-mini .sim-scenes{flex:1 1 100%}.sim-mini .sim-scenes:only-child summary,.sim-mini .sim-scenes summary{padding:4px 0}
+#simulators .sim-mini .gp-btn-line{flex:0 0 auto!important;border:0!important;background:none!important;padding:4px 0!important;font-size:13.5px!important;font-weight:700;color:#555!important;text-decoration:underline;text-underline-offset:3px;min-height:0}
+.sim-scenes summary{text-decoration:underline;text-underline-offset:3px}
 #simulators .sim-card ul,#simulators .sim-card .gp-card-ico{display:none}
 #simulators .sim-card h3{margin-top:0}
 #simulators .sim-card .gp-card-actions{margin-top:auto}
@@ -664,7 +678,7 @@
 .sim-card.sim-off{display:none!important}
 .sh-grid figure.sh-off{display:none}.sh-more{display:block;margin:22px auto 0;font:inherit;font-size:15px;font-weight:800;padding:13px 22px;border-radius:10px;border:1.5px solid #1B1B1B;background:#fff;color:#1B1B1B;cursor:pointer}
 #simulators .sim-card .gp-tag{display:none}
-@media(max-width:640px){#simulators .gp-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#simulators .sim-card{padding:14px 12px}#simulators .sim-card h3{font-size:16px;line-height:1.35}#simulators .sim-card .sim-sub{font-size:12.5px;margin:0 0 10px}#simulators .sim-card .gp-card-actions .gp-btn{padding:10px 8px;font-size:14px}#simulators .sim-card .gp-card-actions .gp-btn-line{flex:1 1 100%;font-size:13px;padding:8px 6px}.sim-scenes summary{font-size:13px}.sim-filter button{font-size:14px;padding:8px 12px}}
+@media(max-width:640px){#simulators .gp-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#simulators .sim-body{padding:12px 12px 14px}#simulators .sim-card .sim-sub{min-height:2.9em;-webkit-line-clamp:2}.sim-chip{font-size:11px;padding:3px 8px;left:8px;top:8px}#simulators .sim-card h3{font-size:16px;line-height:1.35}#simulators .sim-card .sim-sub{font-size:12.5px;margin:0 0 10px}#simulators .sim-card .gp-card-actions .gp-btn{padding:10px 8px;font-size:14px}#simulators .sim-card .gp-card-actions .gp-btn-line{flex:1 1 100%;font-size:13px;padding:8px 6px}.sim-scenes summary{font-size:13px}.sim-filter button{font-size:14px;padding:8px 12px;flex:none}.sim-filter{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}#simulators .sim-mini .gp-btn-line{font-size:12.5px!important}.sim-mini{gap:2px 10px}}
 #sim-terms{position:fixed;inset:0;z-index:2000;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:16px}
 #sim-terms.on{display:flex}
 #sim-terms .bx{background:#fff;border-radius:16px;max-width:520px;width:100%;max-height:90vh;overflow:auto;padding:26px 24px 22px;box-shadow:0 20px 50px rgba(0,0,0,.3);color:#1B1B1B;word-break:keep-all}
@@ -685,6 +699,15 @@
   var act=c.querySelector('.gp-card-actions');if(!act)return;
   var sc=[].filter.call(act.querySelectorAll('a.gp-btn-line'),function(a){return /#/.test(a.getAttribute('href')||'');});
   if(sc.length){var d=document.createElement('details');d.className='sim-scenes';d.innerHTML='<summary>장면 바로 보기 ('+sc.length+') ▾</summary><div class="row"></div>';var r=d.querySelector('.row');sc.forEach(function(a){r.appendChild(a);});act.appendChild(d);}
+  // 12-28 카드 머리에 실제 화면 사진 + 종류 표시, 본문은 한 칸으로 감싸 버튼 줄 맞춤
+  var st=act.querySelector('a.gp-btn'),hr=st?st.getAttribute('href'):'',k=c.getAttribute('data-k');
+  var mini=[].filter.call(act.querySelectorAll('.gp-btn-line'),function(x){return !x.closest('.sim-scenes');});
+  var mr=document.createElement('div');mr.className='sim-mini';mini.forEach(function(x){mr.appendChild(x);});var dd=act.querySelector('.sim-scenes');if(dd)mr.appendChild(dd);act.appendChild(mr);
+  var body=document.createElement('div');body.className='sim-body';while(c.firstChild)body.appendChild(c.firstChild);
+  var th=document.createElement('a');th.className='sim-thumb'+(k==='quiz'?' quiz':'');th.href=hr||'#';th.setAttribute('aria-hidden','true');th.tabIndex=-1;
+  var nm=decodeURIComponent((hr||'').split('#')[0]).replace(/\.html$/,'');
+  th.innerHTML=(k==='quiz'?'<span class="qz">퀴즈</span>':'<img src="thumbs/'+encodeURIComponent(nm)+'.webp" alt="" loading="lazy" width="480" height="300">')+'<span class="sim-chip '+k+'">'+(k==='edu'?'설치 교육':k==='risk'?'위험 체험':'확인 퀴즈')+'</span>';
+  c.appendChild(th);c.appendChild(body);
  });
  var L=[['all','전체'],['edu','설치 교육'],['risk','위험 체험'],['quiz','퀴즈']];
  var f=document.createElement('div');f.className='sim-filter';f.setAttribute('role','tablist');
