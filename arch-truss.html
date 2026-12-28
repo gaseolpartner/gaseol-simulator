@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>트러스는 왜 삼각형일까 | 가설파트너</title>
+<meta name="description" content="사선재와 높이, 트럭 무게를 바꿔 트러스 막대가 받는 힘을 비교해 보는 가설재 원리 체험">
+<meta name="theme-color" content="#1B1B1B">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="가설파트너">
+<meta property="og:title" content="트러스는 왜 삼각형일까 | 가설파트너">
+<meta property="og:description" content="사선재와 높이, 트럭 무게를 바꿔 트러스 막대가 받는 힘을 비교해 보는 가설재 원리 체험">
+<meta property="og:url" content="https://gaseolpartner.github.io/gaseol-simulator/arch-truss.html">
+<meta property="og:image" content="https://gaseolpartner.github.io/gaseol-simulator/arch/truss.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="gp-common.css">
+<link rel="stylesheet" href="gp-arch.css">
+<style>
+.ax-stage{height:clamp(300px,calc(100vh - 530px),540px)}
+@media(max-width:700px){.ax-stage{height:38vh;min-height:280px}}
+.seg{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px;color:#555}
+.seg button{border:1.5px solid #CFCFCF;background:#fff;border-radius:8px;padding:9px 16px;font-size:15px;font-weight:700;color:#1B1B1B}
+.seg button[aria-pressed=true]{border-color:#1B1B1B;background:#1B1B1B;color:#fff}
+.rng{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:700}
+.rng input{width:220px;height:28px;accent-color:#1B1B1B}
+.act{display:flex;align-items:center;gap:14px 26px;flex-wrap:wrap}
+@media(max-width:700px){.seg{gap:6px;font-size:13px}.seg button{padding:9px 12px}.act{gap:10px}.rng{width:100%;font-size:14px}.rng input{flex:1;min-width:0}.act .ax-big{width:100%}}
+.meter{margin:0 0 16px}.meter .t{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;color:#555;margin-bottom:6px}
+.meter b{font-size:21px;color:#1B1B1B;font-variant-numeric:tabular-nums}
+.bar{position:relative;height:16px;border-radius:4px;background:#EDEBE4}.bar i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:#1B1B1B}
+.bar u{position:absolute;top:-4px;bottom:-4px;width:4px;margin-left:-2px;background:#F2B705;border-radius:2px}
+.ax-end{border-top:1px solid #E3E3E3;margin-top:18px;padding-top:18px}
+.grab{touch-action:none;cursor:pointer}
+@media(max-width:700px){.meter{margin-bottom:12px}.meter .t{font-size:13px}.meter b{font-size:17px}}
+.rng output{min-width:4.2em}.act{row-gap:12px}
+@media(max-width:700px){.act{row-gap:9px}.rng label{min-width:4.6em}.two-m{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}}
+@media(max-width:700px){.ax-stage{height:33vh!important;min-height:262px!important}}
+</style>
+</head>
+<body>
+<div class="gp-topbar"><div class="gp-topbar-inner"><a href="https://gaseolpartner.com"><span class="dot"></span>가설파트너 홈페이지 ↗</a><nav><a href="https://gaseolpartner.com/pages/introduction">가설 설계 프로그램</a><a href="https://gaseolpartner.com/pages/precio">가설재 견적 비교</a><a href="https://gaseolpartner.com/pages/structureatuntroduction">구조검토</a><a href="https://gaseolpartner.com/pages/calculators">무료 도구</a><a href="https://gaseolpartner.com/pages/support">고객지원</a></nav></div></div>
+<header class="gp-brandbar"><div class="gp-brandbar-inner"><a class="gp-logo" href="architecture.html" aria-label="가설파트너"><span class="gp-li"></span><span class="gp-lt"><b>가설파트너</b><small>GASEOL PARTNER</small></span></a><div class="gp-brand-links"><a class="gp-hide-m" href="architecture.html">건축 체험</a><a class="gp-cta" href="https://pf.kakao.com/_xovuVG/chat" target="_blank" rel="noopener">카카오톡 문의</a></div></div></header>
+<main class="ax">
+<a class="ax-back" href="architecture.html">← 건축 체험 목록</a>
+<h1>트러스는 왜 삼각형일까</h1>
+<p class="ax-lead">같은 막대라도 어떻게 잇느냐에 따라 다리가 됩니다. 막대가 받는 힘을 색으로 보세요.</p>
+<div class="ax-stage"><svg id="sv" viewBox="-350 0 1900 602" preserveAspectRatio="xMidYMid slice" role="img" aria-label="트럭이 지나가는 트러스 다리"></svg><span class="ax-note">변형은 크게 그렸어요</span></div>
+<div class="ax-ctl">
+ <p class="ax-msg" id="msg" aria-live="polite"></p>
+<div class="meter"><div class="t"><span>가장 힘든 막대가 받는 힘 (노란 선 = 한계)</span><b id="pv"></b></div><div class="bar"><i id="pb"></i><u style="left:72%"></u></div></div> <div class="act"><div class="seg" role="group" aria-label="사선재"><span>사선재</span><button type="button" data-d="no">없음</button><button type="button" data-d="half">양 끝만</button><button type="button" data-d="all">모든 칸</button></div><div class="rng"><label for="h">높이</label><input type="range" id="h" min="50" max="170" value="60"><output id="ho"></output></div><div class="rng"><label for="p">트럭</label><input type="range" id="p" min="2" max="10" value="4"><output id="po"></output></div><button type="button" class="ax-big y" id="go">트럭 보내기</button></div>
+
+ <div class="ax-end" id="end" hidden>
+  <h2>삼각형은 막대 길이가 그대로면 모양도 그대로입니다</h2>
+  <p>핀으로 이은 네모는 막대가 멀쩡해도 이음이 돌면서 찌그러집니다. 대각선 막대를 넣어 삼각형으로 나누면, 막대가 늘어나거나 줄지 않는 한 모양이 변할 수 없습니다.</p><p>위쪽 막대는 눌리고 아래쪽 막대는 당겨집니다. 위아래가 멀어질수록 같은 무게를 더 작은 힘으로 버팁니다. 트러스를 높게 만드는 이유입니다.</p>
+  <div class="ax-work"><p><strong>동바리의 가새도 같은 일을 합니다.</strong> 기둥만 세우면 옆으로 쉽게 눕습니다. 가새를 넣어야 전체가 한 덩어리로 버팁니다.</p>
+  <div class="ax-links"><a class="gp-btn" href="support-collapse-simulator.html#brace">가새 없는 동바리는? 체험하기</a><a class="gp-btn-line" href="https://gaseolpartner.com/pages/structureatuntroduction">구조검토 알아보기</a><button type="button" class="ax-again" data-again>처음부터 다시</button></div></div>
+ </div>
+</div>
+<section class="ax-src"><h2>실제 기준과 가정</h2><dl>
+<dt>실제 이야기</dt><dd>대각선 막대가 네모를 삼각형으로 나눔, 네모가 찌그러지는 현상: <a href="https://www.teachengineering.org/lessons/view/cub_trusses_lesson01" target="_blank" rel="noopener">티치엔지니어링(영문)</a>. 막대가 받는 힘은 이 화면에서 구조역학 방법으로 계산합니다.</dd>
+<dt>교육용 가정</dt><dd>이 화면의 숫자는 원리를 보여 주려고 정한 값이라 실제 설계나 시공 판단에 쓰면 안 됩니다. 막대가 버티는 한계, 다리와 트럭의 크기가 가정이고, 막대 무게와 눌린 막대가 휘는 현상은 뺐습니다.</dd></dl></section>
+</main>
+<script src="arch-kit.js"></script>
+<script src="arch-truss.js"></script>
+<footer class="gp-footer"><div class="gp-footer-inner"><div>회사명 : 가설파트너<span class="gp-sep">|</span>주소 : 서울 강남구 가로수길 5<span class="gp-sep">|</span>이메일 : <a href="mailto:fc112@naver.com">fc112@naver.com</a><span class="gp-sep">|</span>전화 : <a href="tel:01079702108">010-7970-2108</a><span class="gp-sep">|</span>사업자등록번호 : 549-20-01841</div><div class="gp-copyline">ⓒ Gaseolpartner. All rights reserved. · <a href="https://gaseolpartner.com" target="_blank" rel="noopener">gaseolpartner.com</a> · <a href="https://gaseolpartner.github.io/calculators/legal.html">이용 안내 · 저작권</a></div><div class="gp-copyline">계산·시뮬레이션 결과는 참고용입니다. 실제 시공·안전 판단은 도면과 현장 조건으로 확인하세요.</div></div></footer>
+</body>
+</html>

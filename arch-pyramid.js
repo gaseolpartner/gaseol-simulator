@@ -1,0 +1,36 @@
+/* 피라미드 돌 끌기. 알맞은 물이 끄는 힘을 절반으로 줄인다는 것은 출처가 있는 값, 돌 무게·사람 힘·경사는 교육용 가정이다. */
+(function () {
+  'use strict';
+  var $ = AX.$, G = 540, TOP = 404, XT = 742, CREW = 30, MAN = 30, W = 2500, SL = { a: [250, .25, '가파른 길'], b: [340, .17, '보통 길'], c: [440, .1, '완만한 길'] }, st;
+  function mu(w) { return w <= 45 ? .5 - .25 * AX.ease(w / 45) : w <= 60 ? .25 : .25 + .3 * AX.ease((w - 60) / 40); }
+  function need() { return Math.ceil(W * (mu(st.w) + SL[st.s][1]) / MAN); }
+  function blocks(x0, x1, y, h, seed) { var r = AX.rnd(seed), s = '', x = x0; while (x < x1) { var w = Math.min(46 + r() * 26, x1 - x); if (x1 - x - w < 18) w = x1 - x; s += '<rect x="' + x.toFixed(1) + '" y="' + y + '" width="' + w.toFixed(1) + '" height="' + h + '" fill="' + ['#DDBE85', '#D3B278', '#E4C891'][Math.floor(r() * 3)] + '" stroke="#A98549" stroke-width="1.6"/>'; x += w; } return s; }
+  function pyr() { var s = '', i; for (i = 0; i < 4; i++) s += blocks(XT, 1700, G - 34 * (i + 1), 34, 7 + i); for (i = 4; i < 12; i++) s += blocks(1010 + (i - 4) * 44, 1700, G - 34 * (i + 1), 34, 7 + i); return s; }
+  $('sv').innerHTML = AX.sky('#9CCDE2', '#FBE8C4') + '<circle cx="200" cy="96" r="38" fill="#FFF3CF"/><path d="M-330 540L-90 300 150 540Z" fill="#E3C993"/><path d="M-90 300L150 540H-10Z" fill="#D3B67C"/><path d="M110 540L240 410 370 540Z" fill="#E8D2A2"/><path d="M240 410L370 540H290Z" fill="#D9BF8A"/>' + pyr() + '<path d="M-400 ' + G + 'H1600V602H-400Z" fill="#E2C48C"/><g id="ramp"></g><g id="wet"></g><g id="crew"></g><g id="sled"></g>';
+  function yAt(x) { var x0 = XT - SL[st.s][0]; return x <= x0 ? G : x >= XT ? TOP : G - (G - TOP) * (x - x0) / (XT - x0); }
+  function man(x, k, t, go) { var y = yAt(x), sw = go ? Math.sin(t * 9 + k) * 5 : 0, c = ['#B9714A', '#A5623F', '#C58258'][k % 3]; return '<g transform="translate(' + x.toFixed(1) + ' ' + (y - (k % 3) * 3).toFixed(1) + ') rotate(' + (go ? 14 : 4) + ')" stroke-linecap="round"><path d="M0 -13L' + (-4 + sw).toFixed(1) + ' 0M0 -13L' + (4 - sw).toFixed(1) + ' 0M-1 -25L-10 -21" stroke="' + c + '" stroke-width="3.6"/><path d="M0 -26V-15" stroke="' + c + '" stroke-width="8"/><path d="M-5 -16H5L4 -9H-4Z" fill="#F7F1E0"/><circle cy="-34" r="4.8" fill="' + c + '"/><path d="M-5.4 -35a5.4 5.4 0 0 1 10.8 0Z" fill="#2B211B"/></g>'; }
+  function draw(dt, t) {
+    var x0 = XT - SL[st.s][0], a = x0 - 46, b = XT + 74, go = st.mode === 'go', n = need();
+    if (go) { st.t += dt; if (n <= CREW) { st.p = Math.min(1, st.p + dt / 5); if (st.p >= 1) { st.mode = 'won'; AX.say('돌이 올라갔습니다. 물을 알맞게 뿌리니 같은 사람 수로도 끌 수 있었어요.', 'good'); AX.end(true); } } else { st.p = .035 * AX.ease(st.t * 2) * (1 + .15 * Math.sin(t * 24)); if (st.t > 1.5) { st.mode = 'set'; $('go').disabled = false; why(n); } } }
+    else if (st.mode === 'set') st.p *= Math.exp(-dt * 5);
+    var x = a + (b - a) * st.p, y = yAt(x), y2 = yAt(x + 42), ang = Math.atan2(yAt(x + 21) - yAt(x - 21), 42) * 57.3, i, s;
+    $('ramp').innerHTML = '<path d="M' + x0 + ' ' + G + 'L' + XT + ' ' + TOP + 'V' + G + 'Z" fill="#D1A968" stroke="#8F6B34" stroke-width="2.4" stroke-linejoin="round"/>' + [1, 2, 3].map(function (k) { var q = x0 + SL[st.s][0] * k / 4; return '<path d="M' + q + ' ' + (yAt(q) + 14).toFixed(1) + 'H' + (XT - 6) + '" stroke="#B98F50" stroke-width="2"/>'; }).join('');
+    var wc = st.w > 60 ? '#8A6B45' : '#B18D59', op = AX.clamp(st.w / 45, 0, 1) * .85; s = '<path d="M' + (a - 60) + ' ' + G + 'H' + x0 + 'L' + XT + ' ' + TOP + 'H' + (XT + 130) + '" fill="none" stroke="' + wc + '" stroke-width="7" opacity="' + op.toFixed(2) + '" stroke-linejoin="round"/>';
+    if (st.w > 66) for (i = 0; i < 6; i++) { var q = a + i * (XT - a) / 5; s += '<ellipse cx="' + q.toFixed(1) + '" cy="' + (yAt(q) + 1).toFixed(1) + '" rx="17" ry="3.4" fill="#7FB2C4" opacity="' + ((st.w - 60) / 45).toFixed(2) + '"/>'; }
+    $('wet').innerHTML = s;
+    s = ''; for (i = CREW - 1; i >= 0; i--) s += man(x + 84 + Math.floor(i / 3) * 15 + (i % 3) * 4, i, t, go);
+    $('crew').innerHTML = '<path d="M' + (x + 34) + ' ' + (yAt(x + 34) - 12).toFixed(1) + 'L' + (x + 74) + ' ' + (yAt(x + 74) - 21).toFixed(1) + (x + 74 < XT && x + 222 > XT ? 'L' + XT + ' ' + (TOP - 21) : '') + 'L' + (x + 222) + ' ' + (yAt(x + 222) - 21).toFixed(1) + '" fill="none" stroke="#7A5A2C" stroke-width="3"/>' + s;
+    var pile = AX.clamp((.5 - mu(st.w)) / .25, 0, 1), ph = st.w < 45 ? 17 * (1 - pile) + 1 : 1;
+    $('sled').innerHTML = '<g transform="translate(' + x.toFixed(1) + ' ' + yAt(x).toFixed(1) + ') rotate(' + ang.toFixed(1) + ')"><path d="M38 1Q' + (46 + ph) + ' ' + (-ph * 1.5).toFixed(1) + ' ' + (52 + ph * 1.6).toFixed(1) + ' 1Z" fill="#E9CE98" stroke="#A98549" stroke-width="1.6"/><path d="M-44 -7H36Q46 -7 48 -16" fill="none" stroke="#5B3C1C" stroke-width="9" stroke-linecap="round"/><path d="M-44 -7H36Q46 -7 48 -16" fill="none" stroke="#A9763F" stroke-width="5" stroke-linecap="round"/><rect x="-38" y="-59" width="60" height="47" rx="3" fill="#E9D3A3" stroke="#8F6B34" stroke-width="2.4"/><path d="M-26 -44l14 4M0 -24l14 -4" stroke="#C6A565" stroke-width="2.6"/><path d="M-41 -34H25" stroke="#7A5A2C" stroke-width="2.6"/>' +
+      '<g transform="translate(33 -9)" stroke-linecap="round"><path d="M-3 -12L-4 0M2 -12L4 0" stroke="#A5623F" stroke-width="3.6"/><path d="M0 -27V-14" stroke="#A5623F" stroke-width="8"/><path d="M-5 -16H5L4 -8H-4Z" fill="#F7F1E0"/><path d="M2 -25L13 -22" stroke="#A5623F" stroke-width="3.4"/><circle cy="-34" r="5" fill="#A5623F"/><path d="M-5.4 -35a5.4 5.4 0 0 1 10.8 0Z" fill="#2B211B"/><path d="M10 -27l9 3l-4 8l-8 -4Z" fill="#B5583A"/>' + (st.w > 4 ? '<path d="M18 -20Q25 -14 26 6" fill="none" stroke="#5FA5C0" stroke-width="' + (1 + st.w / 26).toFixed(1) + '"/>' : '') + '</g></g>' + (go && n > CREW ? '<path d="M' + (x - 20) + ' ' + (y - 82) + 'l-8 -12M' + x + ' ' + (y - 86) + 'v-14M' + (x + 20) + ' ' + (y - 82) + 'l8 -12" stroke="#C62F35" stroke-width="4" stroke-linecap="round"/>' : '');
+    st.n += (n - st.n) * (1 - Math.exp(-dt * 8)); AX.bar('n', st.n / 75 * 100, Math.round(st.n) + '명', Math.round(st.n) > CREW);
+  }
+  function why(n) { AX.say(n + '명이 필요한데 30명뿐이에요. ' + (st.w < 35 ? '마른 모래가 썰매 앞에 쌓여 막고 있어요. 물을 뿌려 보세요.' : st.w > 66 ? '물이 너무 많아 질퍽해요. 조금 줄여 보세요.' : '모래는 좋아요. 길이 더 완만하면 될 것 같아요.'), 'bad'); }
+  function tell() { var n = need(); AX.say(n <= CREW ? '이제 ' + n + '명이면 됩니다. 끌어 볼까요?' : st.w < 5 ? '마른 모래 위로는 ' + n + '명이 필요해요.' : st.w > 66 ? '질퍽해져서 다시 힘들어졌어요. ' + n + '명이 필요해요.' : n + '명이 필요해요. 물과 길을 더 바꿔 보세요.'); }
+  function edit(f) { return function () { if (st.mode !== 'set') return; f.call(this); AX.press('[data-s]', function (b) { return b.dataset.s === st.s; }); tell(); }; }
+  $('w').oninput = edit(function () { st.w = +$('w').value; });
+  AX.all('[data-s]').forEach(function (b) { b.onclick = edit(function () { st.s = b.dataset.s; }); });
+  $('go').onclick = function () { if (st.mode !== 'set') return; st.mode = 'go'; st.t = 0; $('go').disabled = true; AX.say('30명이 함께 끕니다.'); };
+  function reset() { st = { w: 0, s: 'a', p: 0, t: 0, n: 63, mode: 'set' }; $('w').value = 0; $('go').disabled = false; AX.end(false); AX.press('[data-s]', function (b) { return b.dataset.s === st.s; }); AX.say('30명이 돌을 끌어 올려야 합니다. 먼저 그냥 끌어 보세요.'); }
+  AX.again(reset); reset(); AX.loop(draw);
+})();

@@ -27,7 +27,9 @@
 .hub div{padding:18px 20px 20px}
 .hub h2{font-size:21px;font-weight:800;color:#1B1B1B;margin:0 0 6px}
 .hub p{font-size:15px;line-height:1.6;color:#555;margin:0 0 14px}
-@media(max-width:700px){.hub{grid-template-columns:1fr;gap:14px}.hub a:nth-child(n){grid-column:auto}}
+.sec{font-size:32px;font-weight:800;color:#1B1B1B;margin:52px 0 8px;scroll-margin-top:16px}#story{margin:28px 0 16px}
+.jump{display:flex;gap:10px;margin:0}.jump a{border:1.5px solid #1B1B1B;border-radius:8px;padding:9px 16px;font-size:15px;font-weight:700;color:#1B1B1B;text-decoration:none}
+@media(max-width:700px){.sec{font-size:21px;margin-top:36px}.hub{grid-template-columns:1fr;gap:14px}.hub a:nth-child(n){grid-column:auto}}
 </style>
 </head>
 <body>
@@ -35,7 +37,9 @@
 <header class="gp-brandbar"><div class="gp-brandbar-inner"><a class="gp-logo" href="architecture.html" aria-label="가설파트너"><span class="gp-li"></span><span class="gp-lt"><b>가설파트너</b><small>GASEOL PARTNER</small></span></a><div class="gp-brand-links"><a class="gp-hide-m" href="architecture.html">건축 체험</a><a class="gp-cta" href="https://pf.kakao.com/_xovuVG/chat" target="_blank" rel="noopener">카카오톡 문의</a></div></div></header>
 <main class="ax">
 <h1>건축 체험</h1>
-<p class="ax-lead">유명한 건축물에 숨은 이야기를 직접 눌러 보며 알아보세요. 하나에 1~2분이면 됩니다.</p>
+<p class="ax-lead">유명한 건축물과 가설재가 왜 버티고 왜 무너지는지, 조건을 바꿔 보며 알아보세요. 하나에 1~2분이면 됩니다.</p>
+<p class="jump"><a href="#story">건축 이야기</a><a href="#principle">가설재 원리</a></p>
+<h2 class="sec" id="story">건축 이야기</h2>
 <div class="hub">
 <a href="arch-pisa.html"><img src="arch/pisa.jpg" alt="땅속 흙을 빼고 있는 기운 탑 그림" width="960" height="600"><div><h2>피사의 사탑, 직접 세워 보세요</h2><p>기운 탑을 밀지 않고 세우는 방법이 있습니다. 흙을 빼서 38cm를 맞춰 보세요.</p><span class="gp-btn">세우러 가기</span></div></a>
 <a href="arch-fallingwater.html"><img src="arch/fallingwater.jpg" alt="폭포 위로 튀어나온 테라스 그림" width="960" height="600"><div><h2>낙수장, 거푸집을 떼 보세요</h2><p>폭포 위에 떠 있는 집의 테라스는 왜 처졌을까요? 틀을 떼고 50년을 보내 보세요.</p><span class="gp-btn">떼러 가기</span></div></a>
@@ -47,6 +51,22 @@
 <a href="arch-stonearch.html"><img src="arch/stonearch.jpg" alt="나무 받침 위에 쌓은 돌 아치 그림" width="960" height="600" loading="lazy"><div><h2>돌 아치 다리, 받침을 빼 보세요</h2><p>돌을 쌓고 받침을 뺍니다. 너무 일찍 빼면 와르르 무너져요.</p><span class="gp-btn">쌓으러 가기</span></div></a>
 <a href="arch-eiffel.html"><img src="arch/eiffel.jpg" alt="바람을 맞는 에펠탑 그림" width="960" height="600" loading="lazy"><div><h2>바람이 그린 에펠탑</h2><p>폭을 넓히고 좁히며 바람에 버티는 모양을 찾아보세요.</p><span class="gp-btn">세우러 가기</span></div></a>
 <a href="arch-pantheon.html"><img src="arch/pantheon.jpg" alt="빛이 들어오는 판테온 단면 그림" width="960" height="600" loading="lazy"><div><h2>로마 판테온, 지붕을 가볍게</h2><p>철근 없이 1,900년을 버틴 지붕. 비밀 세 가지를 켜 보세요.</p><span class="gp-btn">지으러 가기</span></div></a>
+<a href="arch-burj.html"><img src="arch/burj.jpg" alt="소용돌이 바람을 맞는 초고층 빌딩 그림" width="960" height="600" loading="lazy"><div><h2>바람을 헷갈리게 하는 부르즈 칼리파</h2><p>모양을 바꾸면 같은 바람에도 흔들림이 달라집니다.</p><span class="gp-btn">살펴보기</span></div></a>
+<a href="arch-goldengate.html"><img src="arch/goldengate.jpg" alt="빨간 현수교 그림" width="960" height="600" loading="lazy"><div><h2>금문교, 탑이 높아야 하는 이유</h2><p>탑을 낮추면 케이블이 받는 힘은 얼마나 커질까요?</p><span class="gp-btn">살펴보기</span></div></a>
+<a href="arch-florence.html"><img src="arch/florence.jpg" alt="속이 보이는 벽돌 돔 그림" width="960" height="600" loading="lazy"><div><h2>받침틀 없이 쌓은 피렌체 돔</h2><p>안으로 기운 벽돌이 왜 미끄러지지 않았을까요?</p><span class="gp-btn">살펴보기</span></div></a>
+<a href="arch-cheomseong.html"><img src="arch/cheomseong.jpg" alt="속에 흙이 찬 첨성대 그림" width="960" height="600" loading="lazy"><div><h2>첨성대는 왜 속에 흙을 채웠을까</h2><p>흙의 높이를 바꾸고 땅을 흔들어 보세요.</p><span class="gp-btn">살펴보기</span></div></a>
+<a href="arch-hanok.html"><img src="arch/hanok.jpg" alt="한옥 뼈대와 이음 확대 그림" width="960" height="600" loading="lazy"><div><h2>한옥 이음은 어떻게 흔들림을 받아 낼까</h2><p>얹을 때, 짜맞출 때, 굳힐 때를 비교해 보세요.</p><span class="gp-btn">살펴보기</span></div></a>
+<a href="arch-aqueduct.html"><img src="arch/aqueduct.jpg" alt="삼 층 아치 수도교 그림" width="960" height="600" loading="lazy"><div><h2>로마 수도교, 아주 조금만 기울이기</h2><p>막히지도 깎이지도 않는 기울기를 찾아보세요.</p><span class="gp-btn">살펴보기</span></div></a>
+<a href="arch-pyramid.html"><img src="arch/pyramid.jpg" alt="돌을 끌어 올리는 사람들 그림" width="960" height="600" loading="lazy"><div><h2>피라미드 돌, 모래에 물을 뿌리면</h2><p>물의 양에 따라 끄는 사람 수가 달라집니다.</p><span class="gp-btn">살펴보기</span></div></a>
+</div>
+<h2 class="sec" id="principle">가설재 원리</h2>
+<p class="ax-lead">비계, 거푸집, 동바리가 버티는 원리를 조건을 바꿔 가며 살펴보세요.</p>
+<div class="hub">
+<a href="arch-scaffold.html"><img src="arch/scaffold.jpg" alt="벽이음과 가새를 넣은 비계 그림" width="960" height="600" loading="lazy"><div><h2>비계는 왜 벽에 묶고 대각선을 넣을까</h2><p>벽이음과 가새를 바꿔 가며 바람을 올려 보세요.</p><span class="gp-btn">살펴보기</span></div></a>
+<a href="arch-pour.html"><img src="arch/pour.jpg" alt="콘크리트를 붓는 벽 거푸집 그림" width="960" height="600" loading="lazy"><div><h2>빨리 부으면 거푸집이 터지는 이유</h2><p>붓는 빠르기에 따라 옆으로 미는 힘이 달라집니다.</p><span class="gp-btn">살펴보기</span></div></a>
+<a href="arch-truss.html"><img src="arch/truss.jpg" alt="막대마다 색이 다른 트러스 다리 그림" width="960" height="600" loading="lazy"><div><h2>트러스는 왜 삼각형일까</h2><p>어느 막대가 눌리고 어느 막대가 당겨지는지 보세요.</p><span class="gp-btn">살펴보기</span></div></a>
+<a href="arch-pipe.html"><img src="arch/pipe.jpg" alt="벽돌을 올려 휜 파이프 그림" width="960" height="600" loading="lazy"><div><h2>받침 간격이 두 배면 얼마나 더 휠까</h2><p>간격과 짐을 바꿔 처짐을 비교해 보세요.</p><span class="gp-btn">살펴보기</span></div></a>
+<a href="arch-truck.html"><img src="arch/truck.jpg" alt="짐을 실은 트럭 그림" width="960" height="600" loading="lazy"><div><h2>트럭 짐, 어디에 실어야 할까</h2><p>자리에 따라 앞뒤 바퀴가 받는 무게가 달라집니다.</p><span class="gp-btn">살펴보기</span></div></a>
 </div>
 <section class="ax-src"><p>현장 안전은 <a href="index.html">안전교육 3D 시뮬레이터</a>에서 따로 체험할 수 있습니다.</p></section>
 </main>

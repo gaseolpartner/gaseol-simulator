@@ -1,0 +1,33 @@
+/* 콘크리트 측압. 굳는 빠르기와 버티는 한계는 교육용 가정이다. 실제 거푸집 설계에 쓰지 않는다. */
+(function () {
+  'use strict';
+  var $ = AX.$, B = 540, M = 92, H = 4, XL = 532, XR = 668, TS = 1.2, LIM = 2.4, DEAD = 3, SL = .1, st; // 1m = 92px, 시간 1시간 = 6초
+  $('sv').innerHTML = AX.sky('#C4DCE6', '#F4EFE2') + '<path d="M-400 470Q-100 400 200 450T800 430T1600 420V560H-400Z" fill="#C9D1BC"/><path d="M-400 540H1600V602H-400Z" fill="#BDB29A"/><path d="M470 540H730V566H470Z" fill="#9A958A" stroke="#5E5A50" stroke-width="2"/><g stroke="#3E4852" stroke-width="7" fill="none"><path d="M880 540V120M960 540V120M880 540L960 440L880 340L960 240L880 140M870 330H970M870 180H970"/></g><path d="M862 326H982M862 176H982" stroke="#8A6A3C" stroke-width="9"/>' + AX.person(920, 171, '#E07B2A', 1.2) + '<g id="con"></g><g id="fm"></g><g id="ar"></g><g id="hs"></g><g id="cl"></g>';
+  function p(z) { // z 높이(m)의 미는 힘을 콘크리트 깊이(m)로
+    var i = Math.floor(z / SL + 1e-6); if (i >= st.a.length) return 0; var d = 0, k = i; while (k < st.a.length && st.t - st.a[k] < TS) { d += SL; k++; } if (st.t - st.a[i] < TS) return d; return Math.max(.12, .75 * Math.exp(-(st.t - st.a[i] - TS) * 1.6)) * Math.min(1, st.t); }
+  function bow(z, k) { return k * AX.clamp(p(z) / LIM, 0, 1.3) * 10; }
+  function edge(k) { var s = [], z; for (z = 0; z <= 4.21; z += .15) s.push(((k < 0 ? XL : XR) + bow(z, k)).toFixed(1) + ' ' + (B - z * M).toFixed(1)); return s; }
+  function draw(dt, t) {
+    var h = st.a.length * SL, i, s = '', mx = 0, z;
+    if (st.mode === 'run') { st.t += dt / 6; st.acc += st.r * dt / 6; while (st.acc >= SL && st.a.length < H / SL) { st.acc -= SL; st.a.push(st.t); }
+      for (z = 0; z < h; z += SL) mx = Math.max(mx, p(z)); st.mx = mx; if (mx > LIM * 1.02) { st.mode = 'burst'; st.k = 0; AX.end(false); AX.say('아래쪽 거푸집이 터졌습니다. 굳기 전 콘크리트가 너무 높이 쌓였어요. 붓는 빠르기를 줄여 보세요.', 'bad'); $('go').textContent = '다시 붓기'; }
+      else if (st.a.length >= H / SL) { st.mode = 'done'; $('go').textContent = '다시 붓기'; if (st.t <= DEAD) { AX.say(st.t.toFixed(1) + '시간 만에 4m를 채웠습니다. 아래가 굳어 가는 속도에 맞춰 부은 덕분입니다.', 'good'); AX.end(true); } else AX.say('안전하게 채웠지만 ' + st.t.toFixed(1) + '시간이 걸렸습니다. 3시간 안에 끝낼 수 있을까요?'); }
+      else AX.say(mx > LIM * .85 ? '거푸집이 한계에 가깝습니다. 빠르기를 줄이세요.' : '아래부터 굳어 갑니다. 옅은 색은 이미 굳기 시작한 곳이에요.', mx > LIM * .85 ? 'bad' : ''); }
+    if (st.mode === 'burst') st.k = Math.min(1, st.k + dt * 1.1); if (st.mode === 'done') { st.t2 += dt; }
+    var L = edge(-1), R = edge(1), n = Math.min(L.length, Math.round(h / .15) + 1), e = st.mode === 'burst' ? AX.ease(st.k) : 0;
+    if (h > 0) { if (e) s = '<path d="M' + (XL - 190 * e) + ' ' + B + 'Q' + (XL - 60 * e) + ' ' + (B - 60 * e) + ' ' + (XL + 8) + ' ' + (B - h * M * (1 - .62 * e)) + 'H' + (XR - 8) + 'Q' + (XR + 60 * e) + ' ' + (B - 60 * e) + ' ' + (XR + 190 * e) + ' ' + B + 'Z" fill="#7E8486"/>'; else for (i = 0; i < st.a.length; i++) { z = i * SL; var g = AX.clamp((st.t - st.a[i]) / TS, 0, 1.4) / 1.4, c = Math.round(112 + 88 * g); s += '<path d="M' + (XL + bow(z, -1)).toFixed(1) + ' ' + (B - z * M + .6).toFixed(1) + 'H' + (XR + bow(z, 1)).toFixed(1) + 'V' + (B - (z + SL) * M).toFixed(1) + 'H' + (XL + bow(z, -1)).toFixed(1) + 'Z" fill="rgb(' + c + ',' + (c + 3) + ',' + (c + 2) + ')"/>'; } }
+    for (i = 0; i < 26 && !e; i++) { z = (i * .157 + .06) % 4; if (z < h) s += '<circle cx="' + (XL + 12 + (i * 47) % 112) + '" cy="' + (B - z * M).toFixed(1) + '" r="' + (2.4 + i % 3) + '" fill="#5F6668" opacity=".45"/>'; }
+    $('con').innerHTML = s;
+    s = ''; [[L, -1], [R, 1]].forEach(function (q) { var k = q[1], X = k < 0 ? XL : XR, tr = e ? ' transform="rotate(' + (-k * 30 * e).toFixed(1) + ' ' + X + ' ' + (B - 3.6 * M) + ')"' : ''; s += '<g' + tr + '><path d="M' + q[0].join('L') + '" fill="none" stroke="#7B552E" stroke-width="12"/><path d="M' + q[0].join('L') + '" fill="none" stroke="#D0A263" stroke-width="8"/>'; [.4, 1.1, 1.8, 2.6, 3.4].forEach(function (z) { s += '<rect x="' + (X + bow(z, k) + (k < 0 ? -24 : 8)).toFixed(1) + '" y="' + (B - z * M - 8).toFixed(1) + '" width="16" height="16" rx="2" fill="#8E9AA3" stroke="#39434A" stroke-width="2"/>'; }); s += '</g>'; });
+    if (!e) [.4, 1.1, 1.8, 2.6, 3.4].forEach(function (z) { s += '<path d="M' + (XL + bow(z, -1) - 28).toFixed(1) + ' ' + (B - z * M).toFixed(1) + 'H' + (XR + bow(z, 1) + 28).toFixed(1) + '" stroke="#39434A" stroke-width="3.4"/>'; }); $('fm').innerHTML = s;
+    s = ''; if (!e) { var o = 'M' + (XR + 34) + ' ' + B; for (z = .1; z < Math.max(.11, h); z += .3) { var v = p(z) / LIM, w = v * 96, c2 = v > .85 ? '#C62F35' : '#1B1B1B', y = (B - z * M).toFixed(1); if (w > 5) s += '<path d="M' + (XR + 32) + ' ' + y + 'h' + (w - 8).toFixed(1) + 'M' + (XL - 32) + ' ' + y + 'h-' + (w - 8).toFixed(1) + '" stroke="' + c2 + '" stroke-width="4"/><path d="M' + (XR + 32 + w).toFixed(1) + ' ' + y + 'l-11 -7v14ZM' + (XL - 32 - w).toFixed(1) + ' ' + y + 'l11 -7v14Z" fill="' + c2 + '"/>'; } } $('ar').innerHTML = s + '<path d="M' + (XR + 128) + ' 540V172" stroke="#F2B705" stroke-width="3" stroke-dasharray="8 6"/><path d="M' + (XL - 128) + ' 540V172" stroke="#F2B705" stroke-width="3" stroke-dasharray="8 6"/>';
+    s = '<path d="M600 -10V' + 128 + '" stroke="#39434A" stroke-width="30"/><path d="M600 -10V' + 128 + '" stroke="#59646C" stroke-width="22"/>'; if (st.mode === 'run' && st.r > 0) s += '<path d="M600 128V' + (B - h * M).toFixed(1) + '" stroke="#7E8486" stroke-width="' + (5 + st.r * 4).toFixed(1) + '"/>'; $('hs').innerHTML = s;
+    var a = Math.min(st.t, 4.5) / DEAD * 360, la = a > 180 ? 1 : 0, ar = Math.min(a, 359.9) * Math.PI / 180; $('cl').innerHTML = '<circle cx="382" cy="92" r="46" fill="#fff" stroke="#1B1B1B" stroke-width="2.4"/><path d="M382 92V50A42 42 0 ' + la + ' 1 ' + (382 + 42 * Math.sin(ar)).toFixed(1) + ' ' + (92 - 42 * Math.cos(ar)).toFixed(1) + 'Z" fill="' + (a > 330 ? '#E5484D' : '#F2B705') + '"/><text x="382" y="162" text-anchor="middle" font-size="18" font-weight="700" fill="#1B1B1B">' + st.t.toFixed(1) + ' / 3시간</text>';
+    AX.bar('p', st.mx / LIM * 74, e ? '터짐' : Math.round(st.mx / LIM * 100) + '%', st.mx > LIM * .85);
+  }
+  $('r').oninput = function () { st.r = this.value / 10; $('ro').textContent = '1시간에 ' + st.r.toFixed(1) + 'm'; };
+  function clear() { st.a = []; st.t = 0; st.acc = 0; st.mx = 0; st.k = 0; st.t2 = 0; AX.end(false); }
+  $('go').onclick = function () { if (st.mode === 'run') { st.mode = 'pause'; $('go').textContent = '이어서 붓기'; AX.say('잠시 멈췄습니다.'); return; } if (st.mode !== 'pause') clear(); st.mode = 'run'; $('go').textContent = '잠시 멈추기'; };
+  function reset() { st = { r: 3 }; clear(); st.mode = 'set'; $('r').value = 30; $('r').oninput(); $('go').textContent = '콘크리트 붓기'; AX.say('높이 4m 벽을 3시간 안에 채워 보세요. 붓는 동안에도 빠르기를 바꿀 수 있습니다.'); }
+  AX.again(reset); reset(); AX.loop(draw);
+})();

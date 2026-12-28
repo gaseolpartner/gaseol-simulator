@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>한옥 이음, 흔들림을 받아 내는 법 | 가설파트너</title>
+<meta name="description" content="기둥과 가로 나무를 잇는 방법을 바꿔 흔들림에 어떻게 버티는지 비교하는 건축 체험">
+<meta name="theme-color" content="#1B1B1B">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="가설파트너">
+<meta property="og:title" content="한옥 이음, 흔들림을 받아 내는 법 | 가설파트너">
+<meta property="og:description" content="기둥과 가로 나무를 잇는 방법을 바꿔 흔들림에 어떻게 버티는지 비교하는 건축 체험">
+<meta property="og:url" content="https://gaseolpartner.github.io/gaseol-simulator/arch-hanok.html">
+<meta property="og:image" content="https://gaseolpartner.github.io/gaseol-simulator/arch/hanok.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="gp-common.css">
+<link rel="stylesheet" href="gp-arch.css">
+<style>
+.ax-stage{height:clamp(300px,calc(100vh - 520px),540px)}
+@media(max-width:700px){.ax-stage{height:38vh;min-height:280px}}
+.seg{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px;color:#555}
+.seg button{border:1.5px solid #CFCFCF;background:#fff;border-radius:8px;padding:9px 16px;font-size:15px;font-weight:700;color:#1B1B1B}
+.seg button[aria-pressed=true]{border-color:#1B1B1B;background:#1B1B1B;color:#fff}
+.rng{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:700}
+.rng input{width:220px;height:28px;accent-color:#1B1B1B}
+.act{display:flex;align-items:center;gap:14px 26px;flex-wrap:wrap}
+@media(max-width:700px){.seg{gap:6px;font-size:13px}.seg button{padding:9px 12px}.act{gap:10px}.rng{width:100%;font-size:14px}.rng input{flex:1;min-width:0}.act .ax-big{width:100%}}
+.meter{margin:0 0 16px}.meter .t{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;color:#555;margin-bottom:6px}
+.meter b{font-size:21px;color:#1B1B1B;font-variant-numeric:tabular-nums}
+.bar{position:relative;height:16px;border-radius:4px;background:#EDEBE4}.bar i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:#1B1B1B}
+.bar u{position:absolute;top:-4px;bottom:-4px;width:4px;margin-left:-2px;background:#F2B705;border-radius:2px}
+.ax-end{border-top:1px solid #E3E3E3;margin-top:18px;padding-top:18px}
+.grab{touch-action:none;cursor:pointer}
+@media(max-width:700px){.meter{margin-bottom:12px}.meter .t{font-size:13px}.meter b{font-size:17px}}
+.rng output{min-width:4.2em}.act{row-gap:12px}
+@media(max-width:700px){.act{row-gap:9px}.rng label{min-width:4.6em}.two-m{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}}
+@media(max-width:700px){.ax-stage{height:33vh!important;min-height:262px!important}}
+</style>
+</head>
+<body>
+<div class="gp-topbar"><div class="gp-topbar-inner"><a href="https://gaseolpartner.com"><span class="dot"></span>가설파트너 홈페이지 ↗</a><nav><a href="https://gaseolpartner.com/pages/introduction">가설 설계 프로그램</a><a href="https://gaseolpartner.com/pages/precio">가설재 견적 비교</a><a href="https://gaseolpartner.com/pages/structureatuntroduction">구조검토</a><a href="https://gaseolpartner.com/pages/calculators">무료 도구</a><a href="https://gaseolpartner.com/pages/support">고객지원</a></nav></div></div>
+<header class="gp-brandbar"><div class="gp-brandbar-inner"><a class="gp-logo" href="architecture.html" aria-label="가설파트너"><span class="gp-li"></span><span class="gp-lt"><b>가설파트너</b><small>GASEOL PARTNER</small></span></a><div class="gp-brand-links"><a class="gp-hide-m" href="architecture.html">건축 체험</a><a class="gp-cta" href="https://pf.kakao.com/_xovuVG/chat" target="_blank" rel="noopener">카카오톡 문의</a></div></div></header>
+<main class="ax">
+<a class="ax-back" href="architecture.html">← 건축 체험 목록</a>
+<h1>한옥 이음은 어떻게 흔들림을 받아 낼까</h1>
+<p class="ax-lead">얹기만 할 때, 짜맞출 때, 꽉 굳힐 때. 같은 흔들림에도 결과가 다릅니다.</p>
+<div class="ax-stage"><svg id="sv" viewBox="-350 0 1900 602" preserveAspectRatio="xMidYMid slice" role="img" aria-label="흔들리는 한옥 뼈대와 기둥 머리를 확대한 그림"></svg><span class="ax-note">움직임은 크게 그렸어요</span></div>
+<div class="ax-ctl">
+ <p class="ax-msg" id="msg" aria-live="polite"></p>
+<div class="meter"><div class="t"><span>이음 한곳에 몰리는 힘 (노란 선 = 갈라지는 한계)</span><b id="pv"></b></div><div class="bar"><i id="pb"></i><u style="left:70%"></u></div></div> <div class="act"><div class="seg" role="group" aria-label="이음"><span>이음</span><button type="button" data-j="lay">얹기만</button><button type="button" data-j="wood">짜맞춤</button><button type="button" data-j="rigid">꽉 굳힘</button></div><div class="rng"><label for="s">흔들림</label><input type="range" id="s" min="1" max="10" value="5"><output id="so"></output></div><button type="button" class="ax-big y" id="go">흔들기</button></div>
+
+ <div class="ax-end" id="end" hidden>
+  <h2>짜맞춘 이음은 조금씩 움직이며 버팁니다</h2>
+  <p>한옥은 기둥 머리를 파서 가로 나무를 물립니다. 이런 이음은 완전히 굳은 것도, 마음대로 도는 것도 아닌 그 중간으로 움직입니다. 실험에서는 이음 안쪽이 조금씩 변형되면서 지진처럼 되풀이되는 힘을 흡수하는 데 유리하다고 봤습니다.</p><p>느슨해지지 않도록 산지라는 나무못을 이음에 박아 빠지는 것을 막기도 합니다.</p>
+  <div class="ax-work"><p><strong>비계와 동바리도 이음이 약하면 전체가 약해집니다.</strong> 파이프가 튼튼해도 연결 철물이 풀리면 뼈대가 따로 놉니다.</p>
+  <div class="ax-links"><a class="gp-btn" href="support-collapse-simulator.html#brace">동바리를 서로 묶지 않으면? 체험하기</a><a class="gp-btn-line" href="https://gaseolpartner.com/pages/structureatuntroduction">구조검토 알아보기</a><button type="button" class="ax-again" data-again>처음부터 다시</button></div></div>
+ </div>
+</div>
+<section class="ax-src"><h2>숫자는 어디서 왔나요?</h2><dl>
+<dt>실제 이야기</dt><dd>이음이 굳은 것과 도는 것의 중간으로 움직이고 힘을 흡수함: <a href="https://koreascience.kr/article/JAKO201224963706867.pdf" target="_blank" rel="noopener">목재 짜맞춤 접합부 강성도 평가(한국가구학회지, 2012)</a>. 사개맞춤과 산지: <a href="https://encykorea.aks.ac.kr/Article/E0071921" target="_blank" rel="noopener">한국민족문화대백과 이음맞춤</a></dd>
+<dt>교육용 가정</dt><dd>흔들림 단계, 기우는 각도, 갈라지는 한계. 실제 한옥의 성능은 나무와 지붕 무게, 벽에 따라 다릅니다.</dd></dl></section>
+</main>
+<script src="arch-kit.js"></script>
+<script src="arch-hanok.js"></script>
+<footer class="gp-footer"><div class="gp-footer-inner"><div>회사명 : 가설파트너<span class="gp-sep">|</span>주소 : 서울 강남구 가로수길 5<span class="gp-sep">|</span>이메일 : <a href="mailto:fc112@naver.com">fc112@naver.com</a><span class="gp-sep">|</span>전화 : <a href="tel:01079702108">010-7970-2108</a><span class="gp-sep">|</span>사업자등록번호 : 549-20-01841</div><div class="gp-copyline">ⓒ Gaseolpartner. All rights reserved. · <a href="https://gaseolpartner.com" target="_blank" rel="noopener">gaseolpartner.com</a> · <a href="https://gaseolpartner.github.io/calculators/legal.html">이용 안내 · 저작권</a></div><div class="gp-copyline">계산·시뮬레이션 결과는 참고용입니다. 실제 시공·안전 판단은 도면과 현장 조건으로 확인하세요.</div></div></footer>
+</body>
+</html>
