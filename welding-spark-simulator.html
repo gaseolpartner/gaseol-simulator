@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>용접 불티 화재 시뮬레이터 | 가설파트너</title>
+<meta name="description" content="높은 곳에서 용접·용단할 때 불티가 얼마나 멀리 튀어 불이 나는지 작업 높이·바람 방향·보온재 거리·불티 막는 방법·화재감시자를 바꿔 3D로 직접 해 보는 교육용 시뮬레이터">
+<meta name="theme-color" content="#1B1B1B">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="가설파트너">
+<meta property="og:title" content="용접 불티 화재 시뮬레이터 | 가설파트너">
+<meta property="og:description" content="높은 곳에서 용접·용단할 때 불티가 얼마나 멀리 튀어 불이 나는지 작업 높이·바람 방향·보온재 거리·불티 막는 방법·화재감시자를 바꿔 3D로 직접 해 보는 교육용 시뮬레이터">
+<meta property="og:url" content="https://gaseolpartner.github.io/gaseol-simulator/welding-spark-simulator.html">
+<meta property="og:image" content="https://gaseolpartner.github.io/gaseol-simulator/icons/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="gp-common.css">
+<link rel="stylesheet" href="gp-sim-kit.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="gp-sim-quality.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+<div class="gp-topbar gp-topbar-3d"><div class="gp-topbar-inner"><div class="gp-tb-left"><a class="gp-logo gp-logo-mini" href="index.html" aria-label="가설파트너"><span class="gp-li"></span><span class="gp-lt"><b>가설파트너</b><small>GASEOL PARTNER</small></span></a><a class="gp-back" href="index.html">← 시뮬레이터 목록</a><span class="gp-tb-title gp-hide-m">용접 불티 화재 시뮬레이터</span></div><div class="gp-tb-left"><a class="gp-hide-m" href="https://gaseolpartner.com"><span class="dot"></span>가설파트너 홈페이지 ↗</a><span class="gp-copy gp-hide-m">ⓒ Gaseolpartner.</span></div></div></div>
+
+<div id="app">
+  <div id="view">
+    <div id="hud">
+      <div class="hcard"><div class="t" id="hAt">불티가 튀는 거리</div><div class="n" id="hA">-</div><div class="t" id="hA2">-</div></div>
+      <div class="hcard"><div class="t" id="hBt">보온재까지 거리</div><div class="n" id="hB">-</div><div class="gauge"><i id="hG"></i></div></div>
+    </div>
+    <div id="banner" role="status" aria-live="polite"></div>
+    <div id="hint">끌기: 돌리기 · 휠: 확대</div>
+  </div>
+  <aside id="panel">
+    <h1>용접 불티는 어디까지 튈까</h1>
+    <p class="lead">절단이나 용접을 하면 불티가 아래로 쏟아집니다. 바닥에 떨어진 뒤 한 번 더 튀어 생각보다 멀리 갑니다. 보온재나 스티로폼이 어디 있어야 안전할까요?</p>
+
+    <div class="sec">
+      <h2>① 해 보기</h2>
+      <div class="btns">
+        <button class="btn" id="bGo" type="button">▶ 절단 작업 시작</button>
+        <button class="btn line" id="bReset" type="button">↺ 다시</button>
+        <button class="btn line" id="bSafe" type="button">안전한 조건으로 바꾸기</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2>② 조건</h2>
+      <div class="row"><label for="hIn">작업 높이</label><select id="hIn"><option value="0">약 8m · 바람 약함</option><option value="1">약 12m · 바람 약함</option><option value="2">15m · 바람 초속 2~3m</option><option value="3" selected>20m · 바람 초속 4~5m</option></select></div>
+      <div class="row"><label for="dirIn">바람 방향</label><select id="dirIn"><option value="1" selected>보온재 쪽으로 붊</option><option value="0">반대쪽에서 붊</option></select></div>
+      <div class="slider"><div class="top"><label for="distIn">보온재까지 거리</label><b id="distO"></b></div><input type="range" id="distIn" min="2" max="18" step="1" value="12"></div>
+      <div class="row"><label for="covIn">불티 막기</label><select id="covIn"><option value="0" selected>아무것도 안 함</option><option value="1">작업 자리 아래 불티받이</option><option value="2">보온재를 방화포로 덮음</option></select></div>
+      <div class="row"><label for="manIn">화재감시자</label><select id="manIn"><option value="0" selected>없음</option><option value="1">소화기 들고 지킴</option></select></div>
+    </div>
+
+    <div class="sec">
+      <h2>③ 결과</h2>
+      <div class="res"><div class="k">지금 상태</div><div class="v" id="rNow">-</div><div class="s" id="rNowS"></div></div>
+      <div class="res"><div class="k">작업 기준과 비교</div><div id="rChk"></div></div>
+      <div class="res"><div class="k">불티가 옆으로 간 거리 (안전보건공단 자료)</div><div class="s" id="rTab"></div></div>
+    </div>
+
+    <div class="sec">
+      <h2>알아 두기</h2>
+      <p class="note"><b>11m 안에 탈 것이 있으면 화재감시자.</b> 산업안전보건기준에 관한 규칙 제241조의2는 작업반경 11m 안에 가연성 물질이 있는 곳에서 용접·용단을 하면 화재감시자를 두도록 정합니다. 그런데 높고 바람이 세면 불티는 11m보다 멀리 갑니다.</p>
+      <p class="note"><b>막는 것이 먼저.</b> 제241조는 불티가 튀지 않게 덮개나 용접방화포를 쓰고, 소화기를 두고, 이런 조치를 마친 뒤에 작업하도록 정합니다. 방화포는 성능인증을 받은 것을 씁니다.</p>
+      <p class="note"><b>끝난 뒤가 더 위험.</b> 불티는 틈새에 들어가 한참 뒤에 불이 되기도 합니다. 작업이 끝나도 주변을 한동안 지켜봅니다.</p>
+      <p class="note"><b>숫자 근거와 가정.</b> 거리는 안전보건공단 기술지원규정 A-G-11-2025의 세로 방향 작업 예시 가운데 철판 두께별로 가장 멀리 간 값입니다. 높이마다 바람 세기와 철판 두께가 다르게 시험한 값이라 높이가 높다고 꼭 더 멀리 가지는 않습니다. 불이 붙고 번지는 빠르기는 보기 쉽게 정했습니다.</p>
+    </div>
+
+    <div class="sec links">
+      <h2>더 알아보기</h2>
+      <a href="steel-beam-simulator.html">철골 보 위 작업과 날씨 →</a>
+      <a href="debris-net-simulator.html">낙하물방지망 시뮬레이터 →</a>
+      <a href="https://gaseolpartner.com">가설파트너 홈페이지 →</a>
+    </div>
+  </aside>
+</div>
+
+<script src="gp-sim-kit.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = SK.$, V3 = SK.V3, M = SK.M, ST = SK.ST, clamp = SK.clamp, ease = SK.ease;
+  // KOSHA A-G-11-2025 풍속별 불티 비산거리(세로 방향, 두께별 최댓값). [높이, 등바람 1차, 2차, 맞바람 1차, 2차]
+  var TB = [[8.25, 7, 9, 4.5, 6.5], [12.25, 6, 9.5, 5.5, 7], [15, 9, 12, 6, 12], [20, 10, 15, 4.5, 6]], X0 = -7, N = 1000;
+  var S = { h: 3, tail: true, dist: 12, cov: 0, man: false, st: 'idle', t: 0, fire: 0 };
+  function row() { var r = TB[S.h]; return { H: r[0], d1: S.tail ? r[1] : r[3], d2: S.tail ? r[2] : r[4] }; }
+  function reach() { return S.cov === 1 ? 0 : row().d2; }
+
+  /* ---- 3D ---- */
+  var frameG, welder, pile, cover, tray, guard, sparks, list = [], flames, smoke, puffs = [], rings, ring11, flash, foam, foamL = [], glow, scorch, mats, R = SK.rnd(11);
+  var mSpark = new THREE.MeshBasicMaterial({ color: 0xFFC24A }), mFoam = SK.mat(0xE9D9A8, { roughness: 0.95, metalness: 0 });
+  function build() {
+    ST.ground.material.color.set(0x41464D);
+    frameG = new THREE.Group(); ST.scene.add(frameG);
+    welder = SK.person(M.vest); ST.scene.add(welder.g); welder.g.add(SK.box(0.26, 0.3, 0.05, M.dark, 0, 1.52, 0.17));
+    flash = SK.mesh(new THREE.SphereGeometry(0.2, 12, 10), new THREE.MeshBasicMaterial({ color: 0xDFF3FF })); flash.castShadow = false; ST.scene.add(flash);
+    tray = new THREE.Group(); tray.add(SK.box(2.6, 0.06, 2.4, M.steel)); [[-1.3, 0], [1.3, 0]].forEach(function (p) { tray.add(SK.box(0.05, 0.9, 2.4, M.red, p[0], 0.45, 0)); }); [-1.2, 1.2].forEach(function (z) { tray.add(SK.box(2.6, 0.9, 0.05, M.red, 0, 0.45, z)); }); ST.scene.add(tray);
+    pile = new THREE.Group(); mats = []; for (var k = 0; k < 4; k++) for (var j = 0; j < 4; j++) { if (k === 3 && j === 3) continue; var m = mFoam.clone(); mats.push(m); pile.add(SK.box(1.15, 0.36, 2.1, m, -0.62 + (j % 2) * 1.24, 0.2 + k * 0.38, j < 2 ? -1.08 : 1.08)); } ST.scene.add(pile);
+    cover = new THREE.Group(); var cm = SK.mat(0xB8BEC6, { metalness: 0.25, roughness: 0.55 }); cover.add(SK.box(2.8, 0.05, 4.6, cm, 0, 1.76, 0)); [[-1.4, 1], [1.4, 1]].forEach(function (p) { cover.add(SK.box(0.05, 1.76, 4.6, cm, p[0], 0.88, 0)); }); [-2.3, 2.3].forEach(function (z) { cover.add(SK.box(2.8, 1.76, 0.05, cm, 0, 0.88, z)); }); ST.scene.add(cover);
+    guard = SK.person(SK.mat(0xE5484D, { metalness: 0 })); guard.g.add(SK.box(0.16, 0.42, 0.16, M.red, 0.36, 0.85, 0.12)); ST.scene.add(guard.g);
+    sparks = new THREE.InstancedMesh(new THREE.OctahedronGeometry(1, 0), mSpark, N); sparks.frustumCulled = false; ST.scene.add(sparks);
+    flames = new THREE.InstancedMesh(new THREE.ConeGeometry(0.5, 1, 7), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.82 }), 70); flames.frustumCulled = false; ST.scene.add(flames); var c = new THREE.Color(); for (k = 0; k < 70; k++) { c.set([0xFFD24A, 0xFF9A1F, 0xF2541B][k % 3]); flames.setColorAt(k, c); }
+    smoke = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), SK.mat(0x33373C, { roughness: 1, transparent: true, opacity: 0.42, depthWrite: false }), 60); smoke.frustumCulled = false; ST.scene.add(smoke);
+    foam = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), SK.mat(0xF4F6F8, { roughness: 1, transparent: true, opacity: 0.85 }), 80); foam.frustumCulled = false; ST.scene.add(foam);
+    rings = new THREE.Group(); ST.scene.add(rings); layout(); frame();
+  }
+  function label(t, c) { var v = document.createElement('canvas'); v.width = 256; v.height = 80; var x = v.getContext && v.getContext('2d'); if (x) { x.font = '800 44px Pretendard,"Malgun Gothic",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 10; x.strokeStyle = 'rgba(0,0,0,.8)'; x.strokeText(t, 128, 40); x.fillStyle = c; x.fillText(t, 128, 40); } var s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(v), depthTest: false, transparent: true })); s.scale.set(3.2, 1, 1); return s; }
+  function layout() {
+    var H = row().H, i, g = frameG; while (g.children.length) g.remove(g.children[0]);
+    var pl = label('보온재', '#F3E3B0'); pl.position.set(X0 + S.dist + 1.2, 2.5, 0); pl.visible = true; pl.name = 'pl'; while (pile.getObjectByName('pl')) pile.remove(pile.getObjectByName('pl')); pl.position.set(0, 2.45, 0); pile.add(pl);
+    // 철골 뼈대와 작업대: 왼쪽에 서 있고 오른쪽으로 불티가 튄다
+    [-3.2, 3.2].forEach(function (z) { [X0 - 5.2, X0 - 0.6].forEach(function (x) { g.add(SK.box(0.3, H + 1.6, 0.3, M.rust, x, (H + 1.6) / 2, z)); }); });
+    for (i = 1; i * 4 < H + 1.5; i++) { var y = i * 4 - (i * 4 > H - 0.6 && i * 4 < H + 0.6 ? 0.8 : 0); [-3.2, 3.2].forEach(function (z) { g.add(SK.box(4.6, 0.26, 0.2, M.rust, X0 - 2.9, y, z)); }); [X0 - 5.2, X0 - 0.6].forEach(function (x) { g.add(SK.box(0.2, 0.26, 6.4, M.rust, x, y, 0)); }); if (y < H - 1.5) g.add(SK.box(4.4, 0.14, 6.2, M.conc, X0 - 2.9, y + 0.2, 0)); }
+    g.add(SK.box(3.4, 0.08, 2.6, M.wood, X0 - 2.2, H - 0.05, 0)); g.add(SK.box(4.6, 0.24, 0.18, M.rust, X0 - 2.9, H - 0.2, 1.2)); g.add(SK.box(4.6, 0.24, 0.18, M.rust, X0 - 2.9, H - 0.2, -1.2));
+    [-1.25, 1.25].forEach(function (z) { [0.6, 1.1].forEach(function (yy) { g.add(SK.box(3.4, 0.045, 0.045, M.yel, X0 - 2.2, H + yy, z)); }); [-3.8, -2.2].forEach(function (x) { g.add(SK.box(0.05, 1.1, 0.05, M.yel, X0 + x, H + 0.55, z)); }); });
+    welder.g.position.set(X0 - 1.35, H, 0); welder.g.rotation.y = Math.PI / 2; SK.stand(welder); welder.aL.rotation.x = -1.15; welder.aR.rotation.x = -1.3; flash.position.set(X0 - 0.62, H + 0.86, 0);
+    tray.visible = S.cov === 1; tray.position.set(X0 - 0.2, H - 1.5, 0); pile.position.set(X0 + S.dist + 1.2, 0, 0); cover.position.copy(pile.position); cover.visible = S.cov === 2;
+    while (rings.children.length) rings.remove(rings.children[0]);
+    var r = row(), far = 0xFF7A2A; for (i = 0; i <= 18; i += 2) rings.add(SK.box(0.05, 0.02, i % 4 ? 0.5 : 1, SK.mat(0xC8CCD2), X0 + i, 0.02, 4.4)); rings.add(SK.box(18, 0.02, 0.05, SK.mat(0xC8CCD2), X0 + 9, 0.02, 4.4));
+    rings.add(SK.box(0.12, 0.03, 9, SK.mat(0xFFFFFF), X0 + 11, 0.02, 0)); var a = label('11m', '#FFFFFF'); a.position.set(X0 + 11, 0.75, 5.3); rings.add(a);
+    if (S.cov !== 1) { var bar = SK.box(r.d2, 0.025, 8.6, new THREE.MeshBasicMaterial({ color: far, transparent: true, opacity: 0.2, depthWrite: false }), X0 + r.d2 / 2, 0.03, 0); bar.castShadow = false; rings.add(bar); var b = label('불티 ' + r.d2 + 'm', '#FFB37A'); b.position.set(X0 + r.d2 - (Math.abs(r.d2 - 11) < 3.4 && r.d2 <= 11 ? 2.6 : 0) + (r.d2 > 11 && r.d2 < 14.4 ? 3.2 : 0), 0.75, 5.3); rings.add(b); }
+  }
+  function frame() { var H = row().H; SK.fitCam(X0 + 6.6, H * 0.46, 0, H + 1.5, 24.5, 0.16, 0.2, 1); }
+
+  /* ---- 글 ---- */
+  function texts() {
+    var r = row(), re = reach(), hit = S.dist <= re, burn = S.fire > 0.02;
+    $('distO').textContent = S.dist + 'm'; $('hA').textContent = S.cov === 1 ? '불티받이가 막음' : '최대 ' + r.d2 + 'm'; $('hA2').textContent = S.cov === 1 ? '아래로 거의 떨어지지 않음' : '바로 떨어져 ' + r.d1 + 'm, 다시 튀어 ' + r.d2 + 'm';
+    $('hB').textContent = S.dist + 'm · ' + (S.cov === 1 ? '닿지 않음' : hit ? (S.cov === 2 ? '닿지만 덮음' : '불티가 닿음') : '닿지 않음'); $('hB').className = 'n ' + (hit && S.cov === 0 ? 'ng' : 'ok'); SK.gauge(clamp(re / S.dist, 0, 1), hit && S.cov === 0 ? 'ng' : 'ok');
+    SK.chk('rChk', [['불티가 튀지 않게 막기 (제241조)', S.cov > 0], ['11m 안에 탈 것이 있으면 화재감시자 (제241조의2)', S.man || S.dist > 11]]);
+    $('rTab').innerHTML = TB.map(function (q, i) { return '<div class="chk"><span' + (i === S.h ? ' style="color:#fff;font-weight:800"' : '') + '>높이 ' + q[0] + 'm</span><span' + (i === S.h ? ' style="color:#fff;font-weight:800"' : '') + '>등바람 ' + q[2] + 'm · 맞바람 ' + q[4] + 'm</span></div>'; }).join('');
+  }
+  function result() {
+    var near = S.dist <= 11;
+    if (S.st === 'idle') { SK.now('작업 전', '', '조건을 바꾸고 「▶ 절단 작업 시작」을 눌러 보세요. 바닥의 주황색이 불티가 튈 수 있는 범위입니다.'); SK.banner(null); }
+    else if (S.st === 'cut') { SK.now('절단 작업 중', 'warn', S.cov === 1 ? '불티받이가 불티를 받아 내고 있습니다.' : '불티가 바닥에 떨어져 다시 튀고 있습니다.'); SK.banner(null); }
+    else if (S.st === 'smolder') { SK.now('보온재에 불티가 앉음', 'warn', S.man ? '화재감시자가 연기를 보고 달려갑니다.' : '연기가 나지만 아래에 보는 사람이 없습니다.'); SK.banner('warn', '보온재에서 연기가 나기 시작함'); }
+    else if (S.st === 'out') { SK.now('초기에 불을 끔', 'warn', '화재감시자가 바로 소화기로 껐습니다. 큰불은 막았지만, 탈 것을 치우거나 덮었다면 불이 붙지 않았을 일입니다.'); SK.banner('ok', '화재감시자가 바로 불을 끔'); }
+    else if (S.st === 'burn') { SK.now('큰불로 번짐', 'ng', (near ? '작업반경 11m 안에 보온재가 있었는데 ' : '보온재가 11m 밖에 있었지만 높은 곳에서 바람을 타고 불티가 닿았고, ') + '막아 두지도, 지켜보는 사람도 없었습니다. 보온재는 순식간에 타면서 독한 연기를 냅니다.'); SK.banner('ng', near ? '11m 안의 보온재에 불티가 튀어 화재' : '11m 밖인데도 불티가 닿아 화재'); }
+    else { var bare = S.cov === 0; SK.now(bare ? '이번에는 불이 안 남' : '안전하게 마침', bare ? 'warn' : 'ok', S.cov === 1 ? '불티를 작업 자리에서 받아 내 아래로 튀지 않았습니다.' : S.cov === 2 ? (S.dist <= row().d2 ? '불티가 닿았지만 방화포가 막아 보온재에 불이 붙지 않았습니다.' : '불티가 닿지 않는 거리이고 방화포로도 덮어 두었습니다.') : '보온재가 불티보다 멀리 있어 닿지 않았습니다. 그래도 바람이 바뀌면 달라지니 불티를 막고 작업해야 합니다.'); SK.banner(bare ? 'warn' : 'ok', bare ? '거리 덕분에 불은 안 났지만 불티는 막아야 함' : S.cov === 1 ? '불티받이로 막아 안전하게 마침' : '방화포로 덮어 불이 붙지 않음'); }
+  }
+
+  /* ---- 움직임 ---- */
+  function spawn() {
+    if (list.length >= N) return; var r = row(), u = R(), tx = (u < 0.75 ? 0.15 + R() * 0.5 : 0.55 + R() * 0.45) * r.d1, H = r.H + 0.8, T = Math.sqrt(2 * H / 9.81);
+    list.push({ p: V3(X0 - 0.6, H, 0), v: V3((tx + 0.6) / T * (0.8 + R() * 0.2), R() * 1.4, (R() - 0.5) * 6 / T), b: 0, life: 6, r: r, far: (r.d2 - r.d1) * R(), tx: tx });
+  }
+  function step(dt) {
+    var cut = S.st === 'cut' || S.st === 'smolder', i, q, px = X0 + S.dist; if (S.st !== 'idle') S.t += dt;
+    if (cut) { S.acc += dt * 240; while (S.acc > 1) { S.acc--; spawn(); } }
+    for (i = list.length - 1; i >= 0; i--) {
+      q = list[i]; q.v.y -= 9.81 * dt; q.p.addScaledVector(q.v, dt); q.life -= dt; var H = q.r.H;
+      if (S.cov === 1 && q.p.y < H - 1.4 && q.p.y > H - 2.4 && q.b === 0) { q.p.y = H - 1.4; q.b = 9; q.v.set((R() - 0.5) * 0.8, 0.6, (R() - 0.5) * 0.8); q.life = 0.5; }
+      if (S.cov === 1 && q.b === 9) { q.p.x = clamp(q.p.x, X0 - 1.4, X0 + 1); q.p.y = Math.max(q.p.y, H - 1.42); }
+      var top = S.cov === 2 && q.p.x > px - 0.25 && q.p.x < px + 2.7 && Math.abs(q.p.z) < 2.3 ? 1.8 : q.p.x > px && q.p.x < px + 2.4 && Math.abs(q.p.z) < 2.1 ? 1.5 : 0;
+      if (q.p.y <= top + 0.03 && q.b < 9) { q.p.y = top + 0.03; q.b++; if (q.b === 1) { var up = 2.2 + R() * 1.6, t2 = 2 * up / 9.81, land = Math.min(q.p.x - X0 + q.far, q.r.d2); q.v.set((land - (q.p.x - X0)) / t2, up, (R() - 0.5) * 1.6); q.life = 2.2; } else { q.v.set(0, 0, 0); q.life = Math.min(q.life, 0.5); } }
+      if (q.life <= 0) list.splice(i, 1);
+    }
+    var hit = S.cov === 0 && S.dist <= row().d2;
+    if (S.st === 'cut') { if (hit && S.t > 3.6) { S.st = 'smolder'; S.t2 = 0; result(); } else if (S.t > 8) { S.st = 'ok'; result(); } }
+    else if (S.st === 'smolder') { S.t2 += dt; S.fire = Math.min(0.2, S.t2 * 0.07); if (S.man) { S.run = Math.min(1, S.run + dt / 1.5); if (S.run >= 1 && S.t2 > 1.7) { S.spray += dt; S.fire = Math.max(0, 0.13 - S.spray * 0.09); if (S.spray > 1.7) { S.st = 'out'; S.fire = 0; result(); } } } else if (S.t2 > 2.8) { S.st = 'burn'; result(); } }
+    else if (S.st === 'burn') S.fire = Math.min(1, S.fire + dt * 0.27);
+    if (S.fire > 0.01 && R() < dt * (4 + S.fire * 14)) { if (puffs.length > 55) puffs.shift(); puffs.push({ x: px + 1.2 + (R() - 0.5) * 1.6, y: 1.5 + S.fire * 1.6, z: (R() - 0.5) * 2, a: 0, s: 0.25 + S.fire * 0.8 }); }
+    puffs.forEach(function (p) { p.a += dt; p.y += dt * (1.6 + S.fire); p.x += dt * (S.tail ? 1.1 : -1.1) * (0.4 + p.a * 0.25); }); puffs = puffs.filter(function (p) { return p.a < 5; });
+    if (S.st === 'smolder' && S.spray > 0 && R() < dt * 45) foamL.push({ a: 0, z: (R() - 0.5) * 0.9, y: (R() - 0.5) * 0.7 }); foamL.forEach(function (f) { f.a += dt; }); foamL = foamL.filter(function (f) { return f.a < 1.3; }).slice(-78);
+  }
+  var _o = new THREE.Object3D(), _v = new THREE.Vector3(), UPV = new THREE.Vector3(0, 1, 0);
+  function place() {
+    var i, px = X0 + S.dist, cut = S.st === 'cut' || S.st === 'smolder', small = ST.camera.aspect < 1.2 ? 1.5 : 1;
+    list.forEach(function (q, k) { var s = 0.034 * small * clamp(q.life * 2, 0.25, 1), sp = q.v.length(); _o.position.copy(q.p); _o.scale.set(s, s * (1 + sp * 0.55), s); if (sp > 0.01) _o.quaternion.setFromUnitVectors(UPV, _v.copy(q.v).multiplyScalar(1 / sp)); _o.updateMatrix(); sparks.setMatrixAt(k, _o.matrix); }); sparks.count = list.length; sparks.instanceMatrix.needsUpdate = true;
+    flash.visible = cut; flash.scale.setScalar(0.7 + 0.5 * Math.abs(Math.sin(ST.t * 31)));
+    var n = Math.round(S.fire * 70); for (i = 0; i < n; i++) { var a = i * 2.399, rr = Math.sqrt((i + 0.5) / 70) * (0.5 + S.fire) * 1.15, fl = 0.7 + 0.3 * Math.sin(ST.t * (7 + i % 5) + i * 1.7), hh = (0.5 + S.fire * 2.3) * (1.15 - rr * 0.45) * fl; _o.position.set(px + 1.1 + Math.cos(a) * rr * 1.1, 1.35 + hh / 2 - S.fire * 0.5, 0.2 + Math.sin(a) * rr * 1.4); _o.scale.set(0.5 + S.fire * 0.55, Math.max(0.1, hh), 0.5 + S.fire * 0.55); _o.rotation.set(0, a, (S.tail ? -0.12 : 0.12) * fl); _o.updateMatrix(); flames.setMatrixAt(i, _o.matrix); } flames.count = n; flames.instanceMatrix.needsUpdate = true;
+    puffs.forEach(function (p, k) { var s = p.s * (0.6 + p.a * 0.55) * Math.min(1, (5 - p.a) / 1.5); _o.position.set(p.x, p.y, p.z); _o.rotation.set(p.a, p.a, 0); _o.scale.setScalar(Math.max(0.02, s)); _o.updateMatrix(); smoke.setMatrixAt(k, _o.matrix); }); smoke.count = puffs.length; smoke.instanceMatrix.needsUpdate = true;
+    mats.forEach(function (m, k) { m.color.set(0xE9D9A8).lerp(new THREE.Color(0x1C1815), clamp(S.fire * 1.3 - (k % 5) * 0.05, 0, 0.95) || (S.st === 'out' ? 0.25 * (k > 8) : 0)); });
+    guard.g.visible = S.man; if (S.man) { guard.g.position.set(px + 5.6 - 1.7 * ease(S.run), 0, 1.4 - 0.8 * ease(S.run)); guard.g.rotation.y = -Math.PI / 2; if (S.run > 0 && S.run < 1) SK.walk(guard, ST.t, 0.9); else { SK.stand(guard); if (S.run >= 1) guard.aL.rotation.x = guard.aR.rotation.x = -1.2; } }
+    foamL.forEach(function (f, k) { var u = Math.min(1, f.a / 0.55); _o.position.set(px + 3.4 - u * 1.7, 1.1 + f.y * u + 0.5 * u, 0.6 + f.z * u); _o.scale.setScalar(0.05 + u * 0.22); _o.updateMatrix(); foam.setMatrixAt(k, _o.matrix); }); foam.count = foamL.length; foam.instanceMatrix.needsUpdate = true;
+  }
+  function reset() { S.st = 'idle'; S.t = S.t2 = S.fire = S.acc = S.run = S.spray = 0; list = []; puffs = []; foamL = []; layout(); texts(); result(); }
+  function bind() {
+    function on(id, ev, f) { $(id).addEventListener(ev, function () { f(this.value); reset(); }); }
+    on('hIn', 'change', function (v) { S.h = +v; if (!ST.touched) frame(); }); on('dirIn', 'change', function (v) { S.tail = v === '1'; }); on('distIn', 'input', function (v) { S.dist = +v; }); on('covIn', 'change', function (v) { S.cov = +v; }); on('manIn', 'change', function (v) { S.man = v === '1'; });
+    $('bGo').onclick = function () { reset(); S.st = 'cut'; result(); }; $('bReset').onclick = reset;
+    $('bSafe').onclick = function () { SK.setAll({ covIn: 1, manIn: 1 }); };
+  }
+  SK.stage({ frame: function () { if (frameG) frame(); }, shadow: 17 });
+  build(); bind(); reset(); SK.loop(step, place);
+  window.GPSim = { S: S, row: row };
+  var P = {
+    sparkfar: { msg: '이 조건으로 맞췄습니다: <b>20m 높이, 보온재는 12m 밖, 막아 둔 것 없음</b>. 「▶ 절단 작업 시작」을 눌러 보세요.', set: { hIn: 3, dirIn: 1, distIn: 12, covIn: 0, manIn: 0 } },
+    sparkwatch: { msg: '이 조건으로 맞췄습니다: <b>8m 안의 보온재, 화재감시자가 소화기를 들고 지킴</b>. 「▶ 절단 작업 시작」을 눌러 보세요.', set: { hIn: 2, dirIn: 1, distIn: 8, covIn: 0, manIn: 1 } },
+    sparktray: { msg: '이 조건으로 맞췄습니다: <b>작업 자리 바로 아래에 불티받이</b>. 「▶ 절단 작업 시작」을 눌러 보세요.', set: { hIn: 3, dirIn: 1, distIn: 6, covIn: 1, manIn: 1 } },
+    sparkcover: { msg: '이 조건으로 맞췄습니다: <b>보온재를 방화포로 덮음</b>. 「▶ 절단 작업 시작」을 눌러 보세요.', set: { hIn: 1, dirIn: 1, distIn: 6, covIn: 2, manIn: 1 } }
+  };
+  SK.presets(P, 'bGo');
+})();
+</script>
+</body>
+</html>
