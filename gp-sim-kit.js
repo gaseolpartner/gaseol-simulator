@@ -110,7 +110,7 @@ var SK = (function () {
     top.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 2 * 3), 3)); top.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 2 * 3).fill(1), 3)); side.setAttribute('position', new THREE.BufferAttribute(new Float32Array((n * 2 + 4) * 3), 3));
     for (i = 0; i < n - 1; i++) { it.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 2, i * 2 + 1, i * 2 + 3); is.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 2, i * 2 + 1, i * 2 + 3); }
     var e = n * 2; is.push(e, e + 1, e + 2, e + 2, e + 1, e + 3); top.setIndex(it); side.setIndex(is);
-    var g = new THREE.Group(), a = mesh(top, mTop), b = mesh(side, mSide); a.frustumCulled = b.frustumCulled = false; a.material.side = b.material.side = THREE.DoubleSide; g.add(a); g.add(b); ST.scene.add(g);
+    var g = new THREE.Group(), a = mesh(top, mTop), b = mesh(side, mSide); a.castShadow = b.castShadow = false; a.frustumCulled = b.frustumCulled = false; a.material.side = b.material.side = THREE.DoubleSide; g.add(a); g.add(b); ST.scene.add(g);
     // c0→c1: 윗면 색. mix(i) 가 1 이면 c1 (무너진 자리는 흙색)
     g.tint = function (c0, c1, mix) { var c = top.attributes.color, a = new THREE.Color(c0), b = new THREE.Color(c1), t = new THREE.Color(), k; mTop.vertexColors = true; mTop.color.set(0xffffff); for (k = 0; k < n; k++) { t.copy(a).lerp(b, clamp(mix(k), 0, 1)); c.setXYZ(k * 2, t.r, t.g, t.b); c.setXYZ(k * 2 + 1, t.r, t.g, t.b); } c.needsUpdate = true; };
     g.set = function (pts, yb) {
