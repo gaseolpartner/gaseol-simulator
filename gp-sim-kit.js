@@ -134,7 +134,7 @@ var SK = (function () {
     e.querySelector('span').textContent = title; var b = e.querySelector('b'); b.textContent = isFinite(f) ? '한계의 ' + fmt(f * 100) + '%' : '버틸 곳 없음'; b.className = c;
     var i = e.querySelector('i'); i.style.width = clamp(f / 1.5 * 100, 0, 100) + '%'; i.style.background = COL[c]; e.querySelector('small').textContent = small || '';
   }
-  function chk(id, rows) { $(id).innerHTML = rows.map(function (r) { return '<div class="chk"><span>' + r[0] + '</span><span class="badge ' + (r[1] === null ? 'warn">확인 필요' : r[1] ? 'ok">지킴' : 'ng">어김') + '</span></div>'; }).join(''); }
+  function chk(id, rows) { $(id).innerHTML = rows.map(function (r) { return '<div class="chk"><span>' + r[0] + '</span><span class="badge ' + (r[1] === 'na' ? 'na">해당 없음' : r[1] === null ? 'warn">확인 필요' : r[1] ? 'ok">지킴' : 'ng">어김') + '</span></div>'; }).join(''); }
   // 화면 조건 묶음: {id: 값} 을 넣고 change/input 을 한 번씩 보낸다
   function setAll(o) { Object.keys(o).forEach(function (id) { var e = $(id); if (!e) return; e.value = String(o[id]); e.dispatchEvent(new Event(e.type === 'range' ? 'input' : 'change')); }); }
   function toast(t) {

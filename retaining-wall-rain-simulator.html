@@ -34,7 +34,7 @@
       <div class="hcard"><div class="t" id="hAt">비 내린 정도</div><div class="n" id="hA">-</div><div class="t" id="hA2">-</div></div>
       <div class="hcard"><div class="t" id="hBt">벽이 버틸 수 있는 한계와 비교</div><div class="n" id="hB">-</div><div class="gauge"><i id="hG"></i></div></div>
     </div>
-    <div class="inset"><p>벽 뒤에서 미는 힘</p><svg viewBox="0 0 200 118" role="img" aria-label="흙이 미는 힘과 물이 미는 힘"><rect x="112" y="6" width="10" height="100" fill="#C9CED6"/><rect x="84" y="100" width="62" height="8" fill="#C9CED6"/><path id="zs" fill="#B07B4A"/><path id="zw" fill="#3E9BFF"/><path id="zh" stroke="#7CC0FF" stroke-width="2" stroke-dasharray="5 4"/><text x="4" y="18" fill="#E0B48A" font-size="15" font-weight="800" id="zst"></text><text x="4" y="38" fill="#7CC0FF" font-size="15" font-weight="800" id="zwt"></text></svg></div>
+    <div class="inset"><p>벽 1m를 미는 힘</p><svg viewBox="0 0 200 118" role="img" aria-label="흙이 미는 힘과 물이 미는 힘"><rect x="112" y="6" width="10" height="100" fill="#C9CED6"/><rect x="84" y="100" width="62" height="8" fill="#C9CED6"/><path id="zs" fill="#B07B4A"/><path id="zw" fill="#3E9BFF"/><path id="zh" stroke="#7CC0FF" stroke-width="2" stroke-dasharray="5 4"/><text x="4" y="22" fill="#E0B48A" font-size="19" font-weight="800" id="zst"></text><text x="4" y="46" fill="#7CC0FF" font-size="19" font-weight="800" id="zwt"></text></svg></div>
     <div id="banner" role="status" aria-live="polite"></div>
     <div id="hint">끌기: 돌리기 · 휠: 확대</div>
   </div>
@@ -148,7 +148,7 @@
   function inset(c) {
     var by = 100, k = 0.62, s = (c.soil / (0.5 * H)) * k, w = GW * S.h * k * 1.25, hy = 6 + (1 - S.h / H) * 94;
     $('zs').setAttribute('d', 'M122 6L122 ' + by + 'L' + (122 + Math.min(76, s)) + ' ' + by + 'Z'); $('zw').setAttribute('d', S.h > 0.05 ? 'M112 ' + hy + 'L112 ' + by + 'L' + (112 - Math.min(74, w)) + ' ' + by + 'Z' : ''); $('zh').setAttribute('d', S.h > 0.05 ? 'M122 ' + hy + 'H198' : '');
-    $('zst').textContent = '흙 ' + SK.fmt(c.soil); $('zwt').textContent = '물 ' + SK.fmt(c.water);
+    $('zst').textContent = '흙 ' + SK.fmt(c.soil / 9.81, 1) + '톤'; $('zwt').textContent = '물 ' + SK.fmt(c.water / 9.81, 1) + '톤';
   }
   function texts() {
     var c = calc(S.h), f = Math.max(c.fs, c.fo);

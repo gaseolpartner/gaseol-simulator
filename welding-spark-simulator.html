@@ -125,17 +125,17 @@
     tray.visible = S.cov === 1; tray.position.set(X0 - 0.2, H - 1.5, 0); pile.position.set(X0 + S.dist + 1.2, 0, 0); cover.position.copy(pile.position); cover.visible = S.cov === 2;
     while (rings.children.length) rings.remove(rings.children[0]);
     var r = row(), far = 0xFF7A2A; for (i = 0; i <= 18; i += 2) rings.add(SK.box(0.05, 0.02, i % 4 ? 0.5 : 1, SK.mat(0xC8CCD2), X0 + i, 0.02, 4.4)); rings.add(SK.box(18, 0.02, 0.05, SK.mat(0xC8CCD2), X0 + 9, 0.02, 4.4));
-    rings.add(SK.box(0.12, 0.03, 9, SK.mat(0xFFFFFF), X0 + 11, 0.02, 0)); var a = label('11m', '#FFFFFF'); a.position.set(X0 + 11, 0.75, 5.3); rings.add(a);
-    if (S.cov !== 1) { var bar = SK.box(r.d2, 0.025, 8.6, new THREE.MeshBasicMaterial({ color: far, transparent: true, opacity: 0.2, depthWrite: false }), X0 + r.d2 / 2, 0.03, 0); bar.castShadow = false; rings.add(bar); var b = label('불티 ' + r.d2 + 'm', '#FFB37A'); b.position.set(X0 + r.d2 - (Math.abs(r.d2 - 11) < 3.4 && r.d2 <= 11 ? 2.6 : 0) + (r.d2 > 11 && r.d2 < 14.4 ? 3.2 : 0), 0.75, 5.3); rings.add(b); }
+    rings.add(SK.box(0.12, 0.03, 9, SK.mat(0xFFFFFF), X0 + 11, 0.02, 0)); var a = label('11m', '#FFFFFF'); a.position.set(X0 + 11, 0.4, 6); rings.add(a);
+    if (S.cov !== 1) { var bar = SK.box(r.d2, 0.025, 8.6, new THREE.MeshBasicMaterial({ color: far, transparent: true, opacity: 0.2, depthWrite: false }), X0 + r.d2 / 2, 0.03, 0); bar.castShadow = false; rings.add(bar); var b = label('불티 ' + r.d2 + 'm', '#FFB37A'); b.position.set(X0 + r.d2 - 1.6, 0.5, -5.2); rings.add(b); }
   }
-  function frame() { var H = row().H; SK.fitCam(X0 + 6.6, H * 0.46, 0, H + 1.5, 24.5, 0.16, 0.2, 1); }
+  function frame() { var H = row().H; var m = ST.camera.aspect < 1.2; SK.fitCam(X0 + 6.6, H * (m ? 0.5 : 0.46), 0, H + (m ? 6 : 2), m ? 21.5 : 24.5, 0.16, 0.2, 1); }
 
   /* ---- 글 ---- */
   function texts() {
     var r = row(), re = reach(), hit = S.dist <= re, burn = S.fire > 0.02;
     $('distO').textContent = S.dist + 'm'; $('hA').textContent = S.cov === 1 ? '불티받이가 막음' : '최대 ' + r.d2 + 'm'; $('hA2').textContent = S.cov === 1 ? '아래로 거의 떨어지지 않음' : '바로 떨어져 ' + r.d1 + 'm, 다시 튀어 ' + r.d2 + 'm';
     $('hB').textContent = S.dist + 'm · ' + (S.cov === 1 ? '닿지 않음' : hit ? (S.cov === 2 ? '닿지만 덮음' : '불티가 닿음') : '닿지 않음'); $('hB').className = 'n ' + (hit && S.cov === 0 ? 'ng' : 'ok'); SK.gauge(clamp(re / S.dist, 0, 1), hit && S.cov === 0 ? 'ng' : 'ok');
-    SK.chk('rChk', [['불티가 튀지 않게 막기 (제241조)', S.cov > 0], ['11m 안에 탈 것이 있으면 화재감시자 (제241조의2)', S.man || S.dist > 11]]);
+    SK.chk('rChk', [['불티가 튀지 않게 막기 (제241조)', S.cov > 0], ['11m 안에 탈 것이 있으면 화재감시자 (제241조의2)', S.dist > 11 && !S.man ? 'na' : S.man]]);
     $('rTab').innerHTML = TB.map(function (q, i) { return '<div class="chk"><span' + (i === S.h ? ' style="color:#fff;font-weight:800"' : '') + '>높이 ' + q[0] + 'm</span><span' + (i === S.h ? ' style="color:#fff;font-weight:800"' : '') + '>등바람 ' + q[2] + 'm · 맞바람 ' + q[4] + 'm</span></div>'; }).join('');
   }
   function result() {
@@ -180,6 +180,7 @@
     var n = Math.round(S.fire * 70); for (i = 0; i < n; i++) { var a = i * 2.399, rr = Math.sqrt((i + 0.5) / 70) * (0.5 + S.fire) * 1.15, fl = 0.7 + 0.3 * Math.sin(ST.t * (7 + i % 5) + i * 1.7), hh = (0.5 + S.fire * 2.3) * (1.15 - rr * 0.45) * fl; _o.position.set(px + 1.1 + Math.cos(a) * rr * 1.1, 1.35 + hh / 2 - S.fire * 0.5, 0.2 + Math.sin(a) * rr * 1.4); _o.scale.set(0.5 + S.fire * 0.55, Math.max(0.1, hh), 0.5 + S.fire * 0.55); _o.rotation.set(0, a, (S.tail ? -0.12 : 0.12) * fl); _o.updateMatrix(); flames.setMatrixAt(i, _o.matrix); } flames.count = n; flames.instanceMatrix.needsUpdate = true;
     puffs.forEach(function (p, k) { var s = p.s * (0.6 + p.a * 0.55) * Math.min(1, (5 - p.a) / 1.5); _o.position.set(p.x, p.y, p.z); _o.rotation.set(p.a, p.a, 0); _o.scale.setScalar(Math.max(0.02, s)); _o.updateMatrix(); smoke.setMatrixAt(k, _o.matrix); }); smoke.count = puffs.length; smoke.instanceMatrix.needsUpdate = true;
     mats.forEach(function (m, k) { m.color.set(0xE9D9A8).lerp(new THREE.Color(0x1C1815), clamp(S.fire * 1.3 - (k % 5) * 0.05, 0, 0.95) || (S.st === 'out' ? 0.25 * (k > 8) : 0)); });
+    var ls = small > 1 ? 1.9 : 1.3; rings.children.concat(pile.children).forEach(function (o) { if (o.isSprite) o.scale.set(3.2 * ls, ls, 1); });
     guard.g.visible = S.man; if (S.man) { guard.g.position.set(px + 5.6 - 1.7 * ease(S.run), 0, 1.4 - 0.8 * ease(S.run)); guard.g.rotation.y = -Math.PI / 2; if (S.run > 0 && S.run < 1) SK.walk(guard, ST.t, 0.9); else { SK.stand(guard); if (S.run >= 1) guard.aL.rotation.x = guard.aR.rotation.x = -1.2; } }
     foamL.forEach(function (f, k) { var u = Math.min(1, f.a / 0.55); _o.position.set(px + 3.4 - u * 1.7, 1.1 + f.y * u + 0.5 * u, 0.6 + f.z * u); _o.scale.setScalar(0.05 + u * 0.22); _o.updateMatrix(); foam.setMatrixAt(k, _o.matrix); }); foam.count = foamL.length; foam.instanceMatrix.needsUpdate = true;
   }
