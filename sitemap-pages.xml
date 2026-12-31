@@ -33,9 +33,12 @@
 <url><loc>https://gaseolpartner.github.io/gaseol-simulator/arch-truss.html</loc></url>
 <url><loc>https://gaseolpartner.github.io/gaseol-simulator/architecture.html</loc></url>
 <url><loc>https://gaseolpartner.github.io/gaseol-simulator/debris-net-simulator.html</loc></url>
+<url><loc>https://gaseolpartner.github.io/gaseol-simulator/deck-plate-simulator.html</loc></url>
+<url><loc>https://gaseolpartner.github.io/gaseol-simulator/earth-shoring-simulator.html</loc></url>
 <url><loc>https://gaseolpartner.github.io/gaseol-simulator/excavation-simulator.html</loc></url>
 <url><loc>https://gaseolpartner.github.io/gaseol-simulator/excavator-simulator.html</loc></url>
 <url><loc>https://gaseolpartner.github.io/gaseol-simulator/fall-net-simulator.html</loc></url>
+<url><loc>https://gaseolpartner.github.io/gaseol-simulator/flat-slab-punching-simulator.html</loc></url>
 <url><loc>https://gaseolpartner.github.io/gaseol-simulator/forklift-simulator.html</loc></url>
 <url><loc>https://gaseolpartner.github.io/gaseol-simulator/form-strip-simulator.html</loc></url>
 <url><loc>https://gaseolpartner.github.io/gaseol-simulator/formwork-pressure-simulator.html</loc></url>
@@ -52,6 +55,7 @@
 <url><loc>https://gaseolpartner.github.io/gaseol-simulator/quake-simulator.html</loc></url>
 <url><loc>https://gaseolpartner.github.io/gaseol-simulator/quiz.html</loc></url>
 <url><loc>https://gaseolpartner.github.io/gaseol-simulator/ramp-simulator.html</loc></url>
+<url><loc>https://gaseolpartner.github.io/gaseol-simulator/retaining-wall-rain-simulator.html</loc></url>
 <url><loc>https://gaseolpartner.github.io/gaseol-simulator/rigging-simulator.html</loc></url>
 <url><loc>https://gaseolpartner.github.io/gaseol-simulator/roof-slate-simulator.html</loc></url>
 <url><loc>https://gaseolpartner.github.io/gaseol-simulator/shore-removal-simulator.html</loc></url>
@@ -60,5 +64,6 @@
 <url><loc>https://gaseolpartner.github.io/gaseol-simulator/support-collapse-simulator.html</loc></url>
 <url><loc>https://gaseolpartner.github.io/gaseol-simulator/suspended-scaffold-simulator.html</loc></url>
 <url><loc>https://gaseolpartner.github.io/gaseol-simulator/tower-crane-wind-simulator.html</loc></url>
+<url><loc>https://gaseolpartner.github.io/gaseol-simulator/welding-spark-simulator.html</loc></url>
 <url><loc>https://gaseolpartner.github.io/gaseol-simulator/wind-simulator.html</loc></url>
 </urlset>
