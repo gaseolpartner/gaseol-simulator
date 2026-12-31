@@ -126,7 +126,7 @@
     while (rings.children.length) rings.remove(rings.children[0]);
     var r = row(), far = 0xFF7A2A; for (i = 0; i <= 18; i += 2) rings.add(SK.box(0.05, 0.02, i % 4 ? 0.5 : 1, SK.mat(0xC8CCD2), X0 + i, 0.02, 4.4)); rings.add(SK.box(18, 0.02, 0.05, SK.mat(0xC8CCD2), X0 + 9, 0.02, 4.4));
     rings.add(SK.box(0.12, 0.03, 9, SK.mat(0xFFFFFF), X0 + 11, 0.02, 0)); var a = label('11m', '#FFFFFF'); a.position.set(X0 + 11, 0.4, 6); rings.add(a);
-    if (S.cov !== 1) { var bar = SK.box(r.d2, 0.025, 8.6, new THREE.MeshBasicMaterial({ color: far, transparent: true, opacity: 0.2, depthWrite: false }), X0 + r.d2 / 2, 0.03, 0); bar.castShadow = false; rings.add(bar); var b = label('불티 ' + r.d2 + 'm', '#FFB37A'); b.position.set(X0 + r.d2 - 1.6, 0.5, -5.2); rings.add(b); }
+    if (S.cov !== 1) { var bar = SK.box(r.d2, 0.025, 8.6, new THREE.MeshBasicMaterial({ color: far, transparent: true, opacity: 0.2, depthWrite: false }), X0 + r.d2 / 2, 0.03, 0); bar.castShadow = false; rings.add(bar); var b = label('불티 ' + r.d2 + 'm', '#FFB37A'); b.position.set(X0 + Math.min(r.d2 / 2, 4.8), 0.4, 6); rings.add(b); }
   }
   function frame() { var H = row().H; var m = ST.camera.aspect < 1.2; SK.fitCam(X0 + 6.6, H * (m ? 0.5 : 0.46), 0, H + (m ? 6 : 2), m ? 21.5 : 24.5, 0.16, 0.2, 1); }
 

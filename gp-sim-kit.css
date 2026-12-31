@@ -71,3 +71,12 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
   .row select{width:178px}
   .btns .btn{flex:1 1 auto;padding:12px 10px}
 }
+/* 휴대폰을 옆으로 눕혔을 때: 그림과 조작판을 나란히 */
+@media(max-height:480px) and (min-width:560px){
+  #app{flex-direction:row}
+  #view{flex:1;height:auto}
+  #panel{flex:none;width:min(320px,46%);border-top:0;border-left:1px solid #3A3A3A}
+  .inset{display:none}
+  #hud{left:8px;right:8px;top:8px}.hcard{min-width:0;flex:1;padding:6px 10px}.hcard .n{font-size:16px}.hcard .t{font-size:11.5px}
+  #banner{font-size:13.5px;bottom:8px;padding:8px 12px}#hint{display:none}
+}
