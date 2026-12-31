@@ -41,6 +41,12 @@ var SK = (function () {
     b.add(box(0.2, 0.02, 0.12, M.helm, 0, 1.605, 0.14));
     return { g: g, b: b, lL: lL, lR: lR, aL: aL, aR: aR };
   }
+  // 굴착기. up(윗몸)·arm(붐)·fore(암)을 돌려 움직인다
+  function digger() {
+    var g = new THREE.Group(), up = new THREE.Group(), arm = new THREE.Group(), fore = new THREE.Group(), y = M.yel; g.add(box(0.45, 0.6, 2.6, M.dark, -0.85, 0.3, 0)); g.add(box(0.45, 0.6, 2.6, M.dark, 0.85, 0.3, 0)); up.position.y = 0.65; g.add(up);
+    up.add(box(2, 0.8, 2.4, y, 0, 0.45, -0.3)); up.add(box(0.9, 1.1, 1.1, mat(0x2A3642, { roughness: 0.2 }), -0.5, 1.3, 0.4)); arm.position.set(0.35, 0.7, 0.8); up.add(arm); var b = box(0.26, 0.34, 2.9, y, 0, 0, 1.4); arm.add(b); fore.position.set(0, 0, 2.8); arm.add(fore); fore.add(box(0.22, 0.26, 1.9, y, 0, 0, 0.9)); var bk = box(0.75, 0.6, 0.6, M.dark, 0, -0.1, 1.95); fore.add(bk);
+    return { g: g, up: up, arm: arm, fore: fore };
+  }
   function stand(p) { [p.lL, p.lR, p.aL, p.aR, p.b].forEach(function (o) { o.rotation.set(0, 0, 0); }); p.b.position.set(0, 0, 0); }
   function walk(p, t, amp) { var s = Math.sin(t * 8) * (amp == null ? 0.5 : amp); stand(p); p.lL.rotation.x = s; p.lR.rotation.x = -s; p.aL.rotation.x = -s * 0.8; p.aR.rotation.x = s * 0.8; }
   function lying(p) { stand(p); p.b.rotation.x = -Math.PI / 2; p.b.position.set(0, 0.14, 0); p.aL.rotation.x = p.aR.rotation.x = -2.4; p.lL.rotation.z = -0.15; p.lR.rotation.z = 0.15; }
@@ -154,5 +160,5 @@ var SK = (function () {
     if (document.readyState === 'complete') setTimeout(go, 200); else window.addEventListener('load', function () { setTimeout(go, 200); });
     window.addEventListener('hashchange', go); window.GPPresets = P;
   }
-  return { $: $, V3: V3, clamp: clamp, ease: ease, rnd: rnd, mat: mat, mesh: mesh, box: box, rod: rod, setRod: setRod, M: M, person: person, stand: stand, walk: walk, lying: lying, falling: falling, ST: ST, stage: stage, fitCam: fitCam, loop: loop, lumps: lumps, slab: slab, fmt: fmt, banner: banner, now: now, lvl: lvl, gauge: gauge, cmp: cmp, chk: chk, setAll: setAll, presets: presets };
+  return { $: $, V3: V3, clamp: clamp, ease: ease, rnd: rnd, mat: mat, mesh: mesh, box: box, rod: rod, setRod: setRod, M: M, person: person, digger: digger, stand: stand, walk: walk, lying: lying, falling: falling, ST: ST, stage: stage, fitCam: fitCam, loop: loop, lumps: lumps, slab: slab, fmt: fmt, banner: banner, now: now, lvl: lvl, gauge: gauge, cmp: cmp, chk: chk, setAll: setAll, presets: presets };
 })();

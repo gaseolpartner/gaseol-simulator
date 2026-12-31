@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>무량판 지하주차장 붕괴 시뮬레이터 | 가설파트너</title>
+<meta name="description" content="보 없는 무량판 바닥이 왜 기둥 둘레에서 뚫려 무너지는지 전단보강근·콘크리트 강도·위에 쌓은 흙 높이를 바꿔 3D로 직접 해 보는 교육용 시뮬레이터">
+<meta name="theme-color" content="#1B1B1B">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="가설파트너">
+<meta property="og:title" content="무량판 지하주차장 붕괴 시뮬레이터 | 가설파트너">
+<meta property="og:description" content="보 없는 무량판 바닥이 왜 기둥 둘레에서 뚫려 무너지는지 전단보강근·콘크리트 강도·위에 쌓은 흙 높이를 바꿔 3D로 직접 해 보는 교육용 시뮬레이터">
+<meta property="og:url" content="https://gaseolpartner.github.io/gaseol-simulator/flat-slab-punching-simulator.html">
+<meta property="og:image" content="https://gaseolpartner.github.io/gaseol-simulator/icons/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="gp-common.css">
+<link rel="stylesheet" href="gp-sim-kit.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="gp-sim-quality.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+<div class="gp-topbar gp-topbar-3d"><div class="gp-topbar-inner"><div class="gp-tb-left"><a class="gp-logo gp-logo-mini" href="index.html" aria-label="가설파트너"><span class="gp-li"></span><span class="gp-lt"><b>가설파트너</b><small>GASEOL PARTNER</small></span></a><a class="gp-back" href="index.html">← 시뮬레이터 목록</a><span class="gp-tb-title gp-hide-m">무량판 지하주차장 붕괴 시뮬레이터</span></div><div class="gp-tb-left"><a class="gp-hide-m" href="https://gaseolpartner.com"><span class="dot"></span>가설파트너 홈페이지 ↗</a><span class="gp-copy gp-hide-m">ⓒ Gaseolpartner.</span></div></div></div>
+
+<div id="app">
+  <div id="view">
+    <div id="hud">
+      <div class="hcard"><div class="t" id="hAt">주차장 위에 쌓은 흙</div><div class="n" id="hA">-</div><div class="t" id="hA2">-</div></div>
+      <div class="hcard"><div class="t" id="hBt">버틸 수 있는 한계와 비교</div><div class="n" id="hB">-</div><div class="gauge"><i id="hG"></i></div></div>
+    </div>
+    <div class="inset"><p>기둥 하나 둘레의 힘</p><svg viewBox="0 0 200 128" role="img" aria-label="기둥 둘레를 누르는 힘과 버티는 힘"><path d="M8 20H192V44H8Z" fill="#9AA0A7"/><rect x="84" y="44" width="32" height="34" fill="#C9CED6"/><path id="zc" d="M84 44L62 20M116 44L138 20" stroke="#FF6369" stroke-width="4" fill="none"/><g id="zr" stroke="#F2B705" stroke-width="4"><path d="M56 23V41M66 23V41M76 23V41M124 23V41M134 23V41M144 23V41"/></g><rect x="8" y="88" width="184" height="15" rx="3" fill="#333"/><rect id="zv" x="8" y="88" height="15" rx="3" fill="#B07B4A"/><rect x="8" y="108" width="184" height="15" rx="3" fill="#333"/><rect id="zk" x="8" y="108" height="15" rx="3" fill="#4CC38A"/><text x="13" y="100.5" fill="#fff" font-size="13.5" font-weight="800" id="zvt"></text><text x="13" y="120.5" fill="#fff" font-size="13.5" font-weight="800" id="zkt"></text></svg></div>
+    <div id="banner" role="status" aria-live="polite"></div>
+    <div id="hint">끌기: 돌리기 · 휠: 확대</div>
+  </div>
+  <aside id="panel">
+    <h1>무량판 주차장은 왜 기둥에서 뚫릴까</h1>
+    <p class="lead">무량판은 보가 없어 바닥 무게가 기둥 둘레 좁은 곳에 몰립니다. 거기를 붙잡는 철근이 전단보강근입니다. 이 철근을 빠뜨린 채 위에 흙을 쌓으면 어떻게 될까요?</p>
+
+    <div class="sec">
+      <h2>① 해 보기</h2>
+      <div class="btns">
+        <button class="btn" id="bGo" type="button">▶ 흙 쌓기</button>
+        <button class="btn line" id="bReset" type="button">↺ 다시</button>
+        <button class="btn line" id="bSafe" type="button">안전한 조건으로 바꾸기</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2>② 조건</h2>
+      <div class="row"><label for="rebIn">전단보강근</label><select id="rebIn"><option value="1">도면대로 넣음</option><option value="0" selected>빠뜨림</option></select></div>
+      <div class="row"><label for="conIn">콘크리트 강도</label><select id="conIn"><option value="24">설계대로 24MPa</option><option value="16.9" selected>모자람 16.9MPa</option></select></div>
+      <div class="slider"><div class="top"><label for="soilIn">쌓을 흙 높이 (설계 1.1m)</label><b id="soilO"></b></div><input type="range" id="soilIn" min="0.5" max="2.5" step="0.1" value="2.1"></div>
+      <div class="row"><label for="manIn">흙 쌓는 동안 아래</label><select id="manIn"><option value="0" selected>사람이 드나듦</option><option value="1">출입 막음</option></select></div>
+    </div>
+
+    <div class="sec">
+      <h2>③ 결과</h2>
+      <div class="res"><div class="k">지금 상태</div><div class="v" id="rNow">-</div><div class="s" id="rNowS"></div></div>
+      <div class="res"><div class="k">흙을 다 쌓았을 때 (흰 선 = 버틸 수 있는 한계)</div><div id="c1"></div><div id="c2"></div></div>
+      <div class="res"><div class="k">작업 기준과 비교</div><div id="rChk"></div></div>
+    </div>
+
+    <div class="sec">
+      <h2>알아 두기</h2>
+      <p class="note"><b>실제 사고.</b> 2023년 4월 29일 밤 인천 검단의 아파트 공사장에서 지하주차장이 무너졌습니다. <a href="https://www.newsis.com/view/NISX20230705_0002364796" target="_blank" rel="noopener">국토교통부 조사 결과</a>에 따르면 확인한 기둥 8개 가운데 4개에 전단보강근이 없었고, 무너진 곳의 콘크리트 강도는 설계 24MPa에 못 미치는 16.9MPa였으며, 조경 공사로 흙도 설계보다 많이 쌓았습니다.</p>
+      <p class="note"><b>갑자기 무너집니다.</b> 기둥 둘레가 뚫리는 붕괴는 휘는 붕괴와 달리 미리 크게 처지지 않습니다. 한 기둥이 뚫리면 그 무게가 옆 기둥으로 넘어가 줄줄이 무너집니다.</p>
+      <p class="note"><b>설계도서대로.</b> 산업안전보건기준에 관한 규칙 제51조는 구축물이 자기 무게, 쌓은 하중, 시공 중 하중에 무너지지 않도록 설계도면과 시방서를 지키게 합니다. 흙이나 장비를 더 올리려면 먼저 구조검토를 받아야 합니다.</p>
+      <p class="note"><b>교육용 가정.</b> 기둥 간격 7.5m, 기둥 50cm, 바닥 두께 40cm, 흙 무게 18kN/㎥, 장비 하중 2.5kN/㎡, 전단보강근을 넣으면 1.6배 버티는 것으로 단순하게 계산했습니다. 실제 사고 건물의 치수가 아니며 설계기준의 자세한 식도 아닙니다. 설계나 안전 판단에 쓰지 마세요.</p>
+    </div>
+
+    <div class="sec links">
+      <h2>더 알아보기</h2>
+      <a href="shore-removal-simulator.html">동바리 하나씩 빼기 →</a>
+      <a href="deck-plate-simulator.html">데크플레이트 붕괴 시뮬레이터 →</a>
+      <a href="https://gaseolpartner.com/pages/structureatuntroduction">구조검토 알아보기 →</a>
+    </div>
+  </aside>
+</div>
+
+<script src="gp-sim-kit.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = SK.$, V3 = SK.V3, M = SK.M, ST = SK.ST, clamp = SK.clamp, ease = SK.ease;
+  var H = 3.3, T = 0.4, D = 0.34, C = 0.5, L = 7.5, LX = 11.25, LZ = 7.5, GC = 24, GS = 18, LIVE = 2.5, KR = 1.6, NX = 90, NZ = 60; // 교육용 가정값
+  var S = { reb: false, fck: 16.9, soil: 2.1, ctl: false, st: 'idle', h: 0, wt: 0, ft: 0 };
+  /* ---- 계산: h = 지금 쌓은 흙 높이. 힘은 기둥 하나가 맡는 넓이로 본다 ---- */
+  function calc(h, reb, fck) {
+    if (reb === undefined) { reb = S.reb; fck = S.fck; }
+    var w = GC * T + GS * h + LIVE, b = C + D, v = w * (L * L - b * b), k = Math.sqrt(fck) / 3 * 1000 * 4 * b * D * (reb ? KR : 1); return { w: w, v: v, k: k, f: v / k };
+  }
+
+  /* ---- 3D ---- */
+  var cols = [], under, top, edgeS, edgeG, rings, cars = [], man, dig, junk, dust, trees, tape, cone;
+  var mSl = SK.mat(0xB4B9BF, { roughness: 0.95, metalness: 0, side: THREE.DoubleSide }), mSoil = SK.mat(0x86684A, { roughness: 1, metalness: 0, side: THREE.DoubleSide });
+  function field(m) { var g = new THREE.BufferGeometry(), ix = [], i, j; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array((NX + 1) * (NZ + 1) * 3), 3)); for (i = 0; i < NX; i++) for (j = 0; j < NZ; j++) { var a = i * (NZ + 1) + j, b = a + NZ + 1; ix.push(a, a + 1, b, b, a + 1, b + 1); } g.setIndex(ix); var o = SK.mesh(g, m); o.frustumCulled = false; o.castShadow = false; ST.scene.add(o); return o; }
+  function band(m) { var g = new THREE.BufferGeometry(), ix = [], i, n = NX + 1 + 2 * (NZ + 1); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 6), 3)); for (i = 0; i < n - 1; i++) { if (i === NX || i === NX + NZ + 1) continue; ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 2, i * 2 + 1, i * 2 + 3); } g.setIndex(ix); var o = SK.mesh(g, m); o.frustumCulled = false; o.castShadow = false; ST.scene.add(o); return o; }
+  function carModel(c) { var g = new THREE.Group(), m = SK.mat(c, { metalness: 0.35, roughness: 0.4 }), gl = SK.mat(0x24303B, { metalness: 0.4, roughness: 0.2 }); g.add(SK.box(1.75, 0.55, 4.2, m, 0, 0.6, 0)); g.add(SK.box(1.5, 0.52, 2.1, gl, 0, 1.12, -0.15)); g.add(SK.box(1.4, 0.05, 1.8, m, 0, 1.4, -0.15)); [[-0.8, 1.35], [0.8, 1.35], [-0.8, -1.35], [0.8, -1.35]].forEach(function (p) { var w = SK.rod(0.32, M.boot); w.rotation.z = Math.PI / 2; w.scale.y = 0.22; w.position.set(p[0], 0.32, p[1]); g.add(w); }); return g; }
+  function build() {
+    ST.ground.material.color.set(0x3A3F45); ST.scene.add(SK.box(2 * LX, 0.04, 2 * LZ, SK.mat(0x5C6268, { roughness: 0.9 }), 0, 0.0, 0));
+    for (var x = -LX + 1.4; x < LX; x += 2.6) ST.scene.add(SK.box(0.09, 0.05, 4.8, SK.mat(0xE6E6E6), x, 0.005, -4.7));
+    [[0, 3.75], [-L, 3.75], [L, 3.75], [0, -3.75], [-L, -3.75], [L, -3.75]].forEach(function (p) {
+      var g = new THREE.Group(); g.add(SK.box(C, H, C, M.conc, 0, H / 2, 0)); g.add(SK.box(C + 0.015, 0.9, C + 0.015, M.yel, 0, 0.55, 0)); g.add(SK.box(C + 0.02, 0.18, C + 0.02, M.dark, 0, 0.55, 0)); g.position.set(p[0], 0, p[1]); ST.scene.add(g);
+      var r = new THREE.Group(); for (var k = 0; k < 14; k++) { var a = k * 0.4488, l = 0.35 + (k % 3) * 0.28; var s = SK.box(l, 0.02, 0.035, SK.mat(0x3A1010, { emissive: 0x5A0A0A }), Math.cos(a) * (0.45 + l / 2), 0, Math.sin(a) * (0.45 + l / 2)); s.rotation.y = -a; r.add(s); } r.position.set(p[0], H - 0.03, p[1]); r.children.forEach(function (o) { o.castShadow = false; }); ST.scene.add(r);
+      cols.push({ g: g, r: r, x: p[0], z: p[1], q: 0, on: false, t: 0 });
+    });
+    ST.scene.add(SK.box(2 * LX + 0.6, H + T, 0.3, M.conc, 0, (H + T) / 2, -LZ - 0.15)); [-1, 1].forEach(function (s) { ST.scene.add(SK.box(0.3, H + T, 2 * LZ, M.conc, s * (LX + 0.15), (H + T) / 2, 0)); });
+    under = field(mSl); top = field(mSoil); edgeS = band(mSl); edgeG = band(mSoil);
+    [[-9.2, -4.6, 0xD9DDE2], [-4.0, -4.6, 0x31517A], [3.8, -4.6, 0xB43A34], [9, -4.6, 0xE8E4DA], [-3.5, 4.2, 0x5E666E]].forEach(function (p) { var c = carModel(p[2]); c.position.set(p[0], 0.02, p[1]); c.userData.y = 1; ST.scene.add(c); cars.push(c); });
+    man = SK.person(M.vest2); ST.scene.add(man.g); dig = SK.digger(); ST.scene.add(dig.g);
+    trees = []; [[-8.5, -4], [-5, -5.6], [5.4, -5.4], [9, -3.6]].forEach(function (p, i) { var g = new THREE.Group(); g.add(SK.setRod(SK.rod(0.09, M.wood), V3(0, 0, 0), V3(0, 1.5, 0))); [0, 1, 2].forEach(function (k) { var f = SK.mesh(new THREE.IcosahedronGeometry(0.75 - k * 0.14, 0), SK.mat(0x4E7A45, { roughness: 1 })); f.position.set((k - 1) * 0.28, 1.7 + k * 0.42, (k % 2) * 0.25); g.add(f); }); g.userData = { x: p[0], z: p[1], at: 0.35 + i * 0.16 }; ST.scene.add(g); trees.push(g); });
+    tape = new THREE.Group(); [-9.5, -5.5, -1.5, 2.5, 6.5, 10].forEach(function (x) { var c = SK.mesh(new THREE.ConeGeometry(0.17, 0.6, 12), M.red); c.position.set(x, 0.32, LZ + 0.9); tape.add(c); }); tape.add(SK.box(19.6, 0.14, 0.04, M.yel, 0.2, 0.98, LZ + 0.9)); [-9.5, 10].forEach(function (x) { tape.add(SK.box(0.06, 1.05, 0.06, M.dark, x, 0.52, LZ + 0.9)); }); ST.scene.add(tape);
+    junk = SK.lumps(240, SK.mat(0x9BA0A6, { roughness: 0.95, metalness: 0 })); frame();
+  }
+  function frame() { SK.fitCam(0, 2.7, 1, 8.6, 23.5, 0.24, 0.24, 1); }
+  function sm(a, b, v) { return ease((v - a) / (b - a)); }
+  // 바닥이 내려앉은 양. 뚫린 기둥 둘레 원뿔만 남고 나머지가 떨어진다
+  function drop(x, z) {
+    var a = 0, hold = 1, i, c, r; for (i = 0; i < cols.length; i++) { c = cols[i]; r = Math.sqrt((x - c.x) * (x - c.x) + (z - c.z) * (z - c.z)); if (c.q > 0) { a = Math.max(a, c.q * (1 - sm(4.2, 7.4, r))); hold = Math.min(hold, sm(0.5, 0.95 + 0.12 * Math.sin(x * 9 + z * 7), r)); } else hold = Math.min(hold, sm(0.3, 3.4, r)); }
+    var wall = Math.min(sm(0, 2.4, LX - Math.abs(x)), sm(0, 2.4, z + LZ)), sag = S.sag * 0.1 * Math.abs(Math.cos(Math.PI * x / L) * 0.5 + 0.5 - 1) * wall;
+    return a * hold * wall * (H - 0.75 - 0.35 * Math.sin(x * 1.3) * Math.cos(z * 1.1)) + sag * (1 - a);
+  }
+  function shape() {
+    var u = under.geometry.attributes.position, t = top.geometry.attributes.position, es = edgeS.geometry.attributes.position, eg = edgeG.geometry.attributes.position, i, j, n, hh = Math.max(0.02, S.h), k = 0, any = cols[0].q > 0;
+    function e(x, z, d, sl) { var y = H - d, th = hh + sl; es.setXYZ(k * 2, x, y, z); es.setXYZ(k * 2 + 1, x, y + T, z); eg.setXYZ(k * 2, x, y + T, z); eg.setXYZ(k * 2 + 1, x, y + T + th, z); k++; }
+    function mound(x, z) { return S.h > 0.05 ? 0.07 * Math.sin(x * 1.7 + z) * Math.cos(z * 1.3) : 0; }
+    var dl = [], dr = [], df = [];
+    for (i = 0; i <= NX; i++) for (j = 0; j <= NZ; j++) { var x = -LX + 2 * LX * i / NX, z = -LZ + 2 * LZ * j / NZ, d = drop(x, z); n = i * (NZ + 1) + j; u.setXYZ(n, x, H - d, z); t.setXYZ(n, x, H - d + T + hh + mound(x, z), z); if (j === NZ) df.push([x, z, d, mound(x, z)]); if (i === 0) dl.push([x, z, d, mound(x, z)]); if (i === NX) dr.push([x, z, d, mound(x, z)]); }
+    df.concat(dl, dr).forEach(function (q) { e(q[0], q[1], q[2], q[3]); });
+    [u, t, es, eg].forEach(function (a) { a.needsUpdate = true; }); [under, top, edgeS, edgeG].forEach(function (o) { o.geometry.computeVertexNormals(); }); S.any = any;
+  }
+
+  /* ---- 글 ---- */
+  function ton(v) { return SK.fmt(v / 9.81); }
+  function texts() {
+    var c = calc(S.h), e = calc(S.soil), g = calc(S.soil, true, 24), bad = S.st === 'fall' || S.st === 'done', idle = S.st === 'idle';
+    $('soilO').textContent = S.soil.toFixed(1) + 'm'; $('hA').textContent = S.h.toFixed(1) + 'm'; $('hA2').textContent = '1㎡에 약 ' + SK.fmt(c.w / 9.81, 1) + '톤';
+    $('hB').textContent = bad ? '무너짐' : SK.fmt(c.f * 100) + '%'; $('hB').className = 'n ' + (bad ? 'ng' : SK.lvl(c.f)); SK.gauge(bad ? 1 : c.f, bad ? 'ng' : null);
+    SK.cmp('c1', '지금 조건으로 지은 바닥', e.f, S.reb && S.fck > 20 ? '' : (S.reb ? '' : '전단보강근 빠짐') + (!S.reb && S.fck < 20 ? ', ' : '') + (S.fck < 20 ? '콘크리트 강도 모자람' : '')); SK.cmp('c2', '설계대로 지었다면', g.f, '같은 흙 ' + S.soil.toFixed(1) + 'm, 보강근 있음, 24MPa');
+    var mx = Math.max(420, c.v / 9.81, c.k / 9.81); $('zv').setAttribute('width', 184 * c.v / 9.81 / mx); $('zk').setAttribute('width', 184 * c.k / 9.81 / mx); $('zvt').textContent = '누르는 힘 ' + ton(c.v) + '톤'; $('zkt').textContent = '버티는 힘 ' + ton(c.k) + '톤'; $('zr').style.display = S.reb ? '' : 'none'; $('zc').style.opacity = clamp((c.f - 0.5) * 2, 0.1, 1);
+  }
+  function rows() { SK.chk('rChk', [['전단보강근을 도면대로 넣기', S.reb], ['콘크리트 설계 강도 나오기', S.fck > 20], ['흙은 설계 높이 1.1m까지', S.soil < 1.11], ['흙 쌓는 동안 아래 출입 막기', S.ctl]]); }
+  function result() {
+    var f = calc(S.h).f, b = [];
+    if (!S.reb) b.push('전단보강근이 빠져 있었고'); if (S.fck < 20) b.push('콘크리트 강도가 모자랐고'); if (S.soil > 1.11) b.push('흙을 설계보다 많이 쌓았고');
+    if (S.st === 'idle') { SK.now('흙 쌓기 전', '', '조건을 바꾸고 「▶ 흙 쌓기」를 눌러 보세요.'); SK.banner(null); }
+    else if (S.st === 'fill') { if (f > 0.9) { SK.now('기둥 둘레에 금이 감', 'warn', '바닥은 거의 처지지 않아 위에서는 알아채기 어렵습니다.'); SK.banner('warn', '기둥 둘레 천장에 금이 가기 시작함'); } else { SK.now('흙 쌓는 중', '', '흙이 두꺼워질수록 기둥 둘레에 무게가 몰립니다.'); SK.banner(null); } }
+    else if (S.st === 'ok') { var keep = S.reb && S.fck > 20 && S.soil < 1.11, t = f > 0.9; SK.now(keep ? '안전하게 버팀' : t ? '간신히 버팀' : '이번에는 버팀', keep ? 'ok' : 'warn', keep ? '전단보강근과 콘크리트 강도, 흙 높이를 모두 설계대로 지켰습니다.' : '한계의 ' + SK.fmt(f * 100) + '%까지 찼습니다. 무너지지는 않았지만 설계와 다르게 지은 곳이 있어, 차나 장비가 더 올라오면 위험합니다.'); SK.banner(keep ? 'ok' : 'warn', keep ? '설계대로 지어 안전하게 버팀' : '버텼지만 설계와 다르게 지은 상태'); }
+    else { SK.now('지하주차장이 무너짐', 'ng', (b.length ? b.join(', ').replace(/고$/, '습니다') + '. ' : '') + '흙이 ' + S.h.toFixed(1) + 'm 쌓였을 때 한 기둥 둘레가 뚫리고, 무게가 옆 기둥으로 넘어가 줄줄이 무너졌습니다.' + (S.ctl ? ' 아래 출입을 막아 깔린 사람은 없지만, 위의 굴착기는 함께 내려앉았습니다.' : ' 아래에 있던 사람이 깔렸습니다.')); SK.banner('ng', S.ctl ? '기둥 둘레가 뚫려 붕괴, 출입을 막아 깔린 사람은 없음' : '기둥 둘레가 뚫려 줄줄이 붕괴'); }
+  }
+
+  /* ---- 움직임 ---- */
+  function step(dt) {
+    var c = calc(S.h);
+    if (S.st === 'fill') {
+      S.wt += dt; S.h = Math.min(S.soil, S.h + dt * (c.f > 0.9 ? 0.1 : 0.3)); c = calc(S.h); texts(); var w = c.f > 0.9; if (w !== S.w) { S.w = w; result(); }
+      if (c.f > 1) { S.st = 'fall'; S.ft = 0; result(); texts(); } else if (S.h >= S.soil) { S.st = 'ok'; result(); }
+    } else if (S.st === 'fall') {
+      S.ft += dt; cols.forEach(function (o, i) { if (S.ft > [0, 0.55, 0.7, 0.9, 1.35, 1.5][i]) { o.on = true; o.t += dt; o.q = Math.min(1, 0.5 * 9.81 * 0.62 * o.t * o.t / H); if (o.t < 0.9 && Math.random() < dt * 60) { var a = Math.random() * 6.28, r = 0.6 + Math.random() * 1.6; junk.add(V3(o.x + Math.cos(a) * r, H - drop(o.x + Math.cos(a) * r, o.z + Math.sin(a) * r) - 0.15, o.z + Math.sin(a) * r), V3(Math.cos(a) * 1.5, -1, Math.sin(a) * 1.5), 0.1 + Math.random() * 0.22); } } });
+      if (S.ft > 1.2 && S.ft < 2.2 && Math.random() < dt * 110) junk.add(V3((Math.random() - 0.5) * 20, 0.9 + Math.random() * 0.8, LZ - 0.2), V3((Math.random() - 0.5) * 2, 1, 1.5 + Math.random() * 3), 0.12 + Math.random() * 0.26);
+      if (S.ft > 4.5) S.st = 'done';
+    }
+    S.sag += ((S.st === 'idle' ? 0 : clamp(c.f, 0, 1.1)) - S.sag) * Math.min(1, dt * 4); if (junk.list.length) junk.step(dt, function () { return 0.02; });
+  }
+  function place() {
+    if (S.st !== 'done' || !S.froze) { shape(); S.froze = S.st === 'done'; } if (S.st !== 'done') S.froze = false;
+    cols.forEach(function (c) { c.r.visible = S.st !== 'idle' && calc(S.h).f > 0.9 && c.q < 0.05 && (c === cols[0] || c === cols[3]); });
+    function gy(x, z) { return H - drop(x, z) + T + S.h; }
+    var fell = S.st === 'fall' || S.st === 'done', dx = fell || S.st === 'ok' ? S.px : (S.px = 5.2 * Math.sin(S.wt * 0.55)); dig.g.position.set(dx, gy(dx, 0.4) - (fell ? 0.1 : 0), 0.4); dig.g.rotation.set(0, S.st === 'fill' ? Math.PI / 2 * (Math.cos(S.wt * 0.55) > 0 ? 1 : -1) : Math.PI / 2, 0); if (fell) dig.g.rotation.z = 0.22 * ease(S.ft / 1.4); dig.up.rotation.y = 0.4 * Math.sin(S.wt * 1.4); dig.arm.rotation.x = -0.7 + 0.2 * Math.sin(S.wt * 2.2); dig.fore.rotation.x = 1.75 + 0.3 * Math.sin(S.wt * 2.2 + 1);
+    trees.forEach(function (t) { var u = t.userData; t.visible = S.h > 0.3 && S.h / S.soil > u.at; t.position.set(u.x, gy(u.x, u.z) - 0.03, u.z); t.rotation.z = fell ? 0.35 * ease(S.ft / 2) * (u.x > 0 ? 1 : -1) : 0; });
+    cars.forEach(function (c) { var y = H - drop(c.position.x, c.position.z); c.scale.y = clamp((y - 0.02) / 1.45, 0.42, 1); });
+    tape.visible = S.ctl; man.g.visible = !S.ctl; if (!S.ctl) { var mx = 2.6 + 1.5 * Math.sin(S.wt * 0.7), hit = fell && H - drop(S.mx || mx, 5.4) < 1.9; if (!fell) S.mx = mx; if (hit) S.hit = true; if (S.hit) { man.g.position.set(S.mx, 0.03, LZ - 0.3); man.g.rotation.y = 0.4; SK.lying(man); } else { man.g.position.set(S.mx || mx, 0.02, 5.4); man.g.rotation.y = Math.cos(S.wt * 0.7) > 0 ? Math.PI / 2 : -Math.PI / 2; SK.walk(man, S.wt, S.st === 'fill' ? 0.4 : 0); } }
+    junk.place();
+  }
+  function reset() { S.st = 'idle'; S.h = 0; S.wt = S.ft = S.sag = S.px = 0; S.w = S.hit = S.froze = false; S.mx = 0; cols.forEach(function (c) { c.q = c.t = 0; c.on = false; }); junk.clear(); texts(); rows(); result(); }
+  function bind() {
+    function on(id, ev, f) { $(id).addEventListener(ev, function () { f(this.value); reset(); }); }
+    on('rebIn', 'change', function (v) { S.reb = v === '1'; }); on('conIn', 'change', function (v) { S.fck = +v; }); on('soilIn', 'input', function (v) { S.soil = +v; }); on('manIn', 'change', function (v) { S.ctl = v === '1'; });
+    $('bGo').onclick = function () { reset(); S.st = 'fill'; result(); }; $('bReset').onclick = reset;
+    $('bSafe').onclick = function () { SK.setAll({ rebIn: 1, conIn: 24, soilIn: 1.1, manIn: 1 }); };
+  }
+  S.sag = 0; S.px = 0;
+  SK.stage({ frame: function () { if (cols.length) frame(); }, shadow: 15 });
+  build(); bind(); reset(); SK.loop(step, place);
+  window.GPSim = { S: S, calc: calc };
+  var P = {
+    slaball: { msg: '이 조건으로 맞췄습니다: <b>전단보강근 빠짐, 강도 모자람, 흙은 설계보다 1m 더</b>. 「▶ 흙 쌓기」를 눌러 보세요.', set: { rebIn: 0, conIn: 16.9, soilIn: 2.1, manIn: 0 } },
+    slabrebar: { msg: '이 조건으로 맞췄습니다: <b>다른 것은 설계대로, 전단보강근만 빠뜨리고 흙을 더 쌓음</b>. 「▶ 흙 쌓기」를 눌러 보세요.', set: { rebIn: 0, conIn: 24, soilIn: 1.5, manIn: 0 } },
+    slabsoil: { msg: '이 조건으로 맞췄습니다: <b>설계대로 지었지만 흙을 2.5m까지 쌓음</b>. 「▶ 흙 쌓기」를 눌러 보세요.', set: { rebIn: 1, conIn: 24, soilIn: 2.5, manIn: 1 } },
+    slabsafe: { msg: '이 조건으로 맞췄습니다: <b>전단보강근, 강도, 흙 높이 모두 설계대로</b>. 「▶ 흙 쌓기」를 눌러 보세요.', set: { rebIn: 1, conIn: 24, soilIn: 1.1, manIn: 1 } }
+  };
+  SK.presets(P, 'bGo');
+})();
+</script>
+</body>
+</html>
