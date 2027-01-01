@@ -15,7 +15,7 @@
 
   function canvas(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
   // 휴대폰에서 누르기 쉽게: 고르는 칸과 단추는 높이 44 이상, 미는 막대는 잡히는 자리만 넓힌다
-  (function () { var c = document.createElement('style'); c.textContent = '@media(max-width:820px){.btn,.tab,.row select,select{min-height:44px;box-sizing:border-box}input[type=range]{height:44px;margin-top:-10px;margin-bottom:-10px}}'; (document.head || document.documentElement).appendChild(c); })();
+  (function () { var c = document.createElement('style'); c.textContent = '@media(max-width:820px){.btn,.tab,.row select,select{min-height:44px;box-sizing:border-box}input[type=range],.slider input[type=range]{height:44px;margin-top:-10px;margin-bottom:-10px}.gps-down{min-height:44px}}'; (document.head || document.documentElement).appendChild(c); })();
   // ---------- 실사 질감 ----------
   // real/ 폴더의 그림: 블렌더로 그린 현장 둘레 풍경, 흙·콘크리트·도장·강관·나무 질감 (모두 직접 만든 것)
   var DIR = (document.currentScript && document.currentScript.src || '').replace(/[^\/]*$/, '') + 'real/', loaded = 0, ld = new T.TextureLoader(), YARD = 46;
