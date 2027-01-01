@@ -72,6 +72,7 @@
         if (o.userData.gpMan) L.men.push(o);
         if (o.castShadow && o.geometry) { if (o.isInstancedMesh) { } else { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); b1.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); if (isFinite(b1.min.x) && b1.getSize(siz).length() < 90) box.union(b1); } }
       }
+      if (o.isLine && !o.userData.gpSh && o.type !== 'GridHelper') { o.userData.gpSh = 1; var lm = Array.isArray(o.material) ? o.material[0] : o.material; if (lm && lm.color && !lm.vertexColors && Math.min(lm.color.r, lm.color.g, lm.color.b) > 0.55) { lm.color.set(0x3F5B70); } }   // 밝은 하늘에서 안 보이는 흰 선은 짙게
       for (var i = 0; i < o.children.length; i++) walk(o.children[i]);
     })(scene);
     var s = L.sun; if (!s || !L.sh || box.isEmpty()) return;
