@@ -11,6 +11,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="gp-sim-quality.js"></script>
 <script src="gp-sim-look.js"></script>
+<script src="gp-sim-machines.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <style>
 html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pretendard,'Malgun Gothic',sans-serif}
@@ -227,26 +228,9 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
   function gauge(frac, color) { var g = $('hG'); g.style.width = Math.max(0, Math.min(100, frac * 100)) + '%'; g.style.background = color; }
   var TAIL = 2.3;
   var S = { mode: 'swing', fence: false, hook: 'teeth', state: 'idle', t: 0, yaw: 0, boom: 0.55, arm: -1.2, bk: -0.6, ly: 0, lv: 0, drop: false };
-  var ex, up, boomG, armG, bkG, hookM, rope, pipe, man, P, sig, PS, fence, dumpPile;
-  var yel = mat(0xF2B705, { metalness: 0.3, roughness: 0.5 });
+  var rig, ex, up, boomG, armG, bkG, hookM, rope, pipe, man, P, sig, PS, fence, dumpPile;
   function build() {
-    ex = new THREE.Group(); ST.scene.add(ex);
-    [-1.0, 1.0].forEach(function (z) { ex.add(box(3.6, 0.75, 0.6, M.dark, 0, 0.38, z)); });
-    ex.add(box(1.6, 0.4, 1.6, M.dark, 0, 0.9, 0));
-    up = new THREE.Group(); up.position.y = 1.1; ex.add(up);
-    up.add(box(3.0, 0.9, 2.3, yel, -0.3, 0.45, 0));
-    up.add(box(0.9, 1.1, 2.4, mat(0x50565E, { metalness: 0.3 }), -1.75, 0.55, 0));                  // 균형추
-    var cab = box(1.2, 1.5, 0.95, yel, 0.6, 1.65, 0.62); up.add(cab);
-    up.add(box(0.05, 1.1, 0.8, M.win, 1.21, 1.75, 0.62)); up.add(box(1.0, 1.0, 0.05, M.win, 0.6, 1.75, 1.1));
-    up.add(box(0.12, 0.12, 0.12, M.steel, -1.2, 1.0, 1.1));                                            // 후방 카메라 자리
-    boomG = new THREE.Group(); boomG.position.set(0.9, 0.8, -0.35); up.add(boomG);
-    boomG.add(box(3.6, 0.45, 0.4, yel, 1.8, 0, 0));
-    armG = new THREE.Group(); armG.position.set(3.6, 0, 0); boomG.add(armG);
-    armG.add(box(2.4, 0.35, 0.32, yel, 1.2, 0, 0));
-    bkG = new THREE.Group(); bkG.position.set(2.4, 0, 0); armG.add(bkG);
-    bkG.add(box(0.8, 0.7, 0.9, M.dark, 0.35, -0.3, 0)); bkG.add(box(0.12, 0.12, 0.9, M.steel, 0.75, -0.65, 0));
-    hookM = new THREE.Group(); bkG.add(hookM); hookM.position.set(0.0, -0.1, 0);
-    hookM.add(box(0.2, 0.3, 0.2, M.dark, 0, -0.15, 0)); var hk = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.03, 8, 16, Math.PI * 1.5), M.steel); hk.position.set(0, -0.42, 0); hookM.add(hk);
+    rig = GPM.excavator(ST.scene); ex = rig.ex; up = rig.up; boomG = rig.boom; armG = rig.arm; bkG = rig.bucket; hookM = rig.hook;
     rope = rodMesh(0.02, M.dark); ST.scene.add(rope);
     pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 2.4, 20, 1, true), mat(0x7E858C, { metalness: 0, roughness: 0.95, side: THREE.DoubleSide })); pipe.rotation.x = Math.PI / 2; ST.scene.add(pipe);
     P = person(); man = P.g; ST.scene.add(man);
@@ -288,7 +272,7 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     else { setNow('대기 중', 'ok', '「▶ 작업 시작」을 눌러 보세요.'); banner(null); }
   }
   function setState(s) { S.state = s; refresh(); }
-  function tipW() { var v = new THREE.Vector3(); (S.hook === 'hook' ? hookM.children[1] : bkG.children[1]).getWorldPosition(v); return v; }
+  function tipW() { var v = new THREE.Vector3(); (S.hook === 'hook' ? rig.hookTip : rig.tip).getWorldPosition(v); return v; }
   function step(dt) {
     if (S.state === 'run' || S.state === 'drop') S.t += dt;
     var t = S.t;
@@ -311,7 +295,7 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     }
   }
   function place() {
-    up.rotation.y = S.yaw; boomG.rotation.z = S.boom; armG.rotation.z = S.arm; bkG.rotation.z = S.bk;
+    up.rotation.y = S.yaw; boomG.rotation.z = S.boom; armG.rotation.z = S.arm; bkG.rotation.z = S.bk; rig.upd();
     if (S.mode === 'swing') {
       var hit = S.state === 'hit' || (S.state === 'done' && !S.fence);
       man.position.set(S.fence ? 0 : 0, 0, S.fence ? 4.6 : 2.0); man.rotation.y = 0;

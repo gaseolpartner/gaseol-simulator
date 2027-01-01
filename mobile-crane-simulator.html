@@ -11,6 +11,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="gp-sim-quality.js"></script>
 <script src="gp-sim-look.js"></script>
+<script src="gp-sim-machines.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <style>
 html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pretendard,'Malgun Gothic',sans-serif}
@@ -179,7 +180,7 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
   function pressure() { return padForce(S.R) / padArea(); }
 
   // ---------- 3D ----------
-  var scene, camera, renderer, controls, clock, pivotSide, pivotFar, crane, turret, boom, rope, load, outs = [], M = {}, holes = [];
+  var scene, camera, renderer, controls, clock, pivotSide, pivotFar, crane, turret, rig, rope, load, outs = [], M = {}, holes = [];
   var UP = new THREE.Vector3(0, 1, 0), _d = new THREE.Vector3();
   function V3(x, y, z) { return new THREE.Vector3(x, y, z); }
   function mat(c, o) { return new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.6, metalness: 0.2 }, o || {})); }
@@ -217,34 +218,19 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     var g1 = new THREE.Group(); g1.position.set(0, 0, A); pivotFar.add(g1);
     pivotSide = new THREE.Group(); g1.add(pivotSide);                                            // 넘어질 때 도는 축 (자재 쪽 다리)
     crane = new THREE.Group(); crane.position.set(0, 0, -A); pivotSide.add(crane);
-    crane.add(box(10, 1.2, 2.5, M.body, 0, 1.4, 0));                                             // 차체
-    crane.add(box(2.2, 1.8, 2.5, M.cab, -5.6, 1.9, 0));                                          // 운전석
-    [-3.8, -2.2, 2.2, 3.8].forEach(function (x) { [-1.15, 1.15].forEach(function (z) { var t = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.45, 18), M.tire); t.rotation.x = Math.PI / 2; t.position.set(x, 0.75, z); crane.add(t); }); });
-    outs = [];
-    [-AX, AX].forEach(function (x) { [-1, 1].forEach(function (s) {
-      crane.add(box(0.3, 0.3, A - 1.1, M.dark, x, 1.15, s * (1.1 + (A - 1.1) / 2)));
-      crane.add(setRod(rodMesh(0.12, M.steel), V3(x, 1.1, s * A), V3(x, 0.12, s * A)));
-      var pad = box(0.4, 0.08, 0.4, M.dark, x, 0.06, s * A); crane.add(pad);
-      if (S.mat) crane.add(box(1.5, 0.12, 1.5, M.matl, x, -0.04, s * A));
-      outs.push({ pad: pad, x: x, s: s });
-    }); });
+    outs = GPM.craneBase(crane, A, AX, S.mat);
     turret = new THREE.Group(); turret.position.set(0, 2.0, 0); crane.add(turret);
-    turret.add(box(3.2, 1.2, 2.3, M.body, 0, 0.6, 0));
-    turret.add(box(1.6, 1.3, 2.4, M.cw, 1.9, 0.65, 0));                                         // 카운터웨이트
-    boom = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1, 0.7), M.boom); turret.add(boom);
+    rig = GPM.craneTop(turret);
     rope = rodMesh(0.03, M.rope); turret.add(rope);
-    load = box(1.6, 1.2, 1.6, M.load, 0, 0, 0); scene.add(load); holes.push(load);
+    load = GPM.crate(1.6, 1.2, 1.6); scene.add(load); holes.push(load);
     frame(); pose();
   }
   function pose() { // 붐을 돌린 각도로 돌리고, 줄·자재 위치 맞춤
-    var th = S.th * Math.PI / 180, pv = V3(-0.8, 1.0, 0), tip = V3(-S.R, TIPH - 2.0, 0);
+    var th = S.th * Math.PI / 180, tip = V3(-S.R, TIPH - 2.0, 0);
     turret.rotation.y = th;
-    _d.subVectors(tip, pv); var L = _d.length();
-    boom.scale.set(1, L, 1); boom.position.copy(pv).addScaledVector(_d, 0.5); boom.quaternion.setFromUnitVectors(UP, _d.clone().normalize());
-    if (S.state === 'tip' || S.state === 'down') { rope.visible = false; return; }
-    rope.visible = true;
-    var hookY = S.lift + 1.2 - 2.0;
-    setRod(rope, tip, V3(-S.R, hookY, 0));
+    var hookY = S.lift + 1.2 - 2.0, on = !(S.state === 'tip' || S.state === 'down'), top = rig.pose(tip, hookY, on, 0.72);
+    rope.visible = on; if (!on) return;
+    setRod(rope, tip, V3(-S.R, top, 0));
     crane.updateMatrixWorld(true);
     var wp = turret.localToWorld(V3(-S.R, hookY - 0.6, 0)); load.position.set(wp.x, Math.max(0.6, wp.y), wp.z); load.rotation.set(0, th, 0);
   }

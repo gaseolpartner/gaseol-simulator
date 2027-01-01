@@ -11,6 +11,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="gp-sim-quality.js"></script>
 <script src="gp-sim-look.js"></script>
+<script src="gp-sim-machines.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <style>
 html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pretendard,'Malgun Gothic',sans-serif}
@@ -233,25 +234,15 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
   function latNeed() { return V * V / R / G; }
   function latCap() { return TRK / hcg(); }
   function tipMoment() { return S.kg * ARM_L; } function holdMoment() { return TRUCK * ARM_T * 0.96; }
-  var fl, rollP, pitchP, body, fork, loadG, man, P, walker, W2, guide, G3, rack;
+  var rig, fl, rollP, pitchP, body, fork, loadG, man, P, walker, W2, guide, G3, rack;
   function build() {
     fl = new THREE.Group(); ST.scene.add(fl);
     rollP = new THREE.Group(); rollP.position.z = TRK; fl.add(rollP);
     pitchP = new THREE.Group(); pitchP.position.set(0.55, 0, -TRK); rollP.add(pitchP);
     body = new THREE.Group(); body.position.set(-0.55, 0, 0); pitchP.add(body);
-    var yel = mat(0xF2B705, { metalness: 0.3, roughness: 0.5 });
-    body.add(box(2.0, 0.9, 1.2, yel, -0.5, 0.75, 0)); body.add(box(0.7, 1.0, 1.2, M.dark, -1.45, 0.9, 0));      // 차체, 균형추
-    body.add(box(0.7, 0.12, 0.6, M.dark, -0.55, 1.26, 0));
-    [[0.45, 0.62], [0.45, -0.62], [-1.25, 0.62], [-1.25, -0.62]].forEach(function (p) {
-      var w = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.26, 18), M.boot); w.rotation.x = Math.PI / 2; w.position.set(p[0], 0.32, p[1]); body.add(w);
-    });
-    [[0.05, 0.52], [0.05, -0.52], [-1.1, 0.52], [-1.1, -0.52]].forEach(function (p) { body.add(setRod(rodMesh(0.04, M.dark), V3(p[0], 1.2, p[1]), V3(p[0], 2.15, p[1]))); });
-    body.add(box(1.25, 0.05, 1.1, M.dark, -0.52, 2.17, 0));                                                     // 헤드가드
-    body.add(box(0.1, 3.0, 0.1, M.dark, 0.72, 1.6, 0.35)); body.add(box(0.1, 3.0, 0.1, M.dark, 0.72, 1.6, -0.35));  // 마스트
-    fork = new THREE.Group(); fork.position.set(0.8, 0.15, 0); body.add(fork);
-    fork.add(box(0.08, 0.6, 0.9, M.dark, 0, 0.3, 0)); fork.add(box(1.1, 0.05, 0.12, M.steel, 0.55, 0.0, 0.25)); fork.add(box(1.1, 0.05, 0.12, M.steel, 0.55, 0.0, -0.25));
+    fork = new THREE.Group(); fork.position.set(0.8, 0.15, 0); body.add(fork); rig = GPM.forklift(body, fork);
     loadG = new THREE.Group(); fork.add(loadG);
-    P = person(); man = P.g; body.add(man); man.position.set(-0.6, 0.55, 0); man.rotation.y = -Math.PI / 2;
+    P = person(); man = P.g; body.add(man); man.position.set(-0.68, 0.3, 0); man.rotation.y = Math.PI / 2;
     W2 = person(); walker = W2.g; ST.scene.add(walker);
     G3 = person(); guide = G3.g; ST.scene.add(guide);
     var vest = mat(0x4CC38A, { metalness: 0 }); guide.traverse(function (o) { if (o.material === M.vest) o.material = vest; });
@@ -266,10 +257,10 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
   }
   function makeLoad() {
     while (loadG.children.length) loadG.remove(loadG.children[0]);
-    var pal = box(1.1, 0.12, 1.0, M.wood, 0.55, 0.09, 0); loadG.add(pal);
-    if (S.mode === 'view' && S.view === 'block') { [0, 1, 2].forEach(function (i) { loadG.add(box(1.0, 0.62, 0.95, M.load, 0.55, 0.47 + i * 0.64, 0)); }); }
+    GPM.pallet(loadG, 0.55, 0.15, 0, 1.1, 1.0);
+    if (S.mode === 'view' && S.view === 'block') { [0, 1, 2].forEach(function (i) { var c = GPM.crate(1.0, 0.62, 0.95); c.position.set(0.55, 0.47 + i * 0.64, 0); loadG.add(c); }); }
     else if (S.mode === 'over') { var m = mat(0x6E757D, { metalness: 0.6, roughness: 0.4 }); var n = S.kg > 2 ? 4 : 3, i, j; for (i = 0; i < n; i++) for (j = 0; j < 5; j++) { var c = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 1.0, 10), m); c.rotation.x = Math.PI / 2; c.position.set(0.15 + j * 0.2, 0.25 + i * 0.18, 0); loadG.add(c); } }
-    else loadG.add(box(1.0, 0.6, 0.95, M.load, 0.55, 0.45, 0));
+    else { var c1 = GPM.crate(1.0, 0.6, 0.95); c1.position.set(0.55, 0.45, 0); loadG.add(c1); }
   }
   function frame() { if (!ST.camera) return; if (S.mode === 'high') fitCam(-1, 1.6, -2.5, 7, 15, 0.55, 0.5, 1.0); else if (S.mode === 'view') fitCam(0, 1.2, 0, 5, 15, 0.25, 0.42, 1.0); else fitCam(2.6, 1.5, 0, 5, 9, 0.4, 0.3, 1.0); }
   function update() {
@@ -340,8 +331,8 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     if (S.mode === 'high') { var p = path(S.s); fl.position.set(p.x, 0, p.z); fl.rotation.y = p.yaw; fork.position.y = S.hi >= 1 ? S.hi : 0.3; }
     else if (S.mode === 'view') { fl.position.set(-8 + S.s, 0, 0); fl.rotation.y = 0; fork.position.y = 0.25; }
     else { fl.position.set(1.95, 0, 0); fl.rotation.y = 0; fork.position.y = S.fork; }
-    rollP.rotation.x = S.roll; pitchP.rotation.z = -S.pitch;
-    standPose(P); P.lL.rotation.x = P.lR.rotation.x = -1.4; P.aL.rotation.x = P.aR.rotation.x = -0.9; P.b.position.y = -0.1;
+    rig.upd(fork.position.y); rollP.rotation.x = S.roll; pitchP.rotation.z = -S.pitch;
+    standPose(P); P.lL.rotation.x = P.lR.rotation.x = -1.05; P.aL.rotation.x = P.aR.rotation.x = -0.9; P.b.position.y = -0.1;
     if (S.mode === 'view') {
       walker.rotation.y = 0; standPose(W2);
       if (S.state === 'hit') { lyingPose(W2); walker.position.set(-8 + S.s + 3.1, 0, 1.0); walker.rotation.y = 0.3; }
