@@ -24,7 +24,7 @@
   ['basic', 'lambert', 'phong', 'standard', 'physical', 'points', 'dashed'].forEach(function (n) { var q = T.ShaderLib[n]; if (q) q.fragmentShader = q.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>' + LIN).replace('vec3 totalEmissiveRadiance = emissive;', 'vec3 totalEmissiveRadiance = pow(emissive, vec3(2.2));'); });
   T.ShaderLib.sprite.fragmentShader = T.ShaderLib.sprite.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>' + LIN);
   // 종류: [질감, 1m에 몇 장, 색에 섞는 정도, 울퉁불퉁한 정도, 거칠기(더하기, 질감 몫)]
-  var KIND = { soil: ['soil', 0.4, 1, 1.1, 0.0, 1], conc: ['conc', 0.333, 1, 0.8, 0.0, 1], paint: ['paint', 0.5, 1, 0.55, 0.02, 1], zinc: ['zinc', 1.0, 1, 0.5, 0.0, 1], wood: ['wood', 0.83, 1, 0.8, 0.0, 1], rub: ['conc', 0.9, 0.5, 0.5, 0.9, 0], ground: ['ground', 0.25, 1, 1.25, 0.0, 1] };
+  var KIND = { cloth: ['conc', 1.7, 0.45, 0.9, 0.85, 0], soil: ['soil', 0.4, 1, 1.1, 0.0, 1], conc: ['conc', 0.333, 1, 0.8, 0.0, 1], paint: ['paint', 0.5, 1, 0.55, 0.02, 1], zinc: ['zinc', 1.0, 1, 0.5, 0.0, 1], wood: ['wood', 0.83, 1, 0.8, 0.0, 1], rub: ['conc', 0.9, 0.5, 0.5, 0.9, 0], ground: ['ground', 0.25, 1, 1.25, 0.0, 1] };
   var hsl = {};
   function kind(m) {
     if (!m.isMeshStandardMaterial || m.transparent || m.map || m.emissive && m.emissive.getHex()) return null;
@@ -62,11 +62,10 @@
         #ifdef GP_GROUND
           vec2 u1 = vGpP.xz * gpK.x, u2 = vec2(u1.y, -u1.x) * 0.317 + 0.37; vec3 mc = texture2D(gpM, vGpP.xz / 48.0 + 0.13).rgb; float mx = smoothstep(0.35, 0.65, texture2D(gpM, vGpP.zx / 31.0).g);
           vec3 a = pow(texture2D(gpC, u1).rgb, vec3(2.2)), b = pow(texture2D(gpC, u2).rgb, vec3(2.2)); vec3 n1 = texture2D(gpN, u1).xyz, n2 = texture2D(gpN, u2).xyz;
-          vec3 c = mix(a, b, 0.25 + 0.35 * mx); c *= pow(mc.r / 0.75, 1.6); float wet = mc.b; c *= mix(1.0, 0.45, wet);
-          vec2 q = abs(vGpP.xz); float d = max(q.x, q.y), road = smoothstep(${YARD}.0, ${YARD}.3, d), far = smoothstep(${YARD + 14}.0, ${YARD + 16}.0, d);
-          c = mix(c, vec3(0.085, 0.087, 0.09) * (0.8 + 0.4 * a.r), road); c = mix(c, vec3(0.05, 0.075, 0.03) * (0.5 + 2.4 * b.g + mc.g * 0.8), far);
+          vec3 c = mix(a, b, 0.25 + 0.35 * mx); c *= pow(mc.r / 0.75, 1.6); vec2 q = abs(vGpP.xz); float d = max(q.x, q.y), wet = mc.b * 0.7 * (1.0 - smoothstep(${YARD}.0, ${YARD}.3, d)); c *= mix(1.0, 0.42, wet); road = smoothstep(${YARD}.0, ${YARD}.3, d), far = smoothstep(${YARD + 14}.0, ${YARD + 16}.0, d);
+          c = mix(c, vec3(0.085, 0.087, 0.09) * (0.8 + 0.4 * a.r), road); float v1 = texture2D(gpM, vGpP.xz / 210.0).g, v2 = texture2D(gpM, vGpP.zx / 133.0 + 0.4).g; c = mix(c, mix(vec3(0.085, 0.10, 0.05), vec3(0.17, 0.155, 0.12), smoothstep(0.42, 0.6, 0.5 * (v1 + v2))) * (0.7 + 1.2 * b.g), far);
           diffuseColor.rgb = c; vec2 mg = vec2(texture2D(gpM, vGpP.xz / 48.0 + vec2(0.1315, 0.13)).g - mc.g, texture2D(gpM, vGpP.xz / 48.0 + vec2(0.13, 0.1315)).g - mc.g) * 5.0 * (1.0 - road);
-          vec2 nn = (mix(n1.xy, n2.xy, 0.3) * 2.0 - 1.0) * (1.0 - 0.75 * wet) - mg; gpO = vec3(nn.x, 0.0, nn.y); gpT = vec3(0.0, 0.0, mix(0.95, 0.24, wet));
+          vec2 nn = (mix(n1.xy, n2.xy, 0.3) * 2.0 - 1.0) * (1.0 - 0.75 * wet) - mg; gpO = vec3(nn.x, 0.0, nn.y); gpT = vec3(0.0, 0.0, mix(0.95, 0.5, wet));
         #else
           gpW = pow(abs(normalize(vGpN)), vec3(5.0)); gpW /= gpW.x + gpW.y + gpW.z; vec2 ux = vGpP.zy * gpK.x, uy = vGpP.xz * gpK.x, uz = vGpP.xy * gpK.x;
           vec3 c = pow(texture2D(gpC, ux).rgb * gpW.x + texture2D(gpC, uy).rgb * gpW.y + texture2D(gpC, uz).rgb * gpW.z, vec3(2.2)); vec3 nx = texture2D(gpN, ux).xyz, ny = texture2D(gpN, uy).xyz, nz = texture2D(gpN, uz).xyz;
@@ -94,6 +93,15 @@
     var q = x.createLinearGradient(0, 130, 0, 256); q.addColorStop(0, 'rgba(120,96,66,0)'); q.addColorStop(1, 'rgba(120,96,66,.55)'); x.fillStyle = q; x.fillRect(0, 130, 512, 126); for (i = 0; i < 46; i++) { x.fillStyle = 'rgba(92,74,52,' + r() * 0.16 + ')'; x.fillRect(r() * 512, r() * 60, 1 + r() * 2, 60 + r() * 190); }
     var t = new T.CanvasTexture(c); t.wrapS = T.RepeatWrapping; t.anisotropy = 8; t.repeat.x = YARD * 2 / 8; var fm = new T.MeshStandardMaterial({ map: t, roughness: 0.62, metalness: 0.1, side: T.FrontSide }); fm.userData.gpK = 'fence';
     for (i = 0; i < 4; i++) { var f = new T.Mesh(new T.PlaneGeometry(YARD * 2, 4.2), fm); f.rotation.y = i * Math.PI / 2; f.position.set(-Math.sin(i * Math.PI / 2) * YARD, 2.1, -Math.cos(i * Math.PI / 2) * YARD); f.raycast = function () {}; g.add(f); }
+    // 컨테이너 사무실, 강관 다발, 각재, 포대
+    function M(col, rg, mt, kd) { var m = new T.MeshStandardMaterial({ color: col, roughness: rg, metalness: mt }); enrich(m, kd); return m; }
+    function put(geo, m, X, Y, Z, ry) { var o = new T.Mesh(geo, m); o.position.set(X, Y, Z); o.rotation.y = ry || 0; o.raycast = function () {}; o.castShadow = o.receiveShadow = true; g.add(o); return o; }
+    var white = M(0xD9DDDD, 0.6, 0.1, 'paint'), blue = M(0x2F6E8F, 0.6, 0.1, 'paint'), dark = M(0x22282C, 0.25, 0.3, 'paint'), zn = M(0xC9CED6, 0.4, 0.8, 'zinc'), wd = M(0xB58B57, 0.9, 0, 'wood'), bag = M(0xDAD7CC, 0.95, 0, 'conc'), cb = new T.BoxGeometry(6, 2.6, 2.4), rf = new T.BoxGeometry(6.1, 0.16, 2.5), wn = new T.BoxGeometry(1.3, 0.9, 0.05), dr = new T.BoxGeometry(0.9, 2, 0.05);
+    [[-30, -42, 0], [-23.6, -42, 0], [-30, -42, 1], [-23.6, -42, 1], [42, -18, 0, 1], [-42, 20, 0, 1], [20, 42, 0, 2]].forEach(function (v, k) { var ry = v[3] === 1 ? (v[0] > 0 ? -1 : 1) * Math.PI / 2 : v[3] === 2 ? Math.PI : 0, h = 1.4 + v[2] * 2.75, cs = Math.cos(ry), sn = Math.sin(ry); function at(a, y, b, geo, m) { put(geo, m, v[0] + a * cs + b * sn, y, v[1] - a * sn + b * cs, ry); } at(0, h, 0, cb, white); at(0, h + 1.34, 0, rf, blue); at(-1.6, h + 0.2, 1.2, wn, dark); at(1.2, h + 0.2, 1.2, wn, dark); at(2.45, h - 0.25, 1.2, dr, blue); });
+    var pg = new T.CylinderGeometry(0.0243, 0.0243, 6, 7); pg.rotateZ(Math.PI / 2); var big = new T.CylinderGeometry(0.14, 0.14, 6, 12); big.rotateZ(Math.PI / 2);
+    [[4, -41, 0], [13, -41.5, 0.05], [41, 8, 1.57], [-41, -8, 1.6], [-8, 41, 0]].forEach(function (v) { var I = new T.InstancedMesh(big, zn, 21), mt = new T.Matrix4(), n = 0, a, b; for (a = 0; a < 6; a++) for (b = 0; b < 6 - a; b++) { mt.setPosition(0, 0.35 + a * 0.25, (b - (5 - a) / 2) * 0.29); I.setMatrixAt(n++, mt); } I.position.set(v[0], 0, v[1]); I.rotation.y = v[2]; I.raycast = function () {}; I.castShadow = true; I.frustumCulled = false; g.add(I); });
+    [[-12, -41, 0.1], [-9, -41.3, 0], [41, 18, 0.2], [-41, 2, 0.1], [2, 41, 0]].forEach(function (v) { for (var a = 0; a < 7; a++) put(new T.BoxGeometry(a % 2 ? 1.2 : 3.6, 0.09, a % 2 ? 3.6 : 1.2), wd, v[0], 0.1 + a * 0.1, v[1], v[2]); });
+    var bg = new T.SphereGeometry(0.62, 12, 9); bg.scale(1, 0.85, 1); [[22, -41], [23.3, -41.2], [22.6, -39.9], [-41, -26], [-41.3, -24.7], [41, 30], [12, 41]].forEach(function (v) { put(bg, bag, v[0], 0.45, v[1]); });
     return g;
   }
 
@@ -137,7 +145,7 @@
       if (o.visible === false || o.userData.gpLook) return; man = man || o.userData.gpWorker;
       if (o.isMesh && !o.userData.gpGround) {
         var m = Array.isArray(o.material) ? o.material[0] : o.material;
-        if (!o.userData.gpSh) { o.userData.gpSh = 1; var q = o.geometry && o.geometry.parameters; if (m && m.color && m.color.getHex() === 0xFF7A1A && q && q.width > 0.28 && q.height > 0.3 && q.height < 0.9) o.userData.gpMan = 1; var thin = m && (m.transparent && m.opacity < 0.75 || m.isMeshBasicMaterial || m.isShaderMaterial); o.castShadow = !thin; o.receiveShadow = !thin; if (m && m.isMeshStandardMaterial) { m.envMapIntensity = 1; var kd = man || o.isInstancedMesh && m.transparent ? null : kind(m); if (kd && !m.userData.gpK) enrich(m, kd); else if (man && !m.userData.gpK) { m.userData.gpK = 'man'; m.metalness = 0; } } else if (m) m.toneMapped = false; }
+        if (!o.userData.gpSh) { o.userData.gpSh = 1; var q = o.geometry && o.geometry.parameters; if (m && m.color && m.color.getHex() === 0xFF7A1A && q && q.width > 0.28 && q.height > 0.3 && q.height < 0.9) o.userData.gpMan = 1; var thin = m && (m.transparent && m.opacity < 0.75 || m.isMeshBasicMaterial || m.isShaderMaterial); o.castShadow = !thin; o.receiveShadow = !thin; if (m && m.isMeshStandardMaterial) { m.envMapIntensity = 1; var kd = man || o.isInstancedMesh && m.transparent ? null : kind(m); if (kd && !m.userData.gpK) enrich(m, kd); else if (man && !m.userData.gpK) { if (!m.transparent && !m.map) enrich(m, m.roughness < 0.6 ? 'paint' : 'cloth'); } } else if (m) m.toneMapped = false; }
         if (o.userData.gpMan) L.men.push(o);
         if (o.castShadow && o.geometry) { if (o.isInstancedMesh) { } else { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); b1.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); if (isFinite(b1.min.x) && b1.getSize(siz).length() < 90) box.union(b1); } }
       }
