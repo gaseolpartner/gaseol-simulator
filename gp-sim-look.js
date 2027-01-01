@@ -153,7 +153,10 @@
       if (o.isLine && !o.userData.gpSh && o.type !== 'GridHelper') { o.userData.gpSh = 1; var lm = Array.isArray(o.material) ? o.material[0] : o.material; if (lm && lm.color && !lm.vertexColors && Math.min(lm.color.r, lm.color.g, lm.color.b) > 0.55) { lm.color.set(0x3F5B70); } }   // 밝은 하늘에서 안 보이는 흰 선은 짙게
       for (var i = 0; i < o.children.length; i++) walk(o.children[i], man);
     })(scene, false);
-    var s = L.sun; if (!s || !L.sh || box.isEmpty()) return;
+    if (!L.yard && L.gen > 1 && !box.isEmpty()) {   // 바닥이 없는 장면(땅을 잘라 보여 주는 장면)은 현장 바닥 위에 올려놓는다
+      var gr = new T.Mesh(new T.PlaneGeometry(600, 600), new T.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0 })); gr.rotation.x = -Math.PI / 2; gr.position.y = box.min.y - 0.03; gr.receiveShadow = true; gr.userData.gpLook = 1; gr.raycast = function () {}; enrich(gr.material, 'ground'); scene.add(gr); L.yard = yard(scene); L.yard.position.y = gr.position.y;
+    }
+    L.gen = (L.gen || 0) + 1; var s = L.sun; if (!s || !L.sh || box.isEmpty()) return;
     box.getCenter(ctr); var r = Math.min(45, Math.max(4, box.getSize(siz).length() / 2 + 1.5));
     if (!L.r || Math.abs(r - L.r) > L.r * 0.12 || ctr.distanceTo(L.c) > L.r * 0.15) {
       L.r = r; L.c = ctr.clone(); s.castShadow = true; s.target.position.copy(ctr); s.position.copy(ctr).addScaledVector(L.dir, r * 2.2); s.target.updateMatrixWorld();
