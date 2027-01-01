@@ -76,6 +76,7 @@
           gpW = pow(abs(normalize(vGpN)), vec3(5.0)); gpW /= gpW.x + gpW.y + gpW.z; vec2 ux = vGpP.zy * gpK.x, uy = vGpP.xz * gpK.x, uz = vGpP.xy * gpK.x;
           vec3 c = pow(texture2D(gpC, ux).rgb * gpW.x + texture2D(gpC, uy).rgb * gpW.y + texture2D(gpC, uz).rgb * gpW.z, vec3(2.2)); vec3 nx = texture2D(gpN, ux).xyz, ny = texture2D(gpN, uy).xyz, nz = texture2D(gpN, uz).xyz;
           #ifdef GP_SOIL
+            vec2 ud = gpW.x > 0.5 ? ux : gpW.y > 0.5 ? uy : uz; c = mix(c, pow(texture2D(gpC, vec2(ud.y, -ud.x) * 0.37 + 0.2).rgb, vec3(2.2)), 0.55);
             float lum = dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)), sat = diffuseColor.r - diffuseColor.b; diffuseColor.rgb = mix(vec3(0.2) * (0.6 + 2.0 * c.r), c * 1.25, smoothstep(0.02, 0.10, sat)) * (0.75 + 2.0 * lum);
           #else
             #ifdef GP_BIG
