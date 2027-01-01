@@ -37,10 +37,10 @@
   function enrich(m, kd) {
     if (m.userData.gpK) return; m.userData.gpK = kd; var K = KIND[kd], p = pair(K[0]), gnd = kd === 'ground';
     if (kd === 'zinc') { m.metalness = Math.max(m.metalness, 0.8); } else if (kd === 'paint') m.metalness = Math.min(m.metalness, 0.15); else m.metalness = Math.min(m.metalness, 0.05);
-    m.envMapIntensity = 1; if (gnd) { m.defines = Object.assign({ GP_GROUND: '' }, m.defines); } if (kd === 'soil') m.defines = Object.assign({ GP_SOIL: '' }, m.defines);
+    m.envMapIntensity = 1; if (gnd) { m.defines = Object.assign({ GP_GROUND: '' }, m.defines); } if (kd === 'soil') m.defines = Object.assign({ GP_SOIL: '' }, m.defines); if (kd === 'conc') m.defines = Object.assign({ GP_BIG: '' }, m.defines);
     m.onBeforeCompile = function (s) {
       s.uniforms.gpC = { value: p[0] }; s.uniforms.gpN = { value: p[1] }; s.uniforms.gpK = { value: new T.Vector4(K[1], K[2], K[3], K[5]) }; s.uniforms.gpR = { value: K[4] }; if (gnd) s.uniforms.gpM = { value: bank.macro || (bank.macro = tex('macro')) };
-      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vGpP; varying vec3 vGpN;').replace('#include <begin_vertex>', `#include <begin_vertex>
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vGpP; varying vec3 vGpN; varying float vGpH; attribute float gpH;').replace('#include <begin_vertex>', `#include <begin_vertex>
         { mat4 gm = modelMatrix;
         #ifdef USE_INSTANCING
           gm = modelMatrix * instanceMatrix;
@@ -49,11 +49,17 @@
         #ifdef GP_GROUND
           vGpP = (gm * vec4(position, 1.0)).xyz; vGpN = vec3(0.0, 1.0, 0.0);
         #else
-          vGpP = position * gs; vGpN = normal / gs;
+          vGpH = gpH;
+          #ifdef USE_INSTANCING
+            #if __VERSION__ >= 300
+              vGpH = fract(float(gl_InstanceID) * 0.618 + 0.1);
+            #endif
+          #endif
+          vGpP = position * gs + vec3(7.3, 3.1, 5.7) * vGpH; vGpN = normal / gs;
         #endif
         }`);
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-        varying vec3 vGpP; varying vec3 vGpN; uniform sampler2D gpC; uniform sampler2D gpN; uniform vec4 gpK; uniform float gpR; uniform mat3 normalMatrix;
+        varying vec3 vGpP; varying vec3 vGpN; varying float vGpH; uniform sampler2D gpC; uniform sampler2D gpN; uniform vec4 gpK; uniform float gpR; uniform mat3 normalMatrix;
         #ifdef GP_GROUND
           uniform sampler2D gpM;
         #endif
@@ -72,7 +78,10 @@
           #ifdef GP_SOIL
             float lum = dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)), sat = diffuseColor.r - diffuseColor.b; diffuseColor.rgb = mix(vec3(0.2) * (0.6 + 2.0 * c.r), c * 1.25, smoothstep(0.02, 0.10, sat)) * (0.75 + 2.0 * lum);
           #else
-            diffuseColor.rgb *= mix(vec3(1.0), c / 0.2176, gpK.y);
+            #ifdef GP_BIG
+              vec2 ud = gpW.x > 0.5 ? ux : gpW.y > 0.5 ? uy : uz; vec3 c2 = pow(texture2D(gpC, ud.yx * 0.19 + 0.31).rgb, vec3(2.2)); c = mix(c, sqrt(c * 0.2176), 0.35) * mix(vec3(1.0), c2 / 0.2176, 0.55);
+            #endif
+            diffuseColor.rgb *= mix(vec3(1.0), c / 0.2176, gpK.y) * (0.92 + 0.15 * vGpH);
           #endif
           gpO = vec3(0.0, ny.y > 2.0 ? 1.0 : 0.0, 0.0); nx.xy = nx.xy * 2.0 - 1.0; ny.xy = ny.xy * 2.0 - 1.0; nz.xy = nz.xy * 2.0 - 1.0;
           gpO = vec3(0.0, nx.y, nx.x) * gpW.x + vec3(ny.x, 0.0, ny.y) * gpW.y + vec3(nz.x, nz.y, 0.0) * gpW.z; gpT = vec3(0.0, 0.0, nx.z * gpW.x + ny.z * gpW.y + nz.z * gpW.z);
@@ -82,12 +91,24 @@
     };
     m.customProgramCacheKey = function () { return 'gp' + kd; }; m.needsUpdate = true;
   }
+  // 같은 모양을 여러 번 쓴 부재도 무늬와 밝기가 조금씩 다르게: 도형 하나에 여덟 가지까지만 만들어 나눠 쓴다
+  function vary(o) {
+    var g = o.geometry, e = o.matrixWorld.elements; if (o.isInstancedMesh || !g || !/^(Box|Cylinder|Plane)/.test(g.type) || !g.attributes.position || g.attributes.gpH || g.attributes.position.count > 400 || o.userData.gpWorker) return;
+    var k = Math.floor(Math.abs(Math.sin(e[12] * 12.9 + e[13] * 78.2 + e[14] * 37.7) * 43758.5) % 1 * 8), V = g.gpV || (g.gpV = []); if (!V[k]) { var c = new T.BufferGeometry(), a; c.type = g.type; c.parameters = g.parameters; for (a in g.attributes) c.setAttribute(a, g.attributes[a]); c.setIndex(g.index); c.groups = g.groups; c.userData = g.userData; c._own = g._own; var h = new Float32Array(g.attributes.position.count); h.fill((k + 0.5) / 8); c.setAttribute('gpH', new T.BufferAttribute(h, 1)); c.boundingBox = g.boundingBox; c.boundingSphere = g.boundingSphere; V[k] = c; }
+    o.geometry = V[k];
+  }
   // 둘레 풍경
   var PV = 0.58;
   function dome(t, yaw) { var g = new T.SphereGeometry(1, 48, 32, 0, Math.PI * 2, 0, Math.PI * PV), m = new T.Mesh(g, new T.MeshBasicMaterial({ map: t, side: T.BackSide, depthWrite: false, depthTest: false, fog: false, toneMapped: false })); g.scale(-1, 1, 1); m.material.side = T.FrontSide; m.rotation.y = yaw; m.renderOrder = -1000; m.frustumCulled = false; m.userData.gpLook = 1; m.raycast = function () {}; return m; }
+  function ring(t, yaw) {
+    var n = 96, k = 8, P = [], U = [], I = [], i, j, r = 74; for (j = 0; j <= k; j++) for (i = 0; i <= n; i++) { var u = i / n, e = (-9 + 27 * j / k) * Math.PI / 180; P.push(Math.cos(u * Math.PI * 2) * r, 8 + r * Math.tan(e), Math.sin(u * Math.PI * 2) * r); U.push(u, j / k); }
+    for (j = 0; j < k; j++) for (i = 0; i < n; i++) { var a = j * (n + 1) + i, b = a + n + 1; I.push(a, a + 1, b, b, a + 1, b + 1); }
+    var g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.setIndex(I); t.anisotropy = 4;
+    var m = new T.Mesh(g, new T.MeshBasicMaterial({ map: t, side: T.BackSide, transparent: true, depthWrite: false, fog: false, toneMapped: false })); m.rotation.y = yaw; m.renderOrder = -900; m.userData.gpLook = 1; m.raycast = function () {}; return m;
+  }
   // 가설울타리와 현장 가장자리 물건
   function yard(scene) {
-    var g = new T.Group(); g.userData.gpLook = 1; g.userData.gpYard = 1; scene.add(g); var c = canvas(512, 256), x = c.getContext('2d'), i, s = 3; function r() { s = (s * 16807) % 2147483647; return s / 2147483647; }
+    var g = new T.Group(); g.userData.gpLook = 1; g.userData.gpYard = 1; scene.add(g); g.add(ring(bank.ring || (bank.ring = tex('ring', false)), scene.userData.gpL.yaw || 0)); var c = canvas(512, 256), x = c.getContext('2d'), i, s = 3; function r() { s = (s * 16807) % 2147483647; return s / 2147483647; }
     x.fillStyle = '#DDE2E4'; x.fillRect(0, 0, 512, 256); x.fillStyle = '#2F6E8F'; x.fillRect(0, 150, 512, 34); x.fillStyle = '#E9B21A'; x.fillRect(0, 190, 512, 6);
     for (i = 0; i < 64; i++) { var p = i * 8; x.fillStyle = 'rgba(255,255,255,.28)'; x.fillRect(p, 0, 3, 256); x.fillStyle = 'rgba(20,30,36,.20)'; x.fillRect(p + 4, 0, 3, 256); } for (i = 0; i < 4; i++) { x.fillStyle = 'rgba(20,26,30,.55)'; x.fillRect(i * 128, 0, 2, 256); }
     var q = x.createLinearGradient(0, 130, 0, 256); q.addColorStop(0, 'rgba(120,96,66,0)'); q.addColorStop(1, 'rgba(120,96,66,.55)'); x.fillStyle = q; x.fillRect(0, 130, 512, 126); for (i = 0; i < 46; i++) { x.fillStyle = 'rgba(92,74,52,' + r() * 0.16 + ')'; x.fillRect(r() * 512, r() * 60, 1 + r() * 2, 60 + r() * 190); }
@@ -122,7 +143,7 @@
     L.sun = suns[0]; suns.slice(1).forEach(function (o) { o.intensity *= 0.05; o.castShadow = false; });
     if (L.sun) { L.sun.color.set(0xFFE9CC); L.sun.intensity = 1.25; L.dir = L.sun.position.clone().sub(L.sun.target.position).normalize(); if (L.dir.y < 0.5) { L.dir.y = 0.5; L.dir.normalize(); } if (!L.sun.target.parent) scene.add(L.sun.target); }
     // 둘레 풍경을 햇빛 방향에 맞춰 돌린다
-    var yaw = L.dir ? Math.atan2(L.dir.z, -L.dir.x) : 0; L.sky = dome(tex('sky', false), yaw); scene.add(L.sky); if (scene.fog) scene.fog.color.set(HOR);
+    var yaw = L.dir ? Math.atan2(L.dir.z, -L.dir.x) : 0; L.yaw = yaw; L.sky = dome(tex('sky', false), yaw); scene.add(L.sky); if (scene.fog) scene.fog.color.set(HOR);
     // 바닥
     scene.traverse(function (o) {
       if (o.isMesh && isGround(o) && o.material && o.material.color) {
@@ -145,7 +166,7 @@
       if (o.visible === false || o.userData.gpLook) return; man = man || o.userData.gpWorker;
       if (o.isMesh && !o.userData.gpGround) {
         var m = Array.isArray(o.material) ? o.material[0] : o.material;
-        if (!o.userData.gpSh) { o.userData.gpSh = 1; var q = o.geometry && o.geometry.parameters; if (m && m.color && m.color.getHex() === 0xFF7A1A && q && q.width > 0.28 && q.height > 0.3 && q.height < 0.9) o.userData.gpMan = 1; var thin = m && (m.transparent && m.opacity < 0.75 || m.isMeshBasicMaterial || m.isShaderMaterial); o.castShadow = !thin; o.receiveShadow = !thin; if (m && m.isMeshStandardMaterial) { m.envMapIntensity = 1; var kd = man || o.isInstancedMesh && m.transparent ? null : kind(m); if (kd && !m.userData.gpK) enrich(m, kd); else if (man && !m.userData.gpK) { if (!m.transparent && !m.map) enrich(m, m.roughness < 0.6 ? 'paint' : 'cloth'); } } else if (m) m.toneMapped = false; }
+        if (!o.userData.gpSh) { o.userData.gpSh = 1; var q = o.geometry && o.geometry.parameters; if (m && m.color && m.color.getHex() === 0xFF7A1A && q && q.width > 0.28 && q.height > 0.3 && q.height < 0.9) o.userData.gpMan = 1; var thin = m && (m.transparent && m.opacity < 0.75 || m.isMeshBasicMaterial || m.isShaderMaterial); o.castShadow = !thin; o.receiveShadow = !thin; if (m && m.isMeshStandardMaterial) { m.envMapIntensity = 1; var kd = man || o.isInstancedMesh && m.transparent ? null : kind(m); if (kd && !m.userData.gpK) enrich(m, kd); if (!man && /conc|wood|paint/.test(m.userData.gpK || '')) vary(o); else if (man && !m.userData.gpK) { if (!m.transparent && !m.map) enrich(m, m.roughness < 0.6 ? 'paint' : 'cloth'); } } else if (m) m.toneMapped = false; }
         if (o.userData.gpMan) L.men.push(o);
         if (o.castShadow && o.geometry) { if (o.isInstancedMesh) { } else { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); b1.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); if (isFinite(b1.min.x) && b1.getSize(siz).length() < 90) box.union(b1); } }
       }
