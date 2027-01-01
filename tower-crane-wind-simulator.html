@@ -12,6 +12,7 @@
 <script src="gp-sim-quality.js"></script>
 <script src="gp-sim-look.js"></script>
 <script src="gp-sim-worker.js"></script>
+<script src="gp-sim-machines.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <style>
 html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pretendard,'Malgun Gothic',sans-serif}
@@ -217,52 +218,16 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
   function over() { return S.wind > limit(); }
   function drift() { var F = 0.5 * 1.2 * 1.2 * AREA * S.wind * S.wind; return ROPE * F / (MASS * G) * GUST; }   // m
 
-  var top, jibG, trolley, rope, load, climbF, newSec, bld, man, P, sock;
-  function lattice(g, x, z, y0, y1, w, m) {
-    var h = w / 2, n = Math.round((y1 - y0) / 3), i;
-    [[-h, -h], [-h, h], [h, -h], [h, h]].forEach(function (p) { g.add(setRod(rodMesh(0.09, m), V3(x + p[0], y0, z + p[1]), V3(x + p[0], y1, z + p[1]))); });
-    for (i = 0; i < n; i++) {
-      var a = y0 + i * 3, b = a + 3;
-      g.add(setRod(rodMesh(0.045, m), V3(x - h, a, z + h), V3(x + h, b, z + h))); g.add(setRod(rodMesh(0.045, m), V3(x + h, a, z - h), V3(x - h, b, z - h)));
-      g.add(setRod(rodMesh(0.045, m), V3(x - h, a, z - h), V3(x - h, b, z + h))); g.add(setRod(rodMesh(0.045, m), V3(x + h, a, z + h), V3(x + h, b, z - h)));
-    }
-  }
+  var TC, top, trolley, load, newSec, bld, man, P, sock;
   function build() {
-    var mY = mat(0xF2B705, { metalness: 0.35, roughness: 0.5 });
-    // 기초 + 마스트
-    ST.scene.add(box(5, 1, 5, M.concE, 0, 0.5, 0));
-    lattice(ST.scene, 0, 0, 1, MH - 3, 1.8, mY);
+    // 크레인 모양은 gp-sim-machines.js
+    TC = GPM.tower(ST.scene, { MH: MH, JL: JL, CJ: CJ, TR: 22 }); top = TC.top; trolley = TC.trolley; load = TC.load; newSec = TC.newSec; sock = TC.sock;
     // 짓는 건물 (오른쪽)
     bld = new THREE.Group(); ST.scene.add(bld);
     var sm = mat(0x8E949B, { metalness: 0, roughness: 0.95 });
     [4, 8, 12].forEach(function (y) { bld.add(box(16, 0.3, 10, sm, 22, y, 0)); });
     [[14.5, -4.5], [14.5, 4.5], [29.5, -4.5], [29.5, 4.5], [22, -4.5], [22, 4.5]].forEach(function (p) { bld.add(box(0.5, 12, 0.5, M.concE, p[0], 6, p[1])); });
-    bld.add(box(3, 0.5, 2.4, M.ply, 24, 12.4, 2.2));
-    // 위쪽 (돌아가는 부분) — 키 올리기 때 이 덩어리가 들려 있음
-    top = new THREE.Group(); top.position.y = MH - 3; ST.scene.add(top);
-    lattice(top, 0, 0, 0, 3, 1.8, mY);
-    top.add(box(2.6, 0.6, 2.6, M.dark, 0, 3.3, 0));
-    top.add(box(1.6, 1.8, 1.8, mat(0xE9ECEF, { metalness: 0.1 }), 1.6, 2.2, 1.6));                     // 운전실
-    top.add(box(1.1, 0.9, 0.06, M.win, 1.6, 2.4, 2.51));
-    jibG = new THREE.Group(); top.add(jibG); jibG.position.y = 3.6;
-    jibG.add(box(JL, 1.1, 1.1, mY, JL / 2, 0.55, 0)); jibG.add(box(CJ, 0.7, 1.6, mY, -CJ / 2, 0.35, 0));
-    jibG.add(box(2.4, 2.2, 2.2, M.concE, -CJ + 1.4, -0.6, 0));                                           // 균형추
-    jibG.add(setRod(rodMesh(0.2, mY), V3(0, 0, 0), V3(0, 5.5, 0)));
-    jibG.add(setRod(rodMesh(0.05, M.steel), V3(0, 5.5, 0), V3(JL * 0.7, 1.1, 0))); jibG.add(setRod(rodMesh(0.05, M.steel), V3(0, 5.5, 0), V3(-CJ + 0.5, 0.7, 0)));
-    trolley = box(1.2, 0.4, 1.3, M.dark, 22, -0.2, 0); jibG.add(trolley);
-    rope = rodMesh(0.035, M.dark); ST.scene.add(rope);
-    load = new THREE.Group(); ST.scene.add(load);
-    load.add(box(3.0, 2.0, 0.12, M.ply, 0, -1.0, 0)); load.add(box(3.0, 0.08, 0.2, M.steel, 0, 0, 0));
-    // 키 올리기 장치
-    climbF = new THREE.Group(); ST.scene.add(climbF);
-    climbF.add(box(3.0, 0.25, 3.0, mat(0xD9534F, { metalness: 0.3 }), 0, MH - 6.2, 0));
-    [[-1.4, -1.4], [-1.4, 1.4], [1.4, -1.4], [1.4, 1.4]].forEach(function (p) { climbF.add(box(0.18, 6, 0.18, mat(0xD9534F, { metalness: 0.3 }), p[0], MH - 3.2, p[1])); });
-    climbF.add(setRod(rodMesh(0.13, M.steel), V3(-1.2, MH - 6, 1.2), V3(-1.2, MH - 0.3, 1.2)));
-    newSec = new THREE.Group(); lattice(newSec, 0, 0, 0, 3, 1.8, mY); newSec.position.set(2.8, MH - 6, 0); ST.scene.add(newSec);
-    // 풍속계
-    sock = new THREE.Group(); sock.position.set(-CJ + 0.6, 3.6 + 1.4, 0); jibG.add(sock);
-    sock.add(setRod(rodMesh(0.04, M.steel), V3(0, -0.8, 0), V3(0, 0.6, 0)));
-    var cone = new THREE.Mesh(new THREE.ConeGeometry(0.35, 1.6, 12, 1, true), mat(0xFF7A1A, { metalness: 0, side: THREE.DoubleSide })); cone.rotation.z = Math.PI / 2; cone.position.set(0.8, 0.5, 0); sock.add(cone);
+    TC.site(bld);
     // 받는 사람
     P = person(); man = P.g; man.position.set(25.5, 12.15, -1.2); man.rotation.y = -Math.PI / 2; ST.scene.add(man);
     frame();
@@ -273,7 +238,7 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     var c = S.job === 'climb';
     $('tryNote').textContent = c ? '유압 장치로 크레인 윗부분을 들어 올리고, 빈자리에 새 마스트 한 칸을 밀어 넣는 중입니다. 핀을 꽂기 전까지 윗부분은 받침 장치에만 얹혀 있습니다.' :
       '거푸집 패널(1톤)을 매달아 3층 바닥의 작업자에게 내려 주려 합니다. 패널은 넓은 판이라 바람을 그대로 받습니다.';
-    climbF.visible = c; newSec.visible = c;
+    TC.climb(c);
     $('hA').textContent = '초속 ' + S.wind + 'm'; $('hA2').textContent = (c ? '설치·키 올리기 기준 10m' : '운전 기준 15m') + (over() ? ' 넘음' : ' 이하');
     if (c) { $('hBt').textContent = '윗부분 기울어짐 (가정)'; }
     else { $('hBt').textContent = '짐 흔들림 (가정)'; }
@@ -316,10 +281,10 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     else if (S.state === 'stopped') { S.sw *= 0.98; S.swv *= 0.95; S.prog = Math.max(0, S.prog - dt / 3); }
   }
   function place() {
-    var c = S.job === 'climb', lift = c ? Math.min(1, S.prog * 2) * 1.0 : 0;
-    top.position.y = MH - 3 + lift + (c && S.state === 'okdone' ? 2 : 0);
-    top.rotation.z = -S.tilt; jibG.rotation.y = c ? 0.0 : 0;
-    if (c) { newSec.position.x = 2.8 - Math.max(0, S.prog * 2 - 1) * 2.8; newSec.position.y = MH - 3 + (S.state === 'okdone' ? 0 : 0); }
+    var c = S.job === 'climb', lift = c ? Math.min(1, S.prog * 2) * 3 : 0;
+    // 윗부분과 승강 틀이 함께 한 칸(3m) 올라가고, 생긴 빈자리로 새 마스트가 옆에서 들어온다. 기울 때는 승강 틀 아래쪽을 중심으로 기운다
+    top.position.set(4.5 * Math.sin(S.tilt), MH - 3 + lift - 4.5 + 4.5 * Math.cos(S.tilt), 0); top.rotation.z = -S.tilt;
+    if (c) newSec.position.x = 2.8 - Math.max(0, S.prog * 2 - 1) * 2.8;
     var tx = 22, trW = new THREE.Vector3(); trolley.position.x = tx;
     trolley.getWorldPosition(trW);
     var loadTop = 21 - S.prog * 6.6 * (c ? 0 : 1) - (c ? 4 : 0);
@@ -327,7 +292,7 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     var lx = trW.x + (c ? 0 : S.sw) + 2.2 * (c ? 0 : 0);
     load.position.set(lx, Math.max(loadTop, 12.4 + 2.0), (c ? 0 : S.sw * 0.35)); load.rotation.y = c ? 0 : S.sw * 0.15;
     load.visible = !c;
-    rope.visible = !c; if (!c) setRod(rope, trW.clone().add(V3(0, -0.4, 0)), load.position.clone());
+    TC.pose(c);
     sock.children[1].rotation.x = Math.sin(S.t * 6) * (S.wind / 40);
     sock.children[1].scale.y = 0.6 + S.wind / 40;
     // 작업자
