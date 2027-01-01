@@ -5,7 +5,7 @@
  */
 (function () {
   if (!window.THREE || window.GPW) return;
-  var T = window.THREE, cache = null, A1 = 0.40, A2 = 0.38;   // 넓적다리, 정강이 길이
+  var T = window.THREE, cache = null, dv, dh, A1 = 0.40, A2 = 0.38;   // 넓적다리, 정강이 길이
   var COL = { shirt: 0x506478, pants: 0x3A4553, skin: 0xDDAE88, hair: 0x1D1A18, boot: 0x2A2320, sole: 0x121212, gait: 0x23272C, refl: 0xE9EEF0, glove: 0xD8D2C4, palm: 0xB5473A, belt: 0x22262B, metal: 0xB9C0C7, pouch: 0x6B4A2E, eye: 0x1A1614, lip: 0xA8695A, strap: 0x1F3C78 };
   var VC = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, metalness: 0.02 });
 
@@ -81,8 +81,9 @@
   function cl(v, a, b) { return v < a ? a : v > b ? b : v; }
 
   function person(o) {
-    o = o || {}; var c = cache || (cache = build()), g = new T.Group(), b = grp(g), q = grp(b), w = grp(q, 0, 0.92, 0), t = grp(w, 0, -0.92, 0), P = { g: g, b: b, t: w, k: null }, legs = [], arms = [];
-    add(t, c.vest, o.vest).position.y = 1.15; add(t, c.body); add(t, c.helm, o.helm); if (o.harness) add(t, c.harn);
+    o = o || {}; var vest = o.vest || (dv = dv || new T.MeshStandardMaterial({ color: 0xFF7A1A, roughness: 0.6 })), helm = o.helm || (dh = dh || new T.MeshStandardMaterial({ color: 0xF2B705, roughness: 0.5, metalness: 0.1 }));
+    var c = cache || (cache = build()), g = new T.Group(), b = grp(g), q = grp(b), w = grp(q, 0, 0.92, 0), t = grp(w, 0, -0.92, 0), P = { g: g, b: b, t: w, k: null }, legs = [], arms = [];
+    add(t, c.vest, vest).position.y = 1.15; add(t, c.body); add(t, c.helm, helm); if (o.harness) add(t, c.harn);
     [-1, 1].forEach(function (s) {
       var l = grp(q, s * 0.096, 0.86, 0), h = grp(l), kn, an; add(h, c.thigh); if (o.harness) add(h, c.loop); kn = grp(h, 0, -A1, 0); add(kn, c.shin); an = grp(kn, 0, -A2, 0); add(an, c.foot); legs.push({ l: l, h: h, kn: kn, an: an, p: 0, k: 0 });
       var a = grp(t, s * 0.192, 1.378, 0), u = grp(a), e; u.rotation.set(0.33, 0, s * 0.135); add(u, c.arm); e = grp(u, 0, -0.29, 0); e.rotation.x = -0.63; add(e, s < 0 ? c.foreL : c.foreR); arms.push({ a: a, u: u, e: e });
