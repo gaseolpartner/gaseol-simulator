@@ -64,7 +64,7 @@ h1.st-h{font-size:28px;line-height:1.4;margin:0 0 20px;color:#1B1B1B;word-break:
 <p class="st-crumb"><a href="https://gaseolpartner.com">가설파트너</a> › <a href="index.html">가설파트너 이야기</a> › #8</p>
 <span class="st-no">가설파트너 이야기 #8</span>
 <h1 class="st-h">공사장 앞 은색 파이프의 정체! 비계와 동바리의 차이 🏗️</h1>
-<div class="st-video" data-id="DhbQfb7sNyU" data-n="8" data-title="공사장 앞 은색 파이프의 정체! 비계와 동바리의 차이" style="background-image:url('https://i.ytimg.com/vi/DhbQfb7sNyU/hqdefault.jpg')"><button type="button" aria-label="영상 재생"><span>▶ 영상 보기</span></button></div>
+<div class="st-video" data-id="DhbQfb7sNyU" data-n="8" style="background-image:url('https://i.ytimg.com/vi/DhbQfb7sNyU/hqdefault.jpg')"><iframe src="https://www.youtube-nocookie.com/embed/DhbQfb7sNyU?playsinline=1&amp;rel=0" title="공사장 앞 은색 파이프의 정체! 비계와 동바리의 차이" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
 <article class="st-body">
 <p>공사장 앞을 지날 때마다 흔히 보이는 은색 파이프들, 다 똑같아 보이지만 사실 크게 두 종류로 나뉩니다.</p>
 <p>건물 밖에 세워 사람의 작업 통로가 되는 것은 &#x27;비계&#x27;, 건물 안에서 굳지 않은 콘크리트 천장을 든든하게 받쳐주는 것은 &#x27;동바리&#x27;입니다.</p>
@@ -78,9 +78,7 @@ h1.st-h{font-size:28px;line-height:1.4;margin:0 0 20px;color:#1B1B1B;word-break:
 </main>
 <footer class="gp-footer"><div class="gp-footer-inner"><div>회사명 : 가설파트너<span class="gp-sep">|</span>주소 : 안양시 만안구<span class="gp-sep">|</span>이메일 : <a href="mailto:fc112@naver.com">fc112@naver.com</a><span class="gp-sep">|</span>전화 : <a href="tel:01079702108">010-7970-2108</a><span class="gp-sep">|</span>사업자등록번호 : 549-20-01841</div><div class="gp-copyline">ⓒ Gaseolpartner. All rights reserved. · <a href="https://gaseolpartner.com" target="_blank" rel="noopener">gaseolpartner.com</a> · <a href="https://gaseolpartner.github.io/calculators/legal.html">이용 안내 · 저작권</a></div><div class="gp-copyline">계산·시뮬레이션 결과는 참고용입니다. 실제 시공·안전 판단은 도면과 현장 조건으로 확인하세요.</div></div></footer>
 <script>
-document.querySelectorAll('.st-video').forEach(function(v){v.querySelector('button').addEventListener('click',function(){
-var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+v.dataset.id+'?autoplay=1&playsinline=1&rel=0';f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;f.title=v.dataset.title;v.innerHTML='';v.appendChild(f);
-try{gtag('event','story_play',{story:v.dataset.n})}catch(e){}});});
+window.addEventListener('blur',function(){setTimeout(function(){var f=document.activeElement,v=f&&f.tagName==='IFRAME'&&f.closest('.st-video');if(v&&!v.dataset.sent){v.dataset.sent=1;try{gtag('event','story_play',{story:v.dataset.n})}catch(e){}}},0)});
 document.querySelectorAll('a[href^="http"]').forEach(function(a){a.addEventListener('click',function(){try{gtag('event','story_link',{link_url:a.href,link_text:a.textContent.trim().slice(0,40)})}catch(e){}})});
 </script>
 </body>

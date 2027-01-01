@@ -64,7 +64,7 @@ h1.st-h{font-size:28px;line-height:1.4;margin:0 0 20px;color:#1B1B1B;word-break:
 <p class="st-crumb"><a href="https://gaseolpartner.com">가설파트너</a> › <a href="index.html">가설파트너 이야기</a> › #40</p>
 <span class="st-no">가설파트너 이야기 #40</span>
 <h1 class="st-h">동바리를 뺀 0초, 슬래브가 1초 만에 무너져 내리는 이유 💥</h1>
-<div class="st-video" data-id="RSKfclUlyoQ" data-n="40" data-title="동바리를 뺀 0초, 슬래브가 1초 만에 무너져 내리는 이유" style="background-image:url('https://i.ytimg.com/vi/RSKfclUlyoQ/hqdefault.jpg')"><button type="button" aria-label="영상 재생"><span>▶ 영상 보기</span></button></div>
+<div class="st-video" data-id="RSKfclUlyoQ" data-n="40" style="background-image:url('https://i.ytimg.com/vi/RSKfclUlyoQ/hqdefault.jpg')"><iframe src="https://www.youtube-nocookie.com/embed/RSKfclUlyoQ?playsinline=1&amp;rel=0" title="동바리를 뺀 0초, 슬래브가 1초 만에 무너져 내리는 이유" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
 <article class="st-body">
 <p>갓 굳은 슬래브가 무너져 내리는 데 걸리는 시간은 단 1초입니다. 동바리를 빼는 0.0초, 슬래브는 처음으로 자신의 무게를 온전히 감당하게 됩니다. 1세제곱미터에 2.4톤, 이 엄청난 무게를 며칠밖에 굳지 않은 콘크리트가 버텨야 합니다.</p>
 <p>슬래브 거푸집을 언제 뗄지 결정하는 기준은 날짜가 아니라 &#x27;강도&#x27;입니다. 현장에서 양생한 공시체가 설계 기준 강도의 3분의 2 이상, 최소 14메가파스칼을 넘어야만 동바리를 뺄 수 있습니다. 만약 강도가 부족한 상태에서 동바리를 빼면 0.2초 만에 슬래브가 처지기 시작하고, 0.4초에는 아래쪽에 실금이 가며, 0.6초에는 처진 무게가 가운데로 쏠려 1초 만에 무너져 내립니다.</p>
@@ -79,9 +79,7 @@ h1.st-h{font-size:28px;line-height:1.4;margin:0 0 20px;color:#1B1B1B;word-break:
 </main>
 <footer class="gp-footer"><div class="gp-footer-inner"><div>회사명 : 가설파트너<span class="gp-sep">|</span>주소 : 안양시 만안구<span class="gp-sep">|</span>이메일 : <a href="mailto:fc112@naver.com">fc112@naver.com</a><span class="gp-sep">|</span>전화 : <a href="tel:01079702108">010-7970-2108</a><span class="gp-sep">|</span>사업자등록번호 : 549-20-01841</div><div class="gp-copyline">ⓒ Gaseolpartner. All rights reserved. · <a href="https://gaseolpartner.com" target="_blank" rel="noopener">gaseolpartner.com</a> · <a href="https://gaseolpartner.github.io/calculators/legal.html">이용 안내 · 저작권</a></div><div class="gp-copyline">계산·시뮬레이션 결과는 참고용입니다. 실제 시공·안전 판단은 도면과 현장 조건으로 확인하세요.</div></div></footer>
 <script>
-document.querySelectorAll('.st-video').forEach(function(v){v.querySelector('button').addEventListener('click',function(){
-var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+v.dataset.id+'?autoplay=1&playsinline=1&rel=0';f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;f.title=v.dataset.title;v.innerHTML='';v.appendChild(f);
-try{gtag('event','story_play',{story:v.dataset.n})}catch(e){}});});
+window.addEventListener('blur',function(){setTimeout(function(){var f=document.activeElement,v=f&&f.tagName==='IFRAME'&&f.closest('.st-video');if(v&&!v.dataset.sent){v.dataset.sent=1;try{gtag('event','story_play',{story:v.dataset.n})}catch(e){}}},0)});
 document.querySelectorAll('a[href^="http"]').forEach(function(a){a.addEventListener('click',function(){try{gtag('event','story_link',{link_url:a.href,link_text:a.textContent.trim().slice(0,40)})}catch(e){}})});
 </script>
 </body>

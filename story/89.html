@@ -64,7 +64,7 @@ h1.st-h{font-size:28px;line-height:1.4;margin:0 0 20px;color:#1B1B1B;word-break:
 <p class="st-crumb"><a href="https://gaseolpartner.com">가설파트너</a> › <a href="index.html">가설파트너 이야기</a> › #89</p>
 <span class="st-no">가설파트너 이야기 #89</span>
 <h1 class="st-h">경사로를 오르던 손수레가 평지 앞에서 덜컥 뒤집힐 뻔한 이유! 🛒</h1>
-<div class="st-video" data-id="OSs5c5keCuY" data-n="89" data-title="경사로를 오르던 손수레가 평지 앞에서 덜컥 뒤집힐 뻔한 이유!" style="background-image:url('https://i.ytimg.com/vi/OSs5c5keCuY/hqdefault.jpg')"><button type="button" aria-label="영상 재생"><span>▶ 영상 보기</span></button></div>
+<div class="st-video" data-id="OSs5c5keCuY" data-n="89" style="background-image:url('https://i.ytimg.com/vi/OSs5c5keCuY/hqdefault.jpg')"><iframe src="https://www.youtube-nocookie.com/embed/OSs5c5keCuY?playsinline=1&amp;rel=0" title="경사로를 오르던 손수레가 평지 앞에서 덜컥 뒤집힐 뻔한 이유!" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
 <article class="st-body">
 <p>여기, 긴 가설 경사로 중간에 숨을 돌릴 수 있는 네모난 평지(계단참)가 하나 있습니다. 그런데 무거운 자재를 싣고 힘겹게 올라온 손수레가 그 평지 바로 앞에서 덜컥 걸리며 멈춰 섭니다.</p>
 <p>경사로 중간의 계단참은 오르다 잠시 쉬어가는 자리라고 생각하기 쉽습니다. 그래서 보통 몇 미터 간격으로 계단참을 두느냐만 챙기곤 합니다. 하지만 간격만 맞춘다고 끝이 아닙니다. 기울어진 경사로와 평평한 계단참이 만나는 그 경계선에 미세한 &#x27;턱&#x27;이 생기기 때문입니다.</p>
@@ -78,9 +78,7 @@ h1.st-h{font-size:28px;line-height:1.4;margin:0 0 20px;color:#1B1B1B;word-break:
 </main>
 <footer class="gp-footer"><div class="gp-footer-inner"><div>회사명 : 가설파트너<span class="gp-sep">|</span>주소 : 안양시 만안구<span class="gp-sep">|</span>이메일 : <a href="mailto:fc112@naver.com">fc112@naver.com</a><span class="gp-sep">|</span>전화 : <a href="tel:01079702108">010-7970-2108</a><span class="gp-sep">|</span>사업자등록번호 : 549-20-01841</div><div class="gp-copyline">ⓒ Gaseolpartner. All rights reserved. · <a href="https://gaseolpartner.com" target="_blank" rel="noopener">gaseolpartner.com</a> · <a href="https://gaseolpartner.github.io/calculators/legal.html">이용 안내 · 저작권</a></div><div class="gp-copyline">계산·시뮬레이션 결과는 참고용입니다. 실제 시공·안전 판단은 도면과 현장 조건으로 확인하세요.</div></div></footer>
 <script>
-document.querySelectorAll('.st-video').forEach(function(v){v.querySelector('button').addEventListener('click',function(){
-var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+v.dataset.id+'?autoplay=1&playsinline=1&rel=0';f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;f.title=v.dataset.title;v.innerHTML='';v.appendChild(f);
-try{gtag('event','story_play',{story:v.dataset.n})}catch(e){}});});
+window.addEventListener('blur',function(){setTimeout(function(){var f=document.activeElement,v=f&&f.tagName==='IFRAME'&&f.closest('.st-video');if(v&&!v.dataset.sent){v.dataset.sent=1;try{gtag('event','story_play',{story:v.dataset.n})}catch(e){}}},0)});
 document.querySelectorAll('a[href^="http"]').forEach(function(a){a.addEventListener('click',function(){try{gtag('event','story_link',{link_url:a.href,link_text:a.textContent.trim().slice(0,40)})}catch(e){}})});
 </script>
 </body>

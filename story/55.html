@@ -64,7 +64,7 @@ h1.st-h{font-size:28px;line-height:1.4;margin:0 0 20px;color:#1B1B1B;word-break:
 <p class="st-crumb"><a href="https://gaseolpartner.com">가설파트너</a> › <a href="index.html">가설파트너 이야기</a> › #55</p>
 <span class="st-no">가설파트너 이야기 #55</span>
 <h1 class="st-h">꼭대기에만 둥근 고리가? &#x27;고정식 사다리&#x27; 등받이울의 비밀 🧗</h1>
-<div class="st-video" data-id="MUuOVmDfGkA" data-n="55" data-title="꼭대기에만 둥근 고리가? &#x27;고정식 사다리&#x27; 등받이울의 비밀" style="background-image:url('https://i.ytimg.com/vi/MUuOVmDfGkA/hqdefault.jpg')"><button type="button" aria-label="영상 재생"><span>▶ 영상 보기</span></button></div>
+<div class="st-video" data-id="MUuOVmDfGkA" data-n="55" style="background-image:url('https://i.ytimg.com/vi/MUuOVmDfGkA/hqdefault.jpg')"><iframe src="https://www.youtube-nocookie.com/embed/MUuOVmDfGkA?playsinline=1&amp;rel=0" title="꼭대기에만 둥근 고리가? &#x27;고정식 사다리&#x27; 등받이울의 비밀" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
 <article class="st-body">
 <p>플랜트 외벽을 따라 곧게 선 고정식 사다리, 올라갈수록 등 뒤로 둥근 철 고리(등받이울)가 감깁니다[cite: 21]. 등받이울은 뒤로 넘어가는 몸을 받아주는 울타리 역할을 하므로 바닥부터 꼭대기까지 다 둘러야 할 것 같지만, 실제로는 바닥에서 일정 높이 위에서부터 시작합니다[cite: 21].</p>
 <p>아래쪽을 비워두는 이유는 그곳이 지친 몸을 기댈 곳이 아니라, 내려온 사람이 몸을 돌려 무사히 빠져나와야 할 자리이기 때문입니다[cite: 21]. 바닥까지 울이 이어져 있으면 빠져나올 공간이 없어집니다[cite: 21].</p>
@@ -78,9 +78,7 @@ h1.st-h{font-size:28px;line-height:1.4;margin:0 0 20px;color:#1B1B1B;word-break:
 </main>
 <footer class="gp-footer"><div class="gp-footer-inner"><div>회사명 : 가설파트너<span class="gp-sep">|</span>주소 : 안양시 만안구<span class="gp-sep">|</span>이메일 : <a href="mailto:fc112@naver.com">fc112@naver.com</a><span class="gp-sep">|</span>전화 : <a href="tel:01079702108">010-7970-2108</a><span class="gp-sep">|</span>사업자등록번호 : 549-20-01841</div><div class="gp-copyline">ⓒ Gaseolpartner. All rights reserved. · <a href="https://gaseolpartner.com" target="_blank" rel="noopener">gaseolpartner.com</a> · <a href="https://gaseolpartner.github.io/calculators/legal.html">이용 안내 · 저작권</a></div><div class="gp-copyline">계산·시뮬레이션 결과는 참고용입니다. 실제 시공·안전 판단은 도면과 현장 조건으로 확인하세요.</div></div></footer>
 <script>
-document.querySelectorAll('.st-video').forEach(function(v){v.querySelector('button').addEventListener('click',function(){
-var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+v.dataset.id+'?autoplay=1&playsinline=1&rel=0';f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;f.title=v.dataset.title;v.innerHTML='';v.appendChild(f);
-try{gtag('event','story_play',{story:v.dataset.n})}catch(e){}});});
+window.addEventListener('blur',function(){setTimeout(function(){var f=document.activeElement,v=f&&f.tagName==='IFRAME'&&f.closest('.st-video');if(v&&!v.dataset.sent){v.dataset.sent=1;try{gtag('event','story_play',{story:v.dataset.n})}catch(e){}}},0)});
 document.querySelectorAll('a[href^="http"]').forEach(function(a){a.addEventListener('click',function(){try{gtag('event','story_link',{link_url:a.href,link_text:a.textContent.trim().slice(0,40)})}catch(e){}})});
 </script>
 </body>

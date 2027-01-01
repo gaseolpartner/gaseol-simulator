@@ -64,7 +64,7 @@ h1.st-h{font-size:28px;line-height:1.4;margin:0 0 20px;color:#1B1B1B;word-break:
 <p class="st-crumb"><a href="https://gaseolpartner.com">가설파트너</a> › <a href="index.html">가설파트너 이야기</a> › #94</p>
 <span class="st-no">가설파트너 이야기 #94</span>
 <h1 class="st-h">양쪽 벽면 다 튼튼하게 세웠는데, 바람 불자 비계 모서리가 쩍 벌어진 이유! 📐</h1>
-<div class="st-video" data-id="W1du_GmUWIk" data-n="94" data-title="양쪽 벽면 다 튼튼하게 세웠는데, 바람 불자 비계 모서리가 쩍 벌어진 이유!" style="background-image:url('https://i.ytimg.com/vi/W1du_GmUWIk/hqdefault.jpg')"><button type="button" aria-label="영상 재생"><span>▶ 영상 보기</span></button></div>
+<div class="st-video" data-id="W1du_GmUWIk" data-n="94" style="background-image:url('https://i.ytimg.com/vi/W1du_GmUWIk/hqdefault.jpg')"><iframe src="https://www.youtube-nocookie.com/embed/W1du_GmUWIk?playsinline=1&amp;rel=0" title="양쪽 벽면 다 튼튼하게 세웠는데, 바람 불자 비계 모서리가 쩍 벌어진 이유!" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
 <article class="st-body">
 <p>여기, 건물 외벽을 따라 두 면이 직각으로 꺾여 만나는 강관틀 비계의 모서리가 있습니다. 그런데 한쪽 면이 강한 바람에 밀리자, 두 면이 서로 따로 놀며 모서리 틈이 아찔하게 벌어집니다.</p>
 <p>강관틀 비계는 공장에서 단단하게 용접해 짜 온 틀을 층층이 쌓아 올립니다. 한쪽 직선 면에서는 같은 틀이 줄지어 서서 튼튼한 벽이 되지만, 건물이 꺾이는 모서리에서는 그 줄이 끊어집니다. 양쪽 면을 각각 튼튼하게 세워두면 모서리도 알아서 버틸 것 같지만, 두 면이 서로 묶여 있지 않다는 것이 치명적인 약점입니다.</p>
@@ -78,9 +78,7 @@ h1.st-h{font-size:28px;line-height:1.4;margin:0 0 20px;color:#1B1B1B;word-break:
 </main>
 <footer class="gp-footer"><div class="gp-footer-inner"><div>회사명 : 가설파트너<span class="gp-sep">|</span>주소 : 안양시 만안구<span class="gp-sep">|</span>이메일 : <a href="mailto:fc112@naver.com">fc112@naver.com</a><span class="gp-sep">|</span>전화 : <a href="tel:01079702108">010-7970-2108</a><span class="gp-sep">|</span>사업자등록번호 : 549-20-01841</div><div class="gp-copyline">ⓒ Gaseolpartner. All rights reserved. · <a href="https://gaseolpartner.com" target="_blank" rel="noopener">gaseolpartner.com</a> · <a href="https://gaseolpartner.github.io/calculators/legal.html">이용 안내 · 저작권</a></div><div class="gp-copyline">계산·시뮬레이션 결과는 참고용입니다. 실제 시공·안전 판단은 도면과 현장 조건으로 확인하세요.</div></div></footer>
 <script>
-document.querySelectorAll('.st-video').forEach(function(v){v.querySelector('button').addEventListener('click',function(){
-var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+v.dataset.id+'?autoplay=1&playsinline=1&rel=0';f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;f.title=v.dataset.title;v.innerHTML='';v.appendChild(f);
-try{gtag('event','story_play',{story:v.dataset.n})}catch(e){}});});
+window.addEventListener('blur',function(){setTimeout(function(){var f=document.activeElement,v=f&&f.tagName==='IFRAME'&&f.closest('.st-video');if(v&&!v.dataset.sent){v.dataset.sent=1;try{gtag('event','story_play',{story:v.dataset.n})}catch(e){}}},0)});
 document.querySelectorAll('a[href^="http"]').forEach(function(a){a.addEventListener('click',function(){try{gtag('event','story_link',{link_url:a.href,link_text:a.textContent.trim().slice(0,40)})}catch(e){}})});
 </script>
 </body>

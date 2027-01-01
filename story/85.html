@@ -64,7 +64,7 @@ h1.st-h{font-size:28px;line-height:1.4;margin:0 0 20px;color:#1B1B1B;word-break:
 <p class="st-crumb"><a href="https://gaseolpartner.com">가설파트너</a> › <a href="index.html">가설파트너 이야기</a> › #85</p>
 <span class="st-no">가설파트너 이야기 #85</span>
 <h1 class="st-h">초고층 승강기가 멈췄는데도 작업자들이 안전하게 내려올 수 있는 비밀! 🛗</h1>
-<div class="st-video" data-id="DVgsH-Ax_Ho" data-n="85" data-title="초고층 승강기가 멈췄는데도 작업자들이 안전하게 내려올 수 있는 비밀!" style="background-image:url('https://i.ytimg.com/vi/DVgsH-Ax_Ho/hqdefault.jpg')"><button type="button" aria-label="영상 재생"><span>▶ 영상 보기</span></button></div>
+<div class="st-video" data-id="DVgsH-Ax_Ho" data-n="85" style="background-image:url('https://i.ytimg.com/vi/DVgsH-Ax_Ho/hqdefault.jpg')"><iframe src="https://www.youtube-nocookie.com/embed/DVgsH-Ax_Ho?playsinline=1&amp;rel=0" title="초고층 승강기가 멈췄는데도 작업자들이 안전하게 내려올 수 있는 비밀!" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
 <article class="st-body">
 <p>여기, 초고층 코어 옆면을 따라 까마득하게 올라가는 승강기 한 대가 있습니다. 그런데 아침에 그 승강기 한 대가 갑자기 멈춰 서자, 위층의 모든 일이 일제히 마비됩니다.</p>
 <p>클라이밍 폼은 거푸집이 스스로 한 층씩 올라가는 공법입니다. 거푸집이 올라간 만큼 작업자도 매일 더 높이 올라가야 하지만, 사람이 올라갈 길은 거푸집과 함께 따라 올라오지 않습니다. 거푸집이 움직이는 동안에는 아무도 그 위에 타 있을 수 없기 때문에 사람도 같이 올라타면 된다는 생각은 위험한 착각입니다.</p>
@@ -78,9 +78,7 @@ h1.st-h{font-size:28px;line-height:1.4;margin:0 0 20px;color:#1B1B1B;word-break:
 </main>
 <footer class="gp-footer"><div class="gp-footer-inner"><div>회사명 : 가설파트너<span class="gp-sep">|</span>주소 : 안양시 만안구<span class="gp-sep">|</span>이메일 : <a href="mailto:fc112@naver.com">fc112@naver.com</a><span class="gp-sep">|</span>전화 : <a href="tel:01079702108">010-7970-2108</a><span class="gp-sep">|</span>사업자등록번호 : 549-20-01841</div><div class="gp-copyline">ⓒ Gaseolpartner. All rights reserved. · <a href="https://gaseolpartner.com" target="_blank" rel="noopener">gaseolpartner.com</a> · <a href="https://gaseolpartner.github.io/calculators/legal.html">이용 안내 · 저작권</a></div><div class="gp-copyline">계산·시뮬레이션 결과는 참고용입니다. 실제 시공·안전 판단은 도면과 현장 조건으로 확인하세요.</div></div></footer>
 <script>
-document.querySelectorAll('.st-video').forEach(function(v){v.querySelector('button').addEventListener('click',function(){
-var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+v.dataset.id+'?autoplay=1&playsinline=1&rel=0';f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;f.title=v.dataset.title;v.innerHTML='';v.appendChild(f);
-try{gtag('event','story_play',{story:v.dataset.n})}catch(e){}});});
+window.addEventListener('blur',function(){setTimeout(function(){var f=document.activeElement,v=f&&f.tagName==='IFRAME'&&f.closest('.st-video');if(v&&!v.dataset.sent){v.dataset.sent=1;try{gtag('event','story_play',{story:v.dataset.n})}catch(e){}}},0)});
 document.querySelectorAll('a[href^="http"]').forEach(function(a){a.addEventListener('click',function(){try{gtag('event','story_link',{link_url:a.href,link_text:a.textContent.trim().slice(0,40)})}catch(e){}})});
 </script>
 </body>

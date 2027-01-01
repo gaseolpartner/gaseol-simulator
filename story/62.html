@@ -64,7 +64,7 @@ h1.st-h{font-size:28px;line-height:1.4;margin:0 0 20px;color:#1B1B1B;word-break:
 <p class="st-crumb"><a href="https://gaseolpartner.com">가설파트너</a> › <a href="index.html">가설파트너 이야기</a> › #62</p>
 <span class="st-no">가설파트너 이야기 #62</span>
 <h1 class="st-h">통로가 너무 넓어지면 벌어지는 아찔한 일? &#x27;넓어도 안 되는 폭&#x27; 🌉</h1>
-<div class="st-video" data-id="1xxtvCpzXZY" data-n="62" data-title="통로가 너무 넓어지면 벌어지는 아찔한 일? &#x27;넓어도 안 되는 폭&#x27;" style="background-image:url('https://i.ytimg.com/vi/1xxtvCpzXZY/hqdefault.jpg')"><button type="button" aria-label="영상 재생"><span>▶ 영상 보기</span></button></div>
+<div class="st-video" data-id="1xxtvCpzXZY" data-n="62" style="background-image:url('https://i.ytimg.com/vi/1xxtvCpzXZY/hqdefault.jpg')"><iframe src="https://www.youtube-nocookie.com/embed/1xxtvCpzXZY?playsinline=1&amp;rel=0" title="통로가 너무 넓어지면 벌어지는 아찔한 일? &#x27;넓어도 안 되는 폭&#x27;" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
 <article class="st-body">
 <p>여기, 강 위에 아찔하게 걸린 통로가 있습니다[cite: 26]. 이 통로는 한 사람이 겨우 지나갈 정도로 좁게 이어지다 어느 지점에서 뚝 끊깁니다[cite: 26].</p>
 <p>보통 작업 발판은 사람이 지나가거나 자재를 놓기 위해 일정 이상의 &#x27;최소 폭&#x27;을 요구합니다[cite: 26]. 폭이 넓어질수록 여유 공간이 생겨 떨어질 위험도 줄어들고 더 안전할 것 같지만, 안전 기준에는 최소 폭 말고도 최대 폭을 제한하는 규정이 적혀 있습니다[cite: 26].</p>
@@ -79,9 +79,7 @@ h1.st-h{font-size:28px;line-height:1.4;margin:0 0 20px;color:#1B1B1B;word-break:
 </main>
 <footer class="gp-footer"><div class="gp-footer-inner"><div>회사명 : 가설파트너<span class="gp-sep">|</span>주소 : 안양시 만안구<span class="gp-sep">|</span>이메일 : <a href="mailto:fc112@naver.com">fc112@naver.com</a><span class="gp-sep">|</span>전화 : <a href="tel:01079702108">010-7970-2108</a><span class="gp-sep">|</span>사업자등록번호 : 549-20-01841</div><div class="gp-copyline">ⓒ Gaseolpartner. All rights reserved. · <a href="https://gaseolpartner.com" target="_blank" rel="noopener">gaseolpartner.com</a> · <a href="https://gaseolpartner.github.io/calculators/legal.html">이용 안내 · 저작권</a></div><div class="gp-copyline">계산·시뮬레이션 결과는 참고용입니다. 실제 시공·안전 판단은 도면과 현장 조건으로 확인하세요.</div></div></footer>
 <script>
-document.querySelectorAll('.st-video').forEach(function(v){v.querySelector('button').addEventListener('click',function(){
-var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+v.dataset.id+'?autoplay=1&playsinline=1&rel=0';f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;f.title=v.dataset.title;v.innerHTML='';v.appendChild(f);
-try{gtag('event','story_play',{story:v.dataset.n})}catch(e){}});});
+window.addEventListener('blur',function(){setTimeout(function(){var f=document.activeElement,v=f&&f.tagName==='IFRAME'&&f.closest('.st-video');if(v&&!v.dataset.sent){v.dataset.sent=1;try{gtag('event','story_play',{story:v.dataset.n})}catch(e){}}},0)});
 document.querySelectorAll('a[href^="http"]').forEach(function(a){a.addEventListener('click',function(){try{gtag('event','story_link',{link_url:a.href,link_text:a.textContent.trim().slice(0,40)})}catch(e){}})});
 </script>
 </body>
