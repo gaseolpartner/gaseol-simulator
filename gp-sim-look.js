@@ -69,7 +69,7 @@
           vec2 u1 = vGpP.xz * gpK.x, u2 = vec2(u1.y, -u1.x) * 0.317 + 0.37; vec3 mc = texture2D(gpM, vGpP.xz / 48.0 + 0.13).rgb; float mx = smoothstep(0.35, 0.65, texture2D(gpM, vGpP.zx / 31.0).g);
           vec3 a = pow(texture2D(gpC, u1).rgb, vec3(2.2)), b = pow(texture2D(gpC, u2).rgb, vec3(2.2)); vec3 n1 = texture2D(gpN, u1).xyz, n2 = texture2D(gpN, u2).xyz;
           vec3 c = mix(a, b, 0.25 + 0.35 * mx); c *= pow(mc.r / 0.75, 1.6); vec2 q = abs(vGpP.xz); float d = max(q.x, q.y), wet = mc.b * 0.7 * (1.0 - smoothstep(${YARD}.0, ${YARD}.3, d)); c *= mix(1.0, 0.42, wet); float road = smoothstep(${YARD}.0, ${YARD}.3, d), far = smoothstep(${YARD + 14}.0, ${YARD + 16}.0, d);
-          c = mix(c, vec3(0.085, 0.087, 0.09) * (0.8 + 0.4 * a.r), road); float gp1 = texture2D(gpM, vGpP.xz / 210.0).g, gp2 = texture2D(gpM, vGpP.zx / 133.0 + 0.4).g; c = mix(c, mix(vec3(0.085, 0.10, 0.05), vec3(0.17, 0.155, 0.12), smoothstep(0.42, 0.6, 0.5 * (gp1 + gp2))) * (0.7 + 1.2 * b.g), far);
+          c = mix(c, vec3(0.085, 0.087, 0.09) * (0.8 + 0.4 * a.r), road); float gp1 = texture2D(gpM, vGpP.xz / 260.0).b, gp2 = texture2D(gpM, vGpP.zx / 170.0 + 0.4).b; c = mix(c, mix(vec3(0.085, 0.10, 0.05), vec3(0.17, 0.155, 0.12), smoothstep(0.0, 0.35, gp1 + gp2)) * (0.7 + 1.2 * b.g), far);
           diffuseColor.rgb = c; vec2 mg = vec2(texture2D(gpM, vGpP.xz / 48.0 + vec2(0.1315, 0.13)).g - mc.g, texture2D(gpM, vGpP.xz / 48.0 + vec2(0.13, 0.1315)).g - mc.g) * 5.0 * (1.0 - road);
           vec2 nn = (mix(n1.xy, n2.xy, 0.3) * 2.0 - 1.0) * (1.0 - 0.75 * wet) - mg; gpO = vec3(nn.x, 0.0, nn.y); gpT = vec3(0.0, 0.0, mix(0.95, 0.5, wet));
         #else
@@ -79,7 +79,7 @@
             float lum = dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)), sat = diffuseColor.r - diffuseColor.b; diffuseColor.rgb = mix(vec3(0.2) * (0.6 + 2.0 * c.r), c * 1.25, smoothstep(0.02, 0.10, sat)) * (0.75 + 2.0 * lum);
           #else
             #ifdef GP_BIG
-              vec2 ud = gpW.x > 0.5 ? ux : gpW.y > 0.5 ? uy : uz; vec3 c2 = pow(texture2D(gpC, ud.yx * 0.19 + 0.31).rgb, vec3(2.2)); c = mix(c, sqrt(c * 0.2176), 0.35) * mix(vec3(1.0), c2 / 0.2176, 0.55);
+              vec2 ud = gpW.x > 0.5 ? ux : gpW.y > 0.5 ? uy : uz; vec3 c2 = pow(texture2D(gpC, ud.yx * 0.19 + 0.31).rgb, vec3(2.2)); c = mix(c, sqrt(c * 0.2176), 0.6) * mix(vec3(1.0), c2 / 0.2176, 0.55);
             #endif
             diffuseColor.rgb *= mix(vec3(1.0), c / 0.2176, gpK.y) * (0.92 + 0.15 * vGpH);
           #endif
@@ -104,7 +104,7 @@
     var n = 96, k = 8, P = [], U = [], I = [], i, j, r = 74; for (j = 0; j <= k; j++) for (i = 0; i <= n; i++) { var u = i / n, e = (-9 + 27 * j / k) * Math.PI / 180; P.push(Math.cos(u * Math.PI * 2) * r, 8 + r * Math.tan(e), Math.sin(u * Math.PI * 2) * r); U.push(u, j / k); }
     for (j = 0; j < k; j++) for (i = 0; i < n; i++) { var a = j * (n + 1) + i, b = a + n + 1; I.push(a, a + 1, b, b, a + 1, b + 1); }
     var g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.setIndex(I); t.anisotropy = 4;
-    var m = new T.Mesh(g, new T.MeshBasicMaterial({ map: t, side: T.BackSide, transparent: true, depthWrite: false, fog: false, toneMapped: false })); m.rotation.y = yaw; m.renderOrder = -900; m.userData.gpLook = 1; m.raycast = function () {}; return m;
+    var m = new T.Mesh(g, new T.MeshBasicMaterial({ map: t, side: T.DoubleSide, transparent: true, depthWrite: false, fog: false, toneMapped: false })); m.rotation.y = yaw; m.renderOrder = -900; m.userData.gpLook = 1; m.raycast = function () {}; return m;
   }
   // 가설울타리와 현장 가장자리 물건
   function yard(scene) {
