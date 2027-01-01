@@ -2,7 +2,7 @@
 """가설파트너 이야기 글 페이지 만들기
 data.json(유튜브 공개 영상의 제목·설명)을 읽어 story/index.html + story/NN.html + sitemap.xml 을 만든다.
 새 편이 공개되면 data.json 의 items 에 {n,id,title,desc,tags} 를 추가하고 `python3 story/build.py` 를 실행하면 된다.
-예약 공개 영상은 "date"(공개일, 한국 시간 YYYY-MM-DD)를 붙여 미리 넣어 둘 수 있다 — 그날이 되기 전에는 페이지를 만들지 않는다.
+예약 공개 영상은 "date"(공개일, 한국 시간 YYYY-MM-DD)를 붙여 미리 넣어 둘 수 있다 — 그날 저녁 8시(한국 시간)가 되기 전에는 페이지를 만들지 않는다.
 공개일이 된 뒤 이 파일을 다시 돌리면 그 편이 올라간다.
 """
 import datetime, html, json, os, re
@@ -213,7 +213,8 @@ q.addEventListener('input',function(){var v=q.value.toLowerCase().replace(/\\s+/
 
 def main():
     data = json.load(open(os.path.join(HERE, 'data.json'), encoding='utf-8'))
-    today = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=9)).strftime('%Y-%m-%d')
+    # 예약 영상은 저녁 7시쯤 공개된다. 공개 전에 글이 먼저 나오면 영상 자리에 '비공개 동영상'이 보이므로, 그날 저녁 8시(한국 시간)가 지나야 그 편을 만든다.
+    today = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=9 - 20)).strftime('%Y-%m-%d')
     items = sorted([x for x in data['items'] if x.get('date', '') <= today], key=lambda x: x['n'])
     for i, it in enumerate(items):
         prev = items[i - 1] if i > 0 else None
