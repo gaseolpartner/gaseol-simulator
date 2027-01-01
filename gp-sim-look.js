@@ -62,7 +62,7 @@
         #ifdef GP_GROUND
           vec2 u1 = vGpP.xz * gpK.x, u2 = vec2(u1.y, -u1.x) * 0.317 + 0.37; vec3 mc = texture2D(gpM, vGpP.xz / 48.0 + 0.13).rgb; float mx = smoothstep(0.35, 0.65, texture2D(gpM, vGpP.zx / 31.0).g);
           vec3 a = pow(texture2D(gpC, u1).rgb, vec3(2.2)), b = pow(texture2D(gpC, u2).rgb, vec3(2.2)); vec3 n1 = texture2D(gpN, u1).xyz, n2 = texture2D(gpN, u2).xyz;
-          vec3 c = mix(a, b, 0.25 + 0.35 * mx); c *= pow(mc.r / 0.75, 1.6); vec2 q = abs(vGpP.xz); float d = max(q.x, q.y), wet = mc.b * 0.7 * (1.0 - smoothstep(${YARD}.0, ${YARD}.3, d)); c *= mix(1.0, 0.42, wet); road = smoothstep(${YARD}.0, ${YARD}.3, d), far = smoothstep(${YARD + 14}.0, ${YARD + 16}.0, d);
+          vec3 c = mix(a, b, 0.25 + 0.35 * mx); c *= pow(mc.r / 0.75, 1.6); vec2 q = abs(vGpP.xz); float d = max(q.x, q.y), wet = mc.b * 0.7 * (1.0 - smoothstep(${YARD}.0, ${YARD}.3, d)); c *= mix(1.0, 0.42, wet); float road = smoothstep(${YARD}.0, ${YARD}.3, d), far = smoothstep(${YARD + 14}.0, ${YARD + 16}.0, d);
           c = mix(c, vec3(0.085, 0.087, 0.09) * (0.8 + 0.4 * a.r), road); float v1 = texture2D(gpM, vGpP.xz / 210.0).g, v2 = texture2D(gpM, vGpP.zx / 133.0 + 0.4).g; c = mix(c, mix(vec3(0.085, 0.10, 0.05), vec3(0.17, 0.155, 0.12), smoothstep(0.42, 0.6, 0.5 * (v1 + v2))) * (0.7 + 1.2 * b.g), far);
           diffuseColor.rgb = c; vec2 mg = vec2(texture2D(gpM, vGpP.xz / 48.0 + vec2(0.1315, 0.13)).g - mc.g, texture2D(gpM, vGpP.xz / 48.0 + vec2(0.13, 0.1315)).g - mc.g) * 5.0 * (1.0 - road);
           vec2 nn = (mix(n1.xy, n2.xy, 0.3) * 2.0 - 1.0) * (1.0 - 0.75 * wet) - mg; gpO = vec3(nn.x, 0.0, nn.y); gpT = vec3(0.0, 0.0, mix(0.95, 0.5, wet));
