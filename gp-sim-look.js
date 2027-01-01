@@ -94,7 +94,7 @@
     else {
       man.getWorldPosition(v1); if (!L.pos || v1.distanceTo(L.pos) > 0.04) { L.still = 0; L.pos = v1.clone(); } else L.still += dt;
       if (L.still > 0.7 && !L.home && !L.hand && !L.go) {
-        var p = v1.clone(), off = camera.position.clone().sub(ctl.target), far = camera.position.distanceTo(p), d = Math.max(4.6, Math.min(far * 0.5, 13)), yaw = Math.atan2(camera.position.x - p.x, camera.position.z - p.z), el = Math.max(0.3, Math.min(0.75, Math.asin(Math.max(-1, Math.min(1, off.y / off.length()))))), best = null;
+        var p = v1.clone(), off = camera.position.clone().sub(ctl.target), far = camera.position.distanceTo(p), d = Math.max(6, Math.min(far * 0.62, 15)), yaw = Math.atan2(camera.position.x - p.x, camera.position.z - p.z), el = Math.max(0.3, Math.min(0.75, Math.asin(Math.max(-1, Math.min(1, off.y / off.length()))))), best = null;
         [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2].some(function (a) { var c = new T.Vector3(Math.sin(yaw + a) * Math.cos(el), Math.sin(el), Math.cos(yaw + a) * Math.cos(el)).multiplyScalar(d).add(p); if (clear(scene, p.clone().setY(p.y + 0.35), c)) { best = c; return true; } });
         L.home = { p: camera.position.clone(), t: ctl.target.clone() };
         if (best && d < far * 0.92) L.go = { p: best, t: p.setY(p.y + 0.35), k: 0, d: 1.8, p0: camera.position.clone(), t0: ctl.target.clone() };
