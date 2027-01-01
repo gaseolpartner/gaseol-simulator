@@ -28,6 +28,7 @@
 <script src="gp-sim-quality.js"></script>
 <script src="gp-sim-look.js"></script>
 <script src="gp-sim-worker.js"></script>
+<script src="gp-sim-machines.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 </head>
 <body>
@@ -177,7 +178,7 @@
     if (S.st !== 'done' || !S.froze) { shape(); S.froze = S.st === 'done'; } if (S.st !== 'done') S.froze = false;
     cols.forEach(function (c) { c.r.visible = S.st !== 'idle' && calc(S.h).f > 0.9 && c.q < 0.05 && (c === cols[0] || c === cols[3]); });
     function gy(x, z) { return H - drop(x, z) + T + S.h; }
-    var fell = S.st === 'fall' || S.st === 'done', dx = fell || S.st === 'ok' ? S.px : (S.px = 5.2 * Math.sin(S.wt * 0.55)); dig.g.position.set(dx, gy(dx, 0.4) - (fell ? 0.1 : 0), 0.4); dig.g.rotation.set(0, S.st === 'fill' ? Math.PI / 2 * (Math.cos(S.wt * 0.55) > 0 ? 1 : -1) : Math.PI / 2, 0); if (fell) dig.g.rotation.z = 0.22 * ease(S.ft / 1.4); dig.up.rotation.y = 0.4 * Math.sin(S.wt * 1.4); dig.arm.rotation.x = -0.7 + 0.2 * Math.sin(S.wt * 2.2); dig.fore.rotation.x = 1.75 + 0.3 * Math.sin(S.wt * 2.2 + 1);
+    var fell = S.st === 'fall' || S.st === 'done', dx = fell || S.st === 'ok' ? S.px : (S.px = 5.2 * Math.sin(S.wt * 0.55)); dig.g.position.set(dx, gy(dx, 0.4) - (fell ? 0.1 : 0), 0.4); dig.g.rotation.set(0, S.st === 'fill' ? Math.PI / 2 * clamp(Math.cos(S.wt * 0.55) * 4, -1, 1) : Math.PI / 2, 0); if (fell) dig.g.rotation.z = 0.22 * ease(S.ft / 1.4); dig.carry(S.wt, 0.25 * Math.sin(S.wt * 1.4), fell ? ease(S.ft / 1.4) : 0);
     trees.forEach(function (t) { var u = t.userData; t.visible = S.h > 0.3 && S.h / S.soil > u.at; t.position.set(u.x, gy(u.x, u.z) - 0.03, u.z); t.rotation.z = fell ? 0.35 * ease(S.ft / 2) * (u.x > 0 ? 1 : -1) : 0; });
     cars.forEach(function (c) { var y = H - drop(c.position.x, c.position.z); c.scale.y = clamp((y - 0.02) / 1.45, 0.42, 1); });
     tape.visible = S.ctl; man.g.visible = !S.ctl; if (!S.ctl) { var mx = 2.6 + 1.5 * Math.sin(S.wt * 0.7), hit = fell && H - drop(S.mx || mx, 5.4) < 1.9; if (!fell) S.mx = mx; if (hit) S.hit = true; if (S.hit) { man.g.position.set(S.mx, 0.03, LZ - 0.3); man.g.rotation.y = 0.4; SK.lying(man); } else { man.g.position.set(S.mx || mx, 0.02, 5.4); man.g.rotation.y = Math.cos(S.wt * 0.7) > 0 ? Math.PI / 2 : -Math.PI / 2; SK.walk(man, S.wt, S.st === 'fill' ? 0.4 : 0); } }

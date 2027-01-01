@@ -29,11 +29,17 @@ var SK = (function () {
   };
   // 사람 (키 약 1.72m). 발이 원점, 앞은 +z
   function person(vest) { return GPW.person({ vest: vest || M.vest, helm: M.helm }); }                 // 작업자 모양은 gp-sim-worker.js
-  // 굴착기. up(윗몸)·arm(붐)·fore(암)을 돌려 움직인다
+  // 굴착기 (모양은 gp-sim-machines.js, 앞은 +z). dig(t): 파고 들어 올려 옆에 붓기를 되풀이, carry(t): 버킷을 들고 다니기, rest(k): 버킷을 바닥에 내려놓기
   function digger() {
-    var g = new THREE.Group(), up = new THREE.Group(), arm = new THREE.Group(), fore = new THREE.Group(), y = M.yel; g.add(box(0.45, 0.6, 2.6, M.dark, -0.85, 0.3, 0)); g.add(box(0.45, 0.6, 2.6, M.dark, 0.85, 0.3, 0)); up.position.y = 0.65; g.add(up);
-    up.add(box(2, 0.8, 2.4, y, 0, 0.45, -0.3)); up.add(box(0.9, 1.1, 1.1, mat(0x2A3642, { roughness: 0.2 }), -0.5, 1.3, 0.4)); arm.position.set(0.35, 0.7, 0.8); up.add(arm); var b = box(0.26, 0.34, 2.9, y, 0, 0, 1.4); arm.add(b); fore.position.set(0, 0, 2.8); arm.add(fore); fore.add(box(0.22, 0.26, 1.9, y, 0, 0, 0.9)); var bk = box(0.75, 0.6, 0.6, M.dark, 0, -0.1, 1.95); fore.add(bk);
-    return { g: g, up: up, arm: arm, fore: fore };
+    var g = new THREE.Group(), in2 = new THREE.Group(), rig, mud, K = [[0, 5, 1.4, -0.6, -1], [0.12, 4.8, 1, -0.8, -1], [0.34, 3.5, 0.82, -1.5, -1], [0.44, 3.3, 1.1, -2.3, -1], [0.6, 3.7, 2.3, -2.3, 1], [0.7, 4.3, 2.5, -0.2, 1], [0.78, 4.3, 2.5, -0.1, 1], [0.92, 4.9, 1.9, -0.5, -1], [1, 5, 1.4, -0.6, -1]];
+    in2.rotation.y = -Math.PI / 2; in2.scale.setScalar(0.78); g.add(in2); rig = GPM.excavator(in2); rig.hook.visible = false;
+    mud = mesh(new THREE.IcosahedronGeometry(0.34, 1), mat(0x6B5239, { roughness: 1, metalness: 0 })); mud.scale.set(1.05, 0.8, 1.2); mud.position.set(0.5, -0.2, 0); rig.bucket.add(mud);
+    function at(u) { var i = 1, a, b, t; while (u > K[i][0]) i++; a = K[i - 1]; b = K[i]; t = ease((u - a[0]) / (b[0] - a[0])); return a.map(function (v, n) { return v + (b[n] - v) * t; }); }
+    return {
+      g: g, rig: rig,
+      dig: function (t, yaw, amp) { var u = t / 5.2 % 1, q = at(u); rig.up.rotation.y = yaw + q[4] * amp; mud.visible = u > 0.3 && u < 0.69; GPM.reach(rig, q[1], q[2], q[3]); },
+      carry: function (t, yaw, k) { k = k || 0; rig.up.rotation.y = yaw; mud.visible = true; GPM.reach(rig, 4 + 0.15 * Math.sin(t * 1.1) + 0.3 * k, 1.75 + 0.12 * Math.sin(t * 2.2) - 0.75 * k, -2.2 + 0.1 * Math.sin(t * 2.2 + 1) + 0.6 * k); }
+    };
   }
   function stand(p) { GPW.reset(p); [p.lL, p.lR, p.aL, p.aR, p.b].forEach(function (o) { o.rotation.set(0, 0, 0); }); p.b.position.set(0, 0, 0); }
   function walk(p, t, amp) { var s = Math.sin(t * 8) * (amp == null ? 0.5 : amp); stand(p); p.lL.rotation.x = s; p.lR.rotation.x = -s; p.aL.rotation.x = -s * 0.8; p.aR.rotation.x = s * 0.8; }

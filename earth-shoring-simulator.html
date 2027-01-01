@@ -28,6 +28,7 @@
 <script src="gp-sim-quality.js"></script>
 <script src="gp-sim-look.js"></script>
 <script src="gp-sim-worker.js"></script>
+<script src="gp-sim-machines.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 </head>
 <body>
@@ -200,7 +201,7 @@
     floor.set([[-W - 0.02, -d], [W + 0.02, -d]], BOT);
     struts.forEach(function (t) { t.a.visible = t.b.visible = !!t.on; if (!t.on) return; var y = -t.l + t.y, xl = -W + defl(1, t.l) + 0.4, xr = W - defl(-1, t.l) - 0.4, b = t.bend * (S.mode === 'strut' ? 1.5 : 0.5), mid = V3((xl + xr) / 2, y - b, t.z + b * 0.4), lie = clamp(-t.y / 2, 0, 1); if (t.y < 0) xl = Math.max(xl, xr - 9.2); SK.setRod(t.a, V3(xl, y - lie * 0.2, t.z), mid); SK.setRod(t.b, mid, V3(xr, y + (1 - lie) * 0 + lie * 0.9, t.z)); });
     stock.visible = S.load; stock.position.set(-W - 2.1 + defl(1, 0) * 0.35, soilTop(1)[7][1], 0); stock.rotation.z = -0.32 * ease(S.q);
-    dig.g.position.set(2.2, -d, 1.2); dig.up.rotation.y = 0.5 + 0.35 * Math.sin(S.wt * 1.2); dig.arm.rotation.x = -0.75 + 0.18 * Math.sin(S.wt * 2.4); dig.fore.rotation.x = 1.75 + 0.3 * Math.sin(S.wt * 2.4 + 1);
+    dig.g.position.set(2.2, -d, 1.2); dig.dig(S.wt, 0.05, 0.42);
     var hit = (S.st === 'fall' || S.st === 'done') && S.ft > 0.75;
     men.forEach(function (m, k) { var g = m.p.g; if (S.up >= 1) { g.position.set(W + 2 + k * 0.9, 0, 1 - k * 1.6); g.rotation.y = -Math.PI / 2; SK.stand(m.p); } else if (S.up > 0) { g.position.set(m.x + (W + 2 - m.x) * S.up, -d + d * ease(S.up * 1.05), m.z); g.rotation.y = Math.PI / 2; SK.walk(m.p, S.wt, 0.7); } else if (hit) { g.position.set(m.x + 1.6, -d + 1.05 - k * 0.2, m.z); g.rotation.y = 1.3 + k; SK.lying(m.p); } else { g.position.set(m.x, -d, m.z); g.rotation.y = 0.8 - k * 2; SK.stand(m.p); m.p.aL.rotation.x = -0.7 + (S.st === 'dig' ? Math.sin(S.wt * 5 + k) * 0.35 : 0); m.p.aR.rotation.x = -0.9 + (S.st === 'dig' ? Math.sin(S.wt * 5 + 1 + k) * 0.35 : 0); } });
     junk.place();

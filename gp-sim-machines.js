@@ -1,4 +1,4 @@
-/* 가설파트너 3D 장비 모양 — 굴착기, 지게차, 이동식 크레인
+/* 가설파트너 3D 장비 모양 — 굴착기, 지게차, 이동식 크레인, 콘크리트 펌프카
  * 시뮬레이터의 계산과 움직임은 그대로 두고, 상자로 그리던 장비만 실제 모양에 가깝게 그린다.
  * 앞쪽은 +x(크레인 윗몸은 -x), 위쪽은 +y. 특정 회사 제품을 본뜬 것이 아니다.
  * 같은 재료의 부품은 한 덩어리로 합쳐서 그리기 부담을 줄인다.
@@ -252,5 +252,93 @@
       }
     };
   }
-  window.GPM = { M: M, kit: kit, excavator: excavator, forklift: forklift, pallet: pallet, crate: crate, craneBase: craneBase, craneTop: craneTop };
+  // 버킷 핀을 (앞으로 r, 높이 y) 자리에 두고 버킷을 tot 각도로 기울인다 (굴착기 안쪽 치수)
+  function reach(rig, r, y, tot) {
+    var x = r - 0.9, h = y - 1.9, d = Math.min(5.9, Math.max(1.5, Math.hypot(x, h))), a = Math.atan2(h, x) + Math.acos((12.96 + d * d - 5.76) / (7.2 * d)), b = -(Math.PI - Math.acos((12.96 + 5.76 - d * d) / 17.28));
+    rig.boom.rotation.z = a; rig.arm.rotation.z = b; rig.bucket.rotation.z = tot - a - b; rig.upd();
+  }
+
+  // ---------- 콘크리트 펌프카 ----------
+  // truck: 차(앞 -x, 붐이 도는 자리가 x=0), pose(붐 마디 네 점, 각도 셋(도), 호스 점들)
+  function hoseTube(parent, r, m) {
+    var N = 28, K = 10, P = new Float32Array((N + 1) * (K + 1) * 3), Q = new Float32Array(P.length), ix = [], i, j, g = new T.BufferGeometry();
+    for (i = 0; i < N; i++) for (j = 0; j < K; j++) { var a = i * (K + 1) + j, b = a + K + 1; ix.push(a, a + 1, b, b, a + 1, b + 1); }
+    g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(Q, 3)); g.setIndex(ix); var o = new T.Mesh(g, m); o.frustumCulled = false; parent.add(o);
+    var Z = new T.Vector3(0, 0, 1), t = new T.Vector3(), n = new T.Vector3(), b2 = new T.Vector3(), p = new T.Vector3();
+    return function (pts) {
+      var c = new T.CatmullRomCurve3(pts, false, 'centripetal'), k = 0;
+      for (i = 0; i <= N; i++) { c.getPoint(i / N, p); c.getTangent(i / N, t); n.crossVectors(Z, t).normalize(); b2.crossVectors(t, n); for (j = 0; j <= K; j++) { var w = j / K * Math.PI * 2, u = Math.cos(w), v = Math.sin(w), q = i % 7 === 0 ? 1.18 : 1; Q[k] = n.x * u + b2.x * v; Q[k + 1] = n.y * u + b2.y * v; Q[k + 2] = n.z * u + b2.z * v; P[k] = p.x + Q[k] * r * q; P[k + 1] = p.y + Q[k + 1] * r * q; P[k + 2] = p.z + Q[k + 2] * r * q; k += 3; } }
+      g.attributes.position.needsUpdate = g.attributes.normal.needsUpdate = true; g.computeBoundingBox();
+    };
+  }
+  function pumpCar(parent, LS) {
+    var D = Math.PI / 180, truck = grp(parent), k = kit(truck), i, W = std(0xE9ECEF, 0.42, 0.12), pad = -5.5;
+    [-7.55, -6.45].forEach(function (x) { [-1, 1].forEach(function (s) { wheel(k, 0.5, 0.34, x, 0.5, s * 1.05, M.lite); }); k.cyl(0.08, 2, M.dark, x, 0.5, 0, 'z'); });
+    [-2.75, -1.6].forEach(function (x) { [-1, 1].forEach(function (s) { wheel(k, 0.5, 0.56, x, 0.5, s * 0.96, M.lite); }); k.cyl(0.11, 1.9, M.dark, x, 0.5, 0, 'z'); });
+    [-0.42, 0.42].forEach(function (z) { k.box(9.1, 0.26, 0.1, M.dark, -4.0, 0.92, z); });
+    k.rb(6.3, 0.16, 2.4, 0.04, M.yel, -3.1, 1.2, 0); k.box(6.1, 0.02, 2.2, M.dark, -3.1, 1.29, 0);
+    // 운전실
+    k.prof([[-8.72, 0.5], [-8.8, 0.95], [-8.78, 1.72], [-6.86, 1.72], [-6.86, 1.1], [-7.02, 1.1], [-8.08, 1.1], [-8.12, 0.5]], 2.36, W, 0, 0.05);
+    k.prof([[-8.52, 2.62], [-6.9, 2.62], [-6.94, 2.86], [-7.3, 2.94], [-8.2, 2.84]], 2.3, W, 0, 0.05); k.prof([[-8.75, 1.72], [-6.92, 1.72], [-6.92, 2.62], [-8.48, 2.62]], 2.2, M.glass, 0); k.box(0.07, 0.94, 2.24, W, -6.93, 2.18, 0);
+    [-1, 1].forEach(function (s) {
+      k.rod([-8.73, 1.7, s * 1.1], [-8.47, 2.65, s * 1.1], 0.045, W, 1); k.rod([-7.62, 1.7, s * 1.11], [-7.62, 2.65, s * 1.11], 0.05, W, 1); k.box(0.62, 0.9, 0.04, W, -7.27, 2.18, s * 1.1); k.box(0.02, 0.5, 0.012, M.dark, -7.62, 1.45, s * 1.19); k.box(0.16, 0.04, 0.02, M.dark, -7.76, 1.56, s * 1.19);
+      k.rb(0.06, 0.22, 0.46, 0.03, M.lamp, -8.8, 0.86, s * 0.88); k.box(0.05, 0.1, 0.12, M.amb, -8.78, 1.06, s * 1.08); k.rod([-8.55, 2.52, s * 1.12], [-8.86, 2.5, s * 1.36], 0.018, M.dark); k.rb(0.08, 0.5, 0.22, 0.03, M.dark, -8.88, 2.24, s * 1.38);
+      k.rb(0.5, 0.14, 0.5, 0.04, M.seat, -7.45, 1.82, s * 0.6); k.rb(0.14, 0.72, 0.48, 0.04, M.seat, -7.18, 2.16, s * 0.6); k.rod([-8.72, 1.78, s * 0.6], [-8.56, 2.3, s * 0.18], 0.012, M.dark); k.box(0.5, 0.05, 0.3, M.dark, -8.35, 0.5, s * 1.02);
+    });
+    k.tor(0.2, 0.02, M.seat, -8.02, 2.0, 0.6, 0, Math.PI / 2, 0); k.rb(0.16, 0.28, 2.4, 0.05, M.dark, -8.78, 0.52, 0); k.box(0.03, 0.34, 1.5, M.dark, -8.8, 1.36, 0); for (i = 0; i < 4; i++) k.box(0.02, 0.025, 1.4, M.lite, -8.825, 1.24 + i * 0.08, 0); [-0.8, 0.8].forEach(function (z) { k.cyl(0.07, 0.12, M.amb, -7.3, 3.0, z, 'y', 12); });
+    // 물탱크, 압송 실린더, 공구함, 발판
+    k.rb(1.1, 0.9, 1.9, 0.14, W, -5.55, 1.78, 0); k.cyl(0.13, 0.05, M.dark, -5.55, 2.26, 0.4, 'y', 16); k.box(0.02, 0.5, 0.08, M.glass, -4.985, 1.78, 0.6);
+    [-0.26, 0.26].forEach(function (z) { k.cyl(0.17, 3.3, M.grey, -2.9, 1.52, z, 'x', 20); k.cyl(0.11, 0.9, M.steel, -4.55, 1.52, z, 'x', 16); for (i = 0; i < 5; i++) k.cyl(0.2, 0.06, M.dark, -4.4 + i * 0.75, 1.52, z, 'x', 20); });
+    k.rb(0.46, 0.5, 0.9, 0.05, M.yel, -1.0, 1.56, 0);
+    [-1, 1].forEach(function (s) {
+      k.rb(1.35, 0.56, 0.36, 0.05, W, -4.25, 0.84, s * 1.0); k.box(0.02, 0.48, 0.01, M.dark, -4.25, 0.84, s * 1.185); [-4.55, -3.95].forEach(function (x) { k.box(0.14, 0.04, 0.02, M.dark, x, 0.9, s * 1.19); });
+      k.box(6.1, 0.06, 0.012, M.red, -3.1, 1.2, s * 1.206); var p = [], a; for (i = 0; i <= 12; i++) { a = i / 12 * Math.PI; p.push([-2.175 + Math.cos(a) * 1.22, 0.62 + Math.sin(a) * 0.5]); } for (i = 12; i >= 0; i--) { a = i / 12 * Math.PI; p.push([-2.175 + Math.cos(a) * 1.18, 0.62 + Math.sin(a) * 0.46]); } k.prof(p, 0.62, M.dark, s * 0.96);
+      k.line([[-4.9, 1.3, s * 1.12], [-4.9, 2.15, s * 1.12], [-1.3, 2.15, s * 1.12], [-1.3, 1.3, s * 1.12]], 0.02, M.yel); [-3.7, -2.5].forEach(function (x) { k.rod([x, 1.3, s * 1.12], [x, 2.15, s * 1.12], 0.018, M.yel); }); k.rod([-4.9, 1.74, s * 1.12], [-1.3, 1.74, s * 1.12], 0.015, M.yel);
+    });
+    // 뒤쪽 호퍼 (콘크리트를 받는 통)
+    k.prof([[0.72, 0.66], [1.36, 0.66], [1.72, 1.5], [1.72, 1.62], [0.66, 1.62], [0.66, 0.9]], 1.6, M.yel, 0, 0.03); k.box(0.98, 0.03, 1.5, M.dark, 1.18, 1.635, 0); for (i = 0; i < 9; i++) k.box(0.98, 0.05, 0.025, M.lite, 1.18, 1.65, -0.68 + i * 0.17); [0.72, 1.18, 1.64].forEach(function (x) { k.box(0.03, 0.05, 1.5, M.lite, x, 1.65, 0); });
+    k.box(0.03, 0.3, 1.66, M.rub, 1.74, 1.74, 0, 0, 0, -0.3); [-0.5, 0.5].forEach(function (z) { k.box(0.04, 0.12, 0.26, M.red, 1.52, 0.92, z * 1.3, 0, 0, -0.4); }); k.cyl(0.16, 0.12, M.dark, 1.08, 1.05, 0.86, 'z', 16); k.box(0.02, 0.18, 1.5, M.str, 1.58, 1.14, 0, 0, 0, -0.4);
+    // 붐 기둥
+    k.rb(1.5, 0.86, 1.5, 0.08, M.yel, 0, 1.2, 0); k.cyl(0.62, 0.66, M.yel, 0, 1.95, 0, 'y', 30, 0.55); k.cyl(0.72, 0.14, M.dark, 0, 2.32, 0, 'y', 36); k.cyl(0.66, 0.1, M.lite, 0, 2.44, 0, 'y', 36); for (i = 0; i < 18; i++) k.cyl(0.03, 0.05, M.steel, Math.cos(i * 0.349) * 0.6, 2.5, Math.sin(i * 0.349) * 0.6, 'y', 6);
+    k.cyl(0.56, 0.2, M.yel, 0, 2.58, 0, 'y', 30); [-0.34, 0.34].forEach(function (z) { k.prof([[-0.5, 2.62], [0.95, 2.62], [0.95, 2.82], [0.4, 3.1], [0.26, 3.52], [0.1, 3.66], [-0.14, 3.66], [-0.3, 3.5]], 0.09, M.yel, z, 0.015); }); k.cyl(0.13, 0.94, M.dark, 0, 3.4, 0, 'z', 20); k.cyl(0.1, 0.8, M.dark, 0.72, 2.78, 0, 'z', 16);
+    k.line([[1.0, 1.3, -0.5], [0.62, 1.75, -0.66], [0.3, 2.2, -0.72], [0.1, 3.0, -0.66], [0, 3.4, -0.5]], 0.075, M.lite); k.cyl(0.1, 0.06, M.dark, 0.2, 2.6, -0.69, 'y', 14);
+    // 아웃트리거: 옆으로 나온 보 끝에서 기둥이 내려와 나무 받침 위에 선다
+    [pad, 0].forEach(function (x) {
+      k.rb(0.56, 0.42, 2.3, 0.04, M.yel, x, 1.0, 0); [-1, 1].forEach(function (s) {
+        k.box(0.34, 0.28, 2.0, M.grey, x, 1.0, s * 2.0); k.box(0.35, 0.07, 0.34, M.str, x, 0.89, s * 2.66); k.cyl(0.14, 0.8, M.yel, x, 1.02, s * 3.0, 'y', 18); k.cyl(0.085, 0.5, M.steel, x, 0.4, s * 3.0, 'y', 14); k.cyl(0.21, 0.06, M.dark, x, 0.17, s * 3.0, 'y', 20); k.cyl(0.16, 0.04, M.dark, x, 1.44, s * 3.0, 'y', 18);
+        for (i = 0; i < 3; i++) k.box(0.215, 0.13, 0.7, i % 2 ? M.wood : M.wood2, x - 0.235 + i * 0.235, 0.07, s * 3.0);
+      });
+    });
+    k.done();
+    // 붐 세 마디. 접으면 겹치지 않게 가운데 마디가 옆으로 비켜 있다
+    var sg = [], Zs = [0, 0.43, 0.02], pz = [-0.3, 0.68, -0.22], HB = [[0.3, 0.23], [0.22, 0.17], [0.17, 0.1]], WB = [0.42, 0.34, 0.27], rams = [];
+    LS.forEach(function (L, n) {
+      var g = grp(parent), z = Zs[n], h0 = HB[n][0], h1 = HB[n][1], w = WB[n], q = pz[n], s = q < 0 ? -1 : 1; k = kit(g);
+      k.prof([[-0.1, -0.16], [0.14, -h0 * 0.9], [1.1, -h0], [L - 0.5, -h1], [L - 0.06, -h1 * 0.8], [L + 0.1, 0], [L - 0.06, h1 * 0.8], [L - 0.5, h1], [1.1, h0], [0.14, h0 * 0.9], [-0.1, 0.16]], w, M.yel, z, 0.025);
+      [[0.5, h0], [L - 0.62, h1]].forEach(function (e) { k.box(0.5, e[1] * 2 + 0.05, w + 0.03, M.yel2, e[0], 0, z); });
+      for (i = 1; i < 4; i++) k.box(0.05, 0.04, w + 0.02, M.yel2, L * i / 4, h0 + (h1 - h0) * i / 4 + 0.005, z);
+      if (n < 2) { var za = Math.min(z - w / 2, Zs[n + 1] - WB[n + 1] / 2) - 0.05, zb = Math.max(z + w / 2, Zs[n + 1] + WB[n + 1] / 2) + 0.05; k.cyl(0.21 - n * 0.03, zb - za - 0.06, M.yel2, L, 0, (za + zb) / 2, 'z', 24); k.cyl(0.1, zb - za + 0.04, M.dark, L, 0, (za + zb) / 2, 'z', 18); }
+      // 압송관과 이음쇠
+      k.cyl(0.062, L, M.lite, L / 2, 0, q, 'x', 14); for (i = 0; i <= 4; i++) k.cyl(0.085, 0.07, M.dark, 0.35 + (L - 0.7) * i / 4, 0, q, 'x', 14); for (i = 0; i < 4; i++) k.box(0.07, 0.07, Math.abs(q - z) - w / 2 + 0.05, M.dark, 0.9 + (L - 1.8) * i / 3, -0.02, (q + z + s * w / 2) / 2);
+      if (n) { var q0 = pz[n - 1]; k.cyl(0.062, Math.abs(q - q0), M.lite, 0, 0, (q + q0) / 2, 'z', 14); [q, q0].forEach(function (v) { k.put(new T.SphereGeometry(0.075, 12, 10), M.lite, 0, 0, v); }); } else k.put(new T.SphereGeometry(0.075, 12, 10), M.lite, 0, 0, q);
+      if (n === 2) { k.cyl(0.062, 0.26, M.lite, L, 0, (q + 0.02) / 2, 'z', 14); k.put(new T.SphereGeometry(0.085, 12, 10), M.lite, L, 0, 0.02); k.put(new T.SphereGeometry(0.075, 12, 10), M.lite, L, 0, q); k.box(0.1, 0.1, 0.1, M.red, L - 0.5, h1 + 0.06, z); }
+      if (n === 0) k.cyl(0.08, w + 0.14, M.dark, 2.3, -h0 + 0.02, 0, 'z', 14);
+      k.done(); sg.push(g);
+    });
+    rams.push(ram(parent, truck, [0.72, 2.78, 0], sg[0], [2.3, -0.3, 0], 0.13, 1.75));
+    // 마디 사이 굽힘 장치: 실린더 → 꺾쇠 → 다음 마디
+    [0, 1].forEach(function (n) {
+      var A = sg[n], L = LS[n], z = Zs[n], lk = grp(A), bars = [], j, a = new T.Vector3(), b = new T.Vector3(), up = n ? -1 : 1, h = HB[n][1], e = [z + WB[n] / 2 + 0.03, z - WB[n] / 2 - 0.03];
+      for (j = 0; j < 4; j++) { var q = new T.Mesh(new T.BoxGeometry(0.11, 1, 0.035), M.dark); A.add(q); bars.push(q); } k = kit(lk); k.cyl(0.055, WB[n] + 0.14, M.lite, 0, 0, z, 'z', 12); k.done(); kit(A).box(0.34, 0.16, 0.12, M.yel2, L - 3.5, up * (h + 0.1), z).done();
+      var R = ram(A, A, [L - 3.45, up * (h + 0.16), z], lk, [0, 0, z], 0.085 - n * 0.015, 1.95);
+      rams.push(function (ang) {
+        var r = ang[n + 1] - ang[n], c = Math.cos(r * D / 2), s = Math.sin(r * D / 2), m = 0.6 * c, t = Math.sqrt(Math.max(0.01, 0.42 - 0.36 * c * c)), px = L - 0.6 + m * c, py = m * s, nx = -s * t, ny = c * t; if (n) { nx = -nx; ny = -ny; if (r < -180) { /* 접힌 쪽도 같은 방향 */ } }
+        lk.position.set(px + nx, py + ny, 0); lk.updateMatrixWorld(true);
+        e.forEach(function (w, i2) { lay(bars[i2], a.set(L - 0.6, 0, w), b.set(px + nx, py + ny, w)); lay(bars[i2 + 2], a.set(L + 0.6 * Math.cos(r * D), 0.6 * Math.sin(r * D), w), b.set(px + nx, py + ny, w)); }); R();
+      });
+    });
+    var tube = hoseTube(parent, 0.085, M.rub);
+    return { truck: truck, pose: function (x0, pts, ang, hose) { truck.position.x = x0; truck.updateMatrixWorld(true); sg.forEach(function (g, n) { g.position.copy(pts[n]); g.rotation.z = ang[n] * D; g.updateMatrixWorld(true); }); rams.forEach(function (f) { f(ang); }); tube(hose); } };
+  }
+  window.GPM = { M: M, kit: kit, excavator: excavator, forklift: forklift, pallet: pallet, crate: crate, craneBase: craneBase, craneTop: craneTop, reach: reach, pumpCar: pumpCar };
 })();
