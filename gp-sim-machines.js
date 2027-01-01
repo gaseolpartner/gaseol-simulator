@@ -1,4 +1,4 @@
-/* 가설파트너 3D 장비 모양 — 굴착기, 지게차, 이동식 크레인, 콘크리트 펌프카
+/* 가설파트너 3D 장비 모양 — 굴착기, 지게차, 이동식 크레인, 콘크리트 펌프카, 타워크레인, 고소작업대
  * 시뮬레이터의 계산과 움직임은 그대로 두고, 상자로 그리던 장비만 실제 모양에 가깝게 그린다.
  * 앞쪽은 +x(크레인 윗몸은 -x), 위쪽은 +y. 특정 회사 제품을 본뜬 것이 아니다.
  * 같은 재료의 부품은 한 덩어리로 합쳐서 그리기 부담을 줄인다.
@@ -340,5 +340,160 @@
     var tube = hoseTube(parent, 0.085, M.rub);
     return { truck: truck, pose: function (x0, pts, ang, hose) { truck.position.x = x0; truck.updateMatrixWorld(true); sg.forEach(function (g, n) { g.position.copy(pts[n]); g.rotation.z = ang[n] * D; g.updateMatrixWorld(true); }); rams.forEach(function (f) { f(ang); }); tube(hose); } };
   }
-  window.GPM = { M: M, kit: kit, excavator: excavator, forklift: forklift, pallet: pallet, crate: crate, craneBase: craneBase, craneTop: craneTop, reach: reach, pumpCar: pumpCar };
+  // ---------- 타워크레인 ----------
+  // 마스트 한 칸 (높이 3m, 폭 1.8m). y0가 아래쪽
+  function mast(k, y0, c, land) {
+    var q = 0.82, i, f, F = [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]];
+    [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(function (p) {
+      k.box(0.17, 2.98, 0.17, c, p[0] * q, y0 + 1.5, p[1] * q); [0.05, 2.95].forEach(function (y) { k.box(0.27, 0.09, 0.27, c, p[0] * q, y0 + y, p[1] * q); });
+      [[0.1, 0.1], [-0.1, 0.1], [0.1, -0.1], [-0.1, -0.1]].forEach(function (b) { k.cyl(0.022, 0.24, M.steel, p[0] * q + b[0], y0, p[1] * q + b[1], 'y', 6); });
+    });
+    for (f = 0; f < 4; f++) {
+      var e = F[f], a = [e[0] * q, e[1] * q], b = [e[2] * q, e[3] * q]; if (f % 2) { var t = a; a = b; b = t; }
+      [0.12, 1.5, 2.88].forEach(function (y) { k.rod([a[0], y0 + y, a[1]], [b[0], y0 + y, b[1]], 0.04, c, 1); });
+      k.rod([a[0], y0 + 0.16, a[1]], [b[0], y0 + 1.46, b[1]], 0.036, c, 1); k.rod([b[0], y0 + 1.54, b[1]], [a[0], y0 + 2.84, a[1]], 0.036, c, 1);
+      [[a, 0.2], [b, 1.5], [a, 2.8]].forEach(function (g) { var x = g[0][0] * 0.9, z = g[0][1] * 0.9; if (f % 2) k.box(0.02, 0.26, 0.24, c, g[0][0], y0 + g[1], z); else k.box(0.24, 0.26, 0.02, c, x, y0 + g[1], g[0][1]); });
+    }
+    // 안쪽 사다리와 등받이 울
+    [-0.2, 0.2].forEach(function (z) { k.rod([-0.55, y0, z], [-0.55, y0 + 3, z], 0.022, M.lite); }); for (i = 0; i < 10; i++) k.rod([-0.55, y0 + 0.15 + i * 0.3, -0.2], [-0.55, y0 + 0.15 + i * 0.3, 0.2], 0.014, M.lite);
+    for (i = 0; i < 3; i++) k.tor(0.34, 0.014, M.lite, -0.47, y0 + 0.5 + i, 0, Math.PI / 2, 0, -Math.PI * 0.62, Math.PI * 1.24);
+    if (land) { k.box(0.95, 0.04, 1.5, M.dark, 0.28, y0 + 0.14, 0); k.box(0.4, 0.04, 0.45, M.dark, -0.4, y0 + 0.14, 0.52); k.box(0.4, 0.04, 0.45, M.dark, -0.4, y0 + 0.14, -0.52); }
+  }
+  function rail(k, ps, y, h, m, mid) { // 난간: ps를 잇는 기둥과 가로대
+    ps.forEach(function (p) { k.rod([p[0], y, p[1]], [p[0], y + h, p[1]], 0.022, m); });
+    for (var i = 1; i < ps.length; i++) [h, h * 0.55].concat(mid || []).forEach(function (v) { k.rod([ps[i - 1][0], y + v, ps[i - 1][1]], [ps[i][0], y + v, ps[i][1]], 0.018, m); });
+  }
+  function signTex() {
+    var c = document.createElement('canvas'), x; c.width = 512; c.height = 128; x = c.getContext('2d'); x.fillStyle = '#F4F5F2'; x.fillRect(0, 0, 512, 128); x.fillStyle = '#0E7A43'; x.fillRect(38, 46, 76, 28); x.fillRect(62, 22, 28, 76);
+    x.font = '800 82px Pretendard,"Malgun Gothic",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('안전제일', 312, 66); var t = new T.CanvasTexture(c); t.anisotropy = 8; return t;
+  }
+  function sockTex() { var c = document.createElement('canvas'), x, i; c.width = 8; c.height = 80; x = c.getContext('2d'); for (i = 0; i < 5; i++) { x.fillStyle = i % 2 ? '#F4F1EA' : '#F2641A'; x.fillRect(0, i * 16, 8, 16); } return new T.CanvasTexture(c); }
+  function tower(scene, o) {
+    var Y = M.yel, MH = o.MH, JL = o.JL, CJ = o.CJ, RED = std(0xC8402F, 0.5, 0.15), W = std(0xE6E8E6, 0.45, 0.1), C = std(0x9A9E9F, 0.95, 0), k, i, s;
+    // 기초와 마스트
+    k = kit(grp(scene)); k.rb(5, 1, 5, 0.05, C, 0, 0.5, 0); k.box(2.5, 0.08, 2.5, M.grey, 0, 1.03, 0);
+    [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(function (p) { k.box(0.22, 2, 0.22, Y, p[0] * 0.82, 2, p[1] * 0.82); k.box(0.56, 0.06, 0.56, M.dark, p[0] * 0.82, 1.1, p[1] * 0.82); [[0.2, 0.2], [-0.2, 0.2], [0.2, -0.2], [-0.2, -0.2]].forEach(function (b) { k.cyl(0.025, 0.16, M.steel, p[0] * 0.82 + b[0], 1.18, p[1] * 0.82 + b[1], 'y', 6); }); });
+    for (i = 0; i < 4; i++) { var ca = Math.cos(i * Math.PI / 2), sa = Math.sin(i * Math.PI / 2), pt = function (x, y) { return [x * ca - 0.82 * sa, y, x * sa + 0.82 * ca]; }; k.rod(pt(-0.82, 1.3), pt(0.82, 2.85), 0.045, Y, 1); k.rod(pt(0.82, 1.3), pt(-0.82, 2.85), 0.045, Y, 1); k.rod(pt(-0.82, 2.9), pt(0.82, 2.9), 0.045, Y, 1); }
+    k.rb(0.7, 1.3, 0.45, 0.03, M.lite, -1.9, 1.68, 1.3); k.box(0.02, 1.1, 0.01, M.dark, -1.9, 1.68, 1.53); k.box(0.16, 0.16, 0.02, M.str, -2.05, 2.0, 1.53); k.line([[-1.6, 1.2, 1.3], [-1.05, 1.15, 0.6], [-0.7, 1.5, 0.45], [-0.7, MH - 3, 0.45]], 0.025, M.rub);
+    rail(k, [[-2.4, -2.4], [0, -2.4], [2.4, -2.4], [2.4, 0], [2.4, 2.4], [0.5, 2.4]], 1, 1.1, Y); rail(k, [[-0.6, 2.4], [-2.4, 2.4], [-2.4, 0], [-2.4, -2.4]], 1, 1.1, Y);
+    for (i = 0; 3 + i * 3 < MH - 3.1; i++) mast(k, 3 + i * 3, Y, i % 2 === 1); k.done();
+    // 윗부분: 마지막 칸, 선회 장치, 운전실
+    var top = grp(scene, 0, MH - 3, 0); k = kit(top); mast(k, 0, Y, 1);
+    k.rb(2.3, 0.26, 2.3, 0.04, Y, 0, 3.12, 0); k.cyl(1.02, 0.1, M.dark, 0, 3.3, 0, 'y', 40); k.cyl(0.96, 0.08, M.steel, 0, 3.38, 0, 'y', 40); for (i = 0; i < 28; i++) k.cyl(0.022, 0.05, M.steel, Math.cos(i * 0.2244) * 0.99, 3.37, Math.sin(i * 0.2244) * 0.99, 'y', 6);
+    k.rb(2.4, 0.22, 2.0, 0.04, Y, 0, 3.53, 0); [[-0.75, 1.0], [-0.75, -1.0]].forEach(function (p) { k.cyl(0.15, 0.55, M.grey, p[0], 3.92, p[1] * 0.72, 'y', 16); k.cyl(0.11, 0.16, M.dark, p[0], 4.26, p[1] * 0.72, 'y', 16); });
+    // 선회부 둘레 발판 (운전실 쪽은 비움)
+    k.box(0.75, 0.05, 3.2, M.dark, -1.55, 2.98, 0); k.box(3.1, 0.05, 0.6, M.dark, 0.35, 2.98, -1.3); k.box(1.9, 0.05, 0.45, M.dark, -0.25, 2.98, 1.38); rail(k, [[0.7, 1.6], [-0.6, 1.6], [-1.92, 1.6], [-1.92, 0], [-1.92, -1.6], [-0.2, -1.6], [1.9, -1.6], [1.9, -1.0]], 3.0, 1.05, Y);
+    (function () { // 운전실: 앞(+x)과 옆이 유리
+      var x = 2.42, y = 2.42, z = 1.5, w = 1.4, g = [[-0.02, -0.96], [0.5, -0.96], [0.86, -0.42], [0.86, 0.86], [-0.02, 0.96]], e = function (p, zz) { return [x + p[0], y + p[1], z + zz]; };
+      k.prof([[x - 0.85, y - 1], [x - 0.02, y - 1], [x - 0.02, y + 0.98], [x - 0.85, y + 0.98]], w, W, z, 0.03); k.prof(g.map(function (p) { return [x + p[0], y + p[1]]; }), w - 0.06, M.glass, z);
+      [-w / 2 + 0.03, w / 2 - 0.03].forEach(function (zz) { for (var n = 1; n < 5; n++) k.rod(e(g[n - 1], zz), e(g[n], zz), 0.03, W, 1); k.rod(e([0.86, 0.1], zz), e([0, 0.1], zz), 0.018, W, 1); });
+      [1, 2, 3].forEach(function (n) { k.rod(e(g[n], -w / 2 + 0.03), e(g[n], w / 2 - 0.03), 0.03, W, 1); }); k.rb(1.9, 0.09, w + 0.16, 0.03, M.dark, x + 0.03, y + 1.02, z); k.rb(0.6, 0.3, 0.7, 0.04, M.lite, x - 0.45, y + 1.22, z); k.box(0.5, 0.06, w - 0.1, M.dark, x + 0.25, y - 0.97, z);
+      k.rb(0.5, 0.14, 0.5, 0.04, M.seat, x + 0.1, y - 0.42, z); k.rb(0.14, 0.72, 0.48, 0.04, M.seat, x - 0.12, y - 0.04, z); [-0.34, 0.34].forEach(function (d) { k.rb(0.5, 0.2, 0.16, 0.03, M.dark, x + 0.24, y - 0.34, z + d); k.rod([x + 0.4, y - 0.24, z + d], [x + 0.44, y - 0.06, z + d], 0.014, M.dark); });
+      k.box(0.62, 1.6, 0.012, M.grey, x - 0.44, y - 0.08, z + w / 2 + 0.002); k.box(0.56, 0.6, 0.016, M.glass, x - 0.44, y + 0.35, z + w / 2 + 0.006); k.rod([x - 0.2, y - 0.2, z + w / 2 + 0.03], [x - 0.2, y, z + w / 2 + 0.03], 0.012, M.dark);
+      [0.9, -0.1].forEach(function (d) { k.rod([1.0, 3.5, z - 0.6 + d * 0.3], [x - 0.5, y + 1.02, z + d * 0.4], 0.05, Y, 1); }); k.box(1.0, 0.05, 0.5, M.dark, x - 0.4, y - 1.02, z + w / 2 + 0.25); rail(k, [[x - 0.9, z + w / 2 + 0.48], [x + 0.1, z + w / 2 + 0.48]], y - 1, 1.0, Y); k.rod([1.0, 3.45, 1.0], [x - 0.7, 3.45, z], 0.06, Y, 1);
+    })(); k.done();
+    // 꼭대기 기둥 (지브를 당겨 주는 바가 걸리는 곳)
+    var jib = grp(top, 0, 3.6, 0), AH = 5.5; k = kit(jib);
+    function leg(sx, sz, y) { var t = y / AH; return [sx * (0.78 - 0.62 * t), y, sz * (0.78 - 0.62 * t)]; }
+    [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(function (p) { k.rod(leg(p[0], p[1], 0.02), leg(p[0], p[1], AH), 0.065, Y, 1); });
+    for (i = 0; i < 4; i++) { var ya = 0.1 + i * 1.32, yb = ya + 1.32; [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]].forEach(function (f, n) { k.rod(leg(f[0], f[1], ya), leg(f[2], f[3], ya), 0.032, Y, 1); var q = (i + n) % 2; k.rod(leg(f[q ? 0 : 2], f[q ? 1 : 3], ya), leg(f[q ? 2 : 0], f[q ? 3 : 1], yb), 0.03, Y, 1); }); }
+    k.rb(0.56, 0.3, 0.5, 0.04, Y, 0, AH + 0.05, 0); k.cyl(0.2, 0.07, M.dark, 0.2, AH + 0.02, 0.3, 'z', 20); k.rod([0, AH + 0.2, 0], [0, AH + 1.1, 0], 0.016, M.steel); k.cyl(0.07, 0.14, M.red, -0.16, AH + 0.28, 0, 'y', 12);
+    [-0.16, 0.16].forEach(function (z) { k.rod([-0.84, 0.3, z], [-0.24, AH - 0.1, z], 0.018, M.lite); }); for (i = 0; i < 17; i++) { var yy = 0.45 + i * 0.3; k.rod([-0.82 + yy * 0.113, yy, -0.16], [-0.82 + yy * 0.113, yy, 0.16], 0.012, M.lite); }
+    // 지브: 삼각 트러스. 아래 두 줄이 트롤리 길
+    var n = 24, x0 = 0.9, dx = (JL - x0) / n, B = 0.6, yB = 0.08, H = 1.36, tp = function (i) { return [x0 + (i + 0.5) * dx, i > n - 4 ? H - (i - n + 4) * 0.2 : H, 0]; };
+    [-B, B].forEach(function (z) { k.box(JL - x0, 0.13, 0.11, Y, (JL + x0) / 2, yB, z); k.box(JL - x0, 0.02, 0.16, Y, (JL + x0) / 2, yB - 0.07, z); });
+    for (i = 0; i < n; i++) {
+      var t = tp(i), xa = x0 + i * dx, xb = xa + dx; [-B, B].forEach(function (z) { k.rod([xa, yB, z], t, 0.03, Y); k.rod(t, [xb, yB, z], 0.03, Y); });
+      if (i) k.rod(tp(i - 1), t, 0.06, Y, 1); k.rod([xa, yB, -B], [xa, yB, B], 0.03, Y, 1); k.rod([xa, yB, i % 2 ? B : -B], [xb, yB, i % 2 ? -B : B], 0.022, Y);
+      if (i % 5 === 0 && i) { [-B, B].forEach(function (z) { k.box(0.3, 0.2, 0.16, M.yel2, xa, yB, z); k.cyl(0.035, 0.22, M.steel, xa - 0.08, yB, z, 'z', 8); k.cyl(0.035, 0.22, M.steel, xa + 0.08, yB, z, 'z', 8); }); k.box(0.3, 0.2, 0.18, M.yel2, xa, H, 0); }
+    }
+    k.rod([0.62, 0.7, 0], tp(0), 0.06, Y, 1); [-1, 1].forEach(function (z) { k.rod([0.72, yB, z * B], [x0, yB, z * B], 0.07, Y, 1); k.rod([0.7, 0.5, z * 0.55], tp(0), 0.035, Y); });
+    k.rb(0.3, 0.5, 1.3, 0.04, M.yel2, JL, yB + 0.1, 0); k.cyl(0.18, 0.08, M.dark, JL - 0.3, yB + 0.16, 0, 'z', 18); k.cyl(0.07, 0.14, M.red, JL, yB + 0.44, 0, 'y', 12); k.rod([x0, 1.05, 0.28], [JL - 0.4, 0.75, 0.28], 0.008, M.steel);
+    // 지브와 카운터지브를 당기는 바
+    [[10.1, 1], [21.0, 1]].forEach(function (e, q) { [-0.07, 0.07].forEach(function (z) { k.rod([0.22, AH + 0.02 + q * 0.1, z], [e[0], H + 0.1, z], 0.028, M.lite); }); for (i = 1; i < 4 + q * 2; i++) { var u = i / (4 + q * 2); k.box(0.34, 0.1, 0.2, M.dark, 0.22 + (e[0] - 0.22) * u, AH + 0.02 + q * 0.1 + (H + 0.08 - AH - q * 0.1) * u, 0, 0, 0, Math.atan2(H - AH, e[0])); } k.box(0.36, 0.22, 0.24, M.yel2, e[0], H + 0.06, 0); });
+    [-1, 1].forEach(function (z) { k.rod([-0.22, AH, z * 0.16], [-CJ + 1.3, 0.42, z * 0.74], 0.028, M.lite); k.box(0.3, 0.3, 0.1, M.yel2, -CJ + 1.3, 0.38, z * 0.74); });
+    // 카운터지브: 보 두 줄, 철망 발판, 권상 윈치, 전기함, 균형추
+    [-1, 1].forEach(function (z) { k.box(CJ - 0.7, 0.07, 0.2, Y, -(CJ + 0.7) / 2, 0.3, z * 0.74); k.box(CJ - 0.7, 0.07, 0.2, Y, -(CJ + 0.7) / 2, 0.0, z * 0.74); k.box(CJ - 0.7, 0.28, 0.05, Y, -(CJ + 0.7) / 2, 0.15, z * 0.74); });
+    for (i = 0; i < 8; i++) k.box(0.1, 0.14, 1.4, Y, -0.9 - i * 1.2, 0.12, 0); k.box(CJ - 2.9, 0.04, 1.36, M.dark, -(CJ - 1.2) / 2, 0.36, 0);
+    [-0.86, 0.86].forEach(function (z) { var ps = []; for (i = 0; i <= 6; i++) ps.push([-0.95 - i * (CJ - 1.05) / 6, z]); rail(k, ps, 0.34, 1.05, Y); }); rail(k, [[-CJ, -0.86], [-CJ, 0], [-CJ, 0.86]], 0.34, 1.05, Y);
+    k.cyl(0.34, 0.9, M.grey, -4.7, 0.86, 0, 'z', 26); for (i = 0; i < 20; i++) k.tor(0.345, 0.022, M.steel, -4.7, 0.86, -0.41 + i * 0.043); [-0.47, 0.47].forEach(function (z) { k.cyl(0.5, 0.05, M.yel2, -4.7, 0.86, z, 'z', 28); k.prof([[-5.05, 0.38], [-4.35, 0.38], [-4.55, 0.95], [-4.85, 0.95]], 0.06, M.dark, z * 1.12); });
+    k.cyl(0.24, 0.8, M.grey, -5.55, 0.72, 0.1, 'z', 20); for (i = 0; i < 7; i++) k.cyl(0.27, 0.025, M.grey, -5.55, 0.72, -0.18 + i * 0.1, 'z', 20); k.rb(0.5, 0.62, 0.22, 0.04, M.dark, -5.15, 0.76, -0.5); k.rb(1.0, 1.25, 0.62, 0.03, W, -2.35, 1.0, -0.3); [-2.6, -2.1].forEach(function (x) { k.box(0.44, 1.1, 0.012, M.lite, x, 1.0, 0.018); k.box(0.03, 0.14, 0.03, M.dark, x + 0.16, 1.0, 0.03); });
+    for (i = 0; i < 5; i++) { var xw = -CJ + 0.55 + i * 0.4; k.rb(0.36, 2.35, 1.24, 0.03, C, xw, -0.72, 0); k.box(0.1, 0.1, 1.72, M.dark, xw, 0.5, 0); [-0.4, 0.4].forEach(function (z) { k.box(0.05, 0.2, 0.05, M.steel, xw, 0.48, z); }); } k.box(2.2, 0.08, 0.04, M.dark, -CJ + 1.35, -1.5, 0.64); k.box(2.2, 0.08, 0.04, M.dark, -CJ + 1.35, -1.5, -0.64);
+    k.line([[-4.45, 1.18, 0], [0.1, AH - 0.1, 0.3], [0.4, AH - 0.12, 0.3], [x0 + 1.2, 0.72, 0.1], [o.TR, 0.3, 0.05]], 0.014, M.dark); k.done();
+    var sg = new T.Mesh(new T.BoxGeometry(3.6, 0.9, 0.04), [W, W, W, W, std(0xFFFFFF, 0.5, 0.05, { map: signTex() }), std(0xFFFFFF, 0.5, 0.05, { map: signTex() })]); sg.position.set(-3.1, 0.95, 0.91); jib.add(sg); var s2 = sg.clone(); s2.position.z = -0.91; jib.add(s2);
+    // 바람 자루
+    var sock = grp(jib, -CJ + 0.3, 2.0, 0.6), pole = grp(sock), cone = grp(sock, 0.02, 0.5, 0); k = kit(pole); k.rod([0, -1.6, 0], [0, 0.72, 0], 0.03, M.lite); k.done();
+    var sk = new T.Mesh(new T.CylinderGeometry(0.13, 0.3, 1.7, 18, 5, true), std(0xFFFFFF, 0.85, 0, { map: sockTex(), side: T.DoubleSide })); sk.rotation.z = -Math.PI / 2; sk.position.x = 0.9; cone.add(sk);
+    // 트롤리와 점검 바구니
+    var tr = grp(jib, o.TR, -0.2, 0); k = kit(tr); [-0.55, 0.55].forEach(function (x) { k.box(0.12, 0.12, 1.5, M.dark, x, 0.06, 0); [-1, 1].forEach(function (z) { k.cyl(0.11, 0.07, M.steel, x, 0.34, z * 0.72, 'z', 16); k.box(0.14, 0.42, 0.04, M.dark, x, 0.2, z * 0.77); }); }); [-0.6, 0, 0.6].forEach(function (z) { k.box(1.2, 0.1, 0.1, M.dark, 0, 0.04, z); });
+    [-0.3, 0.3].forEach(function (x) { k.cyl(0.19, 0.07, M.yel, x, -0.04, 0, 'z', 20); k.cyl(0.05, 0.2, M.steel, x, -0.04, 0, 'z', 10); }); k.box(0.9, 0.04, 0.6, M.dark, 0, -0.9, 1.15); rail(k, [[-0.45, 0.85], [0.45, 0.85], [0.45, 1.45], [-0.45, 1.45], [-0.45, 0.85]], -0.9, 1.0, Y); [-0.45, 0.45].forEach(function (x) { k.rod([x, 0.1, 0.72], [x, 0.1, 0.9], 0.03, Y, 1); }); k.done();
+    // 훅 블록
+    var hook = grp(scene); k = kit(hook); [-0.07, 0.07].forEach(function (z) { k.rb(0.66, 0.5, 0.03, 0.08, Y, 0, 1.95, z); }); [-0.17, 0.17].forEach(function (x) { k.cyl(0.16, 0.08, M.dark, x, 2.02, 0, 'z', 18); }); k.box(0.3, 0.2, 0.2, M.str, 0, 1.72, 0); k.cyl(0.05, 0.2, M.steel, 0, 1.56, 0, 'y', 12); k.tor(0.13, 0.038, M.dark, 0, 1.34, 0, 0, 0, -Math.PI * 0.85, Math.PI * 1.4); k.done();
+    var ropes = [new T.Mesh(new T.CylinderGeometry(0.022, 0.022, 1, 7), M.dark), new T.Mesh(new T.CylinderGeometry(0.022, 0.022, 1, 7), M.dark)]; ropes.forEach(function (r) { scene.add(r); });
+    // 매단 짐: 거푸집 패널 (합판 + 강재 틀)
+    var load = grp(scene), ply = std(0xC8A46B, 0.85, 0), ST = std(0x3E6C8E, 0.5, 0.15); k = kit(load); k.box(3.0, 1.98, 0.021, ply, 0, -1.0, 0.07); k.rod([-1.5, -0.01, 0], [1.5, -0.01, 0], 0.05, ST, 1); [-1.02, -1.95].forEach(function (y) { k.box(3.0, 0.09, 0.06, ST, 0, y, 0.0); });
+    for (i = 0; i < 9; i++) k.box(0.05, 1.96, 0.07, ST, -1.475 + i * 0.36875, -1.0, 0.022); [-0.5, -1.5].forEach(function (y) { [-0.05, 0.05].forEach(function (d) { k.box(3.1, 0.06, 0.05, M.lite, 0, y + d, -0.055); }); }); [-1.2, 1.2].forEach(function (x) { k.box(0.16, 0.22, 0.03, M.dark, x, 0.08, 0); k.tor(0.055, 0.016, M.steel, x, 0.16, 0, 0, Math.PI / 2, 0); [0].forEach(function () { k.rod([x, 0.18, 0], [0, 1.26, 0], 0.016, M.dark); }); }); k.done();
+    // 키 올리기 틀(승강 케이지), 유압잭, 새 마스트
+    var cage = grp(top), q = 1.34; k = kit(cage);
+    [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(function (p) { k.box(0.16, 7.5, 0.16, RED, p[0] * q, -0.75, p[1] * q); [-4.3, -3.2, 0.2].forEach(function (y) { k.box(0.24, 0.24, 0.24, M.dark, p[0] * 1.1, y, p[1] * 1.1); }); });
+    [-4.4, -3.15, 0.05, 1.5, 2.92].forEach(function (y) { [[-q, -q, q, -q], [q, q, -q, q], [-q, q, -q, -q], [q, -q, q, q]].forEach(function (e) { k.rod([e[0], y, e[1]], [e[2], y, e[3]], 0.06, RED, 1); }); });
+    [-q, q].forEach(function (z) { k.rod([-q, -3.15, z], [q, -1.55, z], 0.04, RED, 1); k.rod([q, -1.55, z], [-q, 0.05, z], 0.04, RED, 1); k.rod([-q, 0.05, z], [q, 1.5, z], 0.04, RED, 1); k.rod([q, 1.5, z], [-q, 2.92, z], 0.04, RED, 1); }); [-1, 1].forEach(function (x) { k.rod([x * q, 0.05, -q], [x * q, 1.5, q], 0.04, RED, 1); k.rod([x * q, 1.5, q], [x * q, 2.92, -q], 0.04, RED, 1); });
+    [-1, 1].forEach(function (z) { k.box(4.4, 0.05, 0.6, M.dark, -0.3 + 0.9, -3.28, z * 1.72); rail(k, [[-1.55, z * 2.0], [-0.1, z * 2.0], [1.35, z * 2.0], [2.75, z * 2.0]], -3.25, 1.05, Y); k.box(2.9, 0.14, 0.1, RED, 2.55, -3.07, z * 0.62); k.rod([q, -4.4, z * 0.62], [3.5, -3.14, z * 0.62], 0.05, RED, 1); k.rod([q, -4.4, z * q], [1.34, -3.3, z * 2.0], 0.04, RED, 1); });
+    k.box(0.6, 0.05, 4.0, M.dark, -1.7, -3.28, 0); rail(k, [[-2.0, -2.0], [-2.0, 0], [-2.0, 2.0]], -3.25, 1.05, Y); k.rb(0.45, 0.6, 0.8, 0.04, M.lite, -1.68, -2.93, 1.2); k.line([[-1.6, -2.7, 0.85], [-1.55, -2.0, 0.4], [-1.2, -1.2, 0.12]], 0.025, M.rub); k.box(0.3, 0.26, 2.6, RED, -1.13, -0.32, 0); k.done();
+    var jb = new T.Mesh(new T.CylinderGeometry(0.13, 0.13, 2.5, 18), M.yel), jr = new T.Mesh(new T.CylinderGeometry(0.075, 0.075, 1, 14), M.steel); jb.position.set(-1.12, -1.7, 0); cage.add(jb); scene.add(jr);
+    var lug = grp(scene); k = kit(lug); k.box(0.34, 0.26, 1.9, M.dark, -1.05, MH - 6.25, 0); k.done();
+    var ns = grp(scene); k = kit(ns); mast(k, 0, Y, 0); k.done();
+    var A = new T.Vector3(), D = new T.Vector3();
+    return {
+      top: top, jib: jib, trolley: tr, load: load, newSec: ns, sock: sock,
+      climb: function (c) { cage.visible = lug.visible = jr.visible = ns.visible = c; },
+      pose: function (c) { // 줄과 훅은 짐을 따라간다. 키 올리기 때는 훅을 트롤리 밑에 올려 둔다
+        top.updateMatrixWorld(true); if (c) { tr.getWorldPosition(A); hook.position.set(A.x, A.y - 4.2, A.z); hook.rotation.y = 0; } else { hook.position.copy(load.position); hook.rotation.y = load.rotation.y; } hook.updateMatrixWorld(true);
+        ropes.forEach(function (r, i) { var s = i ? 1 : -1; tr.localToWorld(A.set(s * 0.44, -0.04, 0)); hook.localToWorld(D.set(s * 0.3, 2.04, 0)); lay(r, A.clone(), D.clone()); });
+        if (c) { cage.localToWorld(A.set(-1.12, -2.9, 0)); D.set(-1.12, MH - 6.15, 0); lay(jr, A.clone(), D.clone()); }
+      },
+      site: function (b) { // 짓는 건물 맨 위층: 난간, 기둥 철근, 거푸집 자재
+        var k = kit(grp(b)), RB = std(0x8A4B33, 0.7, 0.2), y = 12.15, i, ps = []; for (i = 0; i <= 8; i++) ps.push([14.2 + i * 1.95, -4.8]); ps.push([29.8, -2.4], [29.8, 0], [29.8, 2.4]); for (i = 8; i >= 0; i--) ps.push([14.2 + i * 1.95, 4.8]); ps.push([14.2, 2.4], [14.2, 0], [14.2, -2.4], [14.2, -4.8]); rail(k, ps, y, 1.1, M.yel);
+        [[14.9, -4.2], [14.9, 4.2], [29.1, -4.2], [29.1, 4.2], [22, -4.2], [22, 4.2]].forEach(function (p) { [[-1, -1], [-1, 1], [1, -1], [1, 1], [0, 1], [0, -1], [1, 0], [-1, 0]].forEach(function (q) { k.rod([p[0] + q[0] * 0.18, y, p[1] + q[1] * 0.18], [p[0] + q[0] * 0.18, y + 1.15, p[1] + q[1] * 0.18], 0.013, RB); }); [0.25, 0.55, 0.85].forEach(function (h) { [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]].forEach(function (q) { k.rod([p[0] + q[0] * 0.2, y + h, p[1] + q[1] * 0.2], [p[0] + q[2] * 0.2, y + h, p[1] + q[3] * 0.2], 0.007, RB); }); }); });
+        for (i = 0; i < 9; i++) k.box(2.4, 0.03, 1.2, i % 3 ? M.wood : ply, 24 + (i % 2) * 0.03, y + 0.12 + i * 0.036, 2.9); [-0.9, 0.9].forEach(function (x) { k.box(0.09, 0.09, 1.2, M.wood2, 24 + x, y + 0.05, 2.9); }); for (i = 0; i < 12; i++) k.cyl(0.024, 4, M.lite, 18.4, y + 0.03 + Math.floor(i / 4) * 0.05, 2.6 + (i % 4) * 0.055, 'x', 8);
+        [4, 8].forEach(function (h) { [[14.2, -4.8, 29.8, -4.8], [14.2, 4.8, 29.8, 4.8]].forEach(function (e) { k.rod([e[0], h + 1.1, e[1]], [e[2], h + 1.1, e[3]], 0.018, M.yel); k.rod([e[0], h + 0.65, e[1]], [e[2], h + 0.65, e[3]], 0.018, M.yel); }); }); k.done();
+      }
+    };
+  }
+
+  // ---------- 시저형 고소작업대 ----------
+  // 앞쪽 +x, 작업대 바닥 높이 hp. 팔 길이는 늘 같고, 올라갈수록 X자가 좁아진다
+  function scissor(parent) {
+    var Y = M.yel, k = kit(grp(parent)), i, W = std(0xE6E8E6, 0.45, 0.1);
+    // 차체: 바퀴 자리를 비운 낮은 몸통, 양옆 배터리·유압 서랍, 홈 빠짐 방지판
+    k.prof([[-1.2, 0.27], [-1.14, 0.2], [-1.08, 0.2], [-1.04, 0.44], [-0.66, 0.44], [-0.6, 0.14], [0.6, 0.14], [0.66, 0.44], [1.04, 0.44], [1.08, 0.2], [1.14, 0.2], [1.2, 0.27], [1.2, 0.56], [-1.2, 0.56]], 0.98, M.dark, 0, 0.01);
+    [-1, 1].forEach(function (s) {
+      k.prof([[-1.19, 0.46], [-0.64, 0.46], [-0.58, 0.16], [0.58, 0.16], [0.64, 0.46], [1.19, 0.46], [1.19, 0.6], [-1.19, 0.6]], 0.07, Y, s * 0.52, 0.01); k.box(1.02, 0.25, 0.012, M.yel2, 0, 0.33, s * 0.562); k.box(0.012, 0.25, 0.016, M.dark, 0, 0.33, s * 0.564); [-0.28, 0.28].forEach(function (x) { k.box(0.13, 0.035, 0.02, M.dark, x, 0.37, s * 0.568); });
+      k.box(1.1, 0.045, 0.03, M.str, 0, 0.13, s * 0.53); [-0.85, 0.85].forEach(function (x) { wheel(k, 0.2, 0.13, x, 0.2, s * 0.5, W); }); k.box(2.3, 0.05, 0.06, M.dark, 0, 0.635, s * 0.43); [-1.14, 1.14].forEach(function (x) { k.tor(0.045, 0.012, M.steel, x, 0.34, s * 0.42, 0, x > 0 ? 0.4 : -0.4, 0); });
+    });
+    k.box(2.3, 0.02, 0.84, M.dark, 0, 0.57, 0); k.box(0.02, 0.1, 0.8, M.str, 1.205, 0.5, 0); k.box(0.02, 0.1, 0.8, M.str, -1.205, 0.5, 0); k.rb(0.1, 0.16, 0.24, 0.02, M.grey, 1.2, 0.36, -0.2); k.cyl(0.022, 0.03, M.red, 1.262, 0.39, -0.2, 'x', 12);
+    [-0.2, 0.2].forEach(function (z) { k.rod([-1.235, 0.24, z], [-1.235, 1.2, z], 0.014, Y); }); for (i = 0; i < 4; i++) k.rod([-1.235, 0.3 + i * 0.26, -0.2], [-1.235, 0.3 + i * 0.26, 0.2], 0.014, M.lite); k.done();
+    // X자 팔: 바깥 팔과 안쪽 팔이 어긋나 겹치지 않는다
+    var N = 4, LA = 2.28, y0 = 0.7, xs = -1.1, arms = [], pins = [], ag = extr(rrect(LA + 0.1, 0.115, 0.05), 0.05, 0.008);
+    [-1, 1].forEach(function (s) { for (i = 0; i < N; i++) [0, 1].forEach(function (b) { var m = new T.Mesh(ag, b ? M.yel2 : Y); m.userData.e = [i, b, s * (b ? 0.395 : 0.465)]; parent.add(m); arms.push(m); }); });
+    var pg = new T.CylinderGeometry(0.032, 0.032, 0.99, 14); pg.rotateX(Math.PI / 2); for (i = 0; i < N * 3 + 2; i++) { var p = new T.Mesh(pg, M.dark); parent.add(p); pins.push(p); }
+    var cg = new T.CylinderGeometry(0.062, 0.062, 1, 18), c2 = new T.CylinderGeometry(0.036, 0.036, 1, 14), cb = [], cr = []; [0].forEach(function () { var a = new T.Mesh(cg, M.grey), b = new T.Mesh(c2, M.steel); parent.add(a); parent.add(b); cb.push(a); cr.push(b); });
+    // 작업대
+    var d = grp(parent); k = kit(d); k.rb(2.5, 0.06, 1.15, 0.02, M.grey, 0, -0.03, 0); [-0.43, 0.43].forEach(function (z) { k.box(2.36, 0.09, 0.07, M.dark, 0, -0.1, z); }); for (i = 0; i < 24; i++) k.box(0.012, 0.006, 1.06, M.lite, -1.15 + i * 0.1, 0.003, 0); k.box(0.02, 0.012, 1.1, M.yel, 0.35, 0.006, 0);
+    [-0.56, 0.56].forEach(function (z) { k.box(2.5, 0.15, 0.022, Y, 0, 0.075, z); }); [-1.24, 1.24].forEach(function (x) { k.box(0.022, 0.15, 1.1, Y, x, 0.075, 0); });
+    [-1, 1].forEach(function (s) { [-1.2, -0.45, 0.3, 0.38, 1.2].forEach(function (x) { k.rod([x, 0, s * 0.55], [x, 1.1, s * 0.55], 0.021, Y); }); [1.1, 0.55].forEach(function (h) { k.rod([-1.2, h, s * 0.55], [1.2, h, s * 0.55], 0.021, Y); }); });
+    [1.1, 0.55].forEach(function (h) { k.rod([1.2, h, -0.55], [1.2, h, 0.55], 0.021, Y); k.rod([-1.2, h, -0.55], [-1.2, h, 0.55], 0.021, Y); }); [-0.26, 0.26].forEach(function (z) { k.rod([-1.2, 0, z], [-1.2, 1.1, z], 0.018, Y); }); k.box(0.04, 0.09, 0.05, M.dark, -1.2, 0.86, 0.26);
+    k.rb(0.2, 0.26, 0.3, 0.03, M.dark, 1.08, 1.1, -0.33, 0, 0, -0.25); k.cyl(0.014, 0.12, M.seat, 1.05, 1.27, -0.38, 'y', 10); k.put(new T.SphereGeometry(0.026, 12, 10), M.seat, 1.05, 1.34, -0.38); k.cyl(0.026, 0.03, M.red, 1.06, 1.25, -0.26, 'y', 14); k.line([[1.14, 0.98, -0.4], [1.17, 0.5, -0.5], [1.1, 0.02, -0.5]], 0.012, M.rub);
+    k.box(0.1, 0.02, 0.1, M.dark, -0.9, 0.01, -0.4); k.tor(0.04, 0.011, M.red, -0.9, 0.055, -0.4, 0, 0.6, 0); [-1, 1].forEach(function (s) { k.box(0.62, 0.2, 0.006, W, -0.72, 0.84, s * 0.578); k.box(0.5, 0.05, 0.008, M.str, -0.72, 0.785, s * 0.58); k.box(0.5, 0.035, 0.008, M.dark, -0.72, 0.88, s * 0.58); [-1.0, -0.45].forEach(function (x) { k.box(0.02, 0.2, 0.02, M.dark, x, 0.84, s * 0.566); }); });
+    k.cyl(0.05, 0.09, M.amb, 1.1, -0.19, 0.3, 'y', 14); k.done();
+    var A = new T.Vector3(), B = new T.Vector3(), C = new T.Vector3();
+    return { deck: d, pose: function (hp) {
+      d.position.set(0, hp, 0); var hs = (hp - 0.15 - y0) / N, sp = Math.sqrt(LA * LA - hs * hs), an = Math.atan2(hs, sp), xm = xs + sp / 2, n = 0;
+      arms.forEach(function (m) { var e = m.userData.e; m.position.set(xm, y0 + (e[0] + 0.5) * hs, e[2]); m.rotation.z = e[1] ? -an : an; });
+      for (var i = 0; i <= N; i++) { pins[n++].position.set(xs, y0 + i * hs, 0); pins[n++].position.set(xs + sp, y0 + i * hs, 0); if (i < N) pins[n++].position.set(xm, y0 + (i + 0.5) * hs, 0); }
+      A.set(xs + 0.14, y0 + 0.02, 0); B.set(xs + sp * 0.74, y0 + 1.74 * hs, 0); var L = A.distanceTo(B); C.copy(A).lerp(B, Math.min(0.94, 1.5 / L)); lay(cb[0], A, C); lay(cr[0], C, B);
+    } };
+  }
+
+  window.GPM = { M: M, kit: kit, excavator: excavator, forklift: forklift, pallet: pallet, crate: crate, craneBase: craneBase, craneTop: craneTop, reach: reach, pumpCar: pumpCar, tower: tower, scissor: scissor };
 })();
