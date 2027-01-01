@@ -215,7 +215,8 @@ def main():
     data = json.load(open(os.path.join(HERE, 'data.json'), encoding='utf-8'))
     # 예약 영상은 저녁 7시쯤 공개된다. 공개 전에 글이 먼저 나오면 영상 자리에 '비공개 동영상'이 보이므로, 그날 저녁 8시(한국 시간)가 지나야 그 편을 만든다.
     today = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=9 - 20)).strftime('%Y-%m-%d')
-    items = sorted([x for x in data['items'] if x.get('date', '') <= today], key=lambda x: x['n'])
+    # 같은 번호가 두 번 들어 있으면(#59) 뒤의 것 하나만 쓴다 — 목록에 두 번 나오고 '이전 이야기'가 자기 자신을 가리키는 것을 막는다.
+    items = sorted({x['n']: x for x in data['items'] if x.get('date', '') <= today}.values(), key=lambda x: x['n'])
     for i, it in enumerate(items):
         prev = items[i - 1] if i > 0 else None
         nxt = items[i + 1] if i + 1 < len(items) else None
