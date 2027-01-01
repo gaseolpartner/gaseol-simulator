@@ -128,13 +128,11 @@ h1.st-h{{font-size:28px;line-height:1.4;margin:0 0 20px;color:#1B1B1B;word-break
 <header class="gp-brandbar"><div class="gp-brandbar-inner"><a class="gp-logo" href="index.html" aria-label="가설파트너 이야기"><span class="gp-li"></span><span class="gp-lt"><b>가설파트너</b><small>GASEOL PARTNER</small></span></a><div class="gp-brand-links"><a href="index.html">이야기 목록</a><a class="gp-cta" href="''' + KAKAO + '''" target="_blank" rel="noopener">카카오톡 문의</a></div></div></header>
 '''
 
-FOOT = '''<footer class="gp-footer"><div class="gp-footer-inner"><div>회사명 : 가설파트너<span class="gp-sep">|</span>주소 : 안양시 만안구 경수대로 1166번길 10<span class="gp-sep">|</span>이메일 : <a href="mailto:fc112@naver.com">fc112@naver.com</a><span class="gp-sep">|</span>전화 : <a href="tel:01079702108">010-7970-2108</a><span class="gp-sep">|</span>사업자등록번호 : 549-20-01841</div><div class="gp-copyline">ⓒ Gaseolpartner. All rights reserved. · <a href="https://gaseolpartner.com" target="_blank" rel="noopener">gaseolpartner.com</a> · <a href="https://gaseolpartner.github.io/calculators/legal.html">이용 안내 · 저작권</a></div><div class="gp-copyline">계산·시뮬레이션 결과는 참고용입니다. 실제 시공·안전 판단은 도면과 현장 조건으로 확인하세요.</div></div></footer>
+FOOT = '''<footer class="gp-footer"><div class="gp-footer-inner"><div>회사명 : 가설파트너<span class="gp-sep">|</span>주소 : 안양시 만안구<span class="gp-sep">|</span>이메일 : <a href="mailto:fc112@naver.com">fc112@naver.com</a><span class="gp-sep">|</span>전화 : <a href="tel:01079702108">010-7970-2108</a><span class="gp-sep">|</span>사업자등록번호 : 549-20-01841</div><div class="gp-copyline">ⓒ Gaseolpartner. All rights reserved. · <a href="https://gaseolpartner.com" target="_blank" rel="noopener">gaseolpartner.com</a> · <a href="https://gaseolpartner.github.io/calculators/legal.html">이용 안내 · 저작권</a></div><div class="gp-copyline">계산·시뮬레이션 결과는 참고용입니다. 실제 시공·안전 판단은 도면과 현장 조건으로 확인하세요.</div></div></footer>
 '''
 
 VIDEO_JS = '''<script>
-document.querySelectorAll('.st-video').forEach(function(v){v.querySelector('button').addEventListener('click',function(){
-var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+v.dataset.id+'?autoplay=1&playsinline=1&rel=0';f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;f.title=v.dataset.title;v.innerHTML='';v.appendChild(f);
-try{gtag('event','story_play',{story:v.dataset.n})}catch(e){}});});
+window.addEventListener('blur',function(){setTimeout(function(){var f=document.activeElement,v=f&&f.tagName==='IFRAME'&&f.closest('.st-video');if(v&&!v.dataset.sent){v.dataset.sent=1;try{gtag('event','story_play',{story:v.dataset.n})}catch(e){}}},0)});
 document.querySelectorAll('a[href^="http"]').forEach(function(a){a.addEventListener('click',function(){try{gtag('event','story_link',{link_url:a.href,link_text:a.textContent.trim().slice(0,40)})}catch(e){}})});
 </script>
 '''
@@ -147,11 +145,17 @@ def page(item, prev, nxt):
     desc = clean(item['desc'])[:150] or t_clean
     url = BASE + '%02d.html' % n
     image = 'https://i.ytimg.com/vi/%s/hqdefault.jpg' % item['id']
-    ld = json.dumps({'@context': 'https://schema.org', '@type': 'Article', 'headline': t_clean[:110],
-                     'description': desc, 'image': image, 'mainEntityOfPage': url,
-                     'author': {'@type': 'Organization', 'name': '가설파트너'},
-                     'publisher': {'@type': 'Organization', 'name': '가설파트너', 'url': HOME}},
-                    ensure_ascii=False)
+    ld_article = {'@context': 'https://schema.org', '@type': 'Article', 'headline': t_clean[:110],
+                  'description': desc, 'image': image, 'mainEntityOfPage': url,
+                  'author': {'@type': 'Organization', 'name': '가설파트너'},
+                  'publisher': {'@type': 'Organization', 'name': '가설파트너', 'url': HOME}}
+    ld_list = [ld_article]
+    if item.get('date'):  # 구글은 영상 정보에 공개일(uploadDate)을 꼭 요구한다 — 날짜가 없는 옛 편은 영상 정보를 넣지 않는다
+        ld_list.append({'@context': 'https://schema.org', '@type': 'VideoObject', 'name': t_clean[:110],
+                        'description': desc, 'thumbnailUrl': [image],
+                        'uploadDate': item['date'],
+                        'embedUrl': 'https://www.youtube.com/embed/' + item['id']})
+    ld = json.dumps(ld_list if len(ld_list) > 1 else ld_article, ensure_ascii=False).replace('</', '<\\/')
     h = HEAD.format(title=esc(title), desc=esc(desc), url=url, ogtype='article', image=image, ld=ld)
     rel = ''.join('<a href="%s" target="_blank" rel="noopener"><b>%s →</b><small>%s</small></a>' % (u, esc(a), esc(s))
                   for a, u, s in topic_links(item))
@@ -166,7 +170,7 @@ def page(item, prev, nxt):
 <p class="st-crumb"><a href="https://gaseolpartner.com">가설파트너</a> › <a href="index.html">가설파트너 이야기</a> › #{n}</p>
 <span class="st-no">가설파트너 이야기 #{n}</span>
 <h1 class="st-h">{h1}</h1>
-<div class="st-video" data-id="{vid}" data-n="{n}" data-title="{h1a}" style="background-image:url('https://i.ytimg.com/vi/{vid}/hqdefault.jpg')"><button type="button" aria-label="영상 재생"><span>▶ 영상 보기</span></button></div>
+<div class="st-video" data-id="{vid}" data-n="{n}" style="background-image:url('https://i.ytimg.com/vi/{vid}/hqdefault.jpg')"><iframe src="https://www.youtube-nocookie.com/embed/{vid}?playsinline=1&amp;rel=0" title="{h1a}" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
 <article class="st-body">
 {body}
 <div class="st-tags">{tags}</div>
