@@ -37,20 +37,21 @@
 
   var P = {
     'tower-crane-wind': {
-      use: ['site', 'wind', 'motor', 'hyd', 'panel', 'body', 'set', 'groan', 'creak', 'clunk', 'clang'],
+      use: ['site', 'wind', 'motor', 'hyd', 'panel', 'body', 'set', 'groan', 'creak', 'clunk'],
       run: function (S, dt) {
         var c = S.job === 'climb', run = S.state === 'run', v = S.wind, mv = Math.abs(rate('pg', S.prog, dt)) > 0.02;
-        loop('wind', 0.25 + Math.pow(v / 17, 1.6) * 1.25, 0.82 + v / 17 * 0.3);
+        loop('wind', 0.12 + Math.pow(v / 17, 1.6) * 0.62, 0.82 + v / 17 * 0.3);
         loop('motor', !c && mv ? 0.75 : 0, 0.9); loop('hyd', c && mv ? 1.1 : 0, 0.85);
         if (!c && run && (up('sw', Math.abs(S.sw), 1.6))) hit('creak', 0.16, 0.8, 1.2);
         if (c && up('half', S.prog, 0.5)) hit('clunk', 0.5);
         if (became('hit', S.state, 'hit')) { hit('panel', 1); setTimeout(function () { if (on) hit('body', 0.7); }, 260); }
         if (c && up('tl', S.tilt, 0.025)) hit('groan', 0.55); if (became('tilt', S.state, 'tilt')) { hit('groan', 0.95, 0.9); hit('clunk', 0.8, 0.8); }
         if (became('okd', S.state, 'okdone')) hit(c ? 'clunk' : 'set', 0.8);
+        if (became('st', S.state, 'stopped')) hit(c ? 'clunk' : 'set', 0.7);
       }
     },
     'aerial-lift': {
-      use: ['site', 'wind', 'motor', 'beep', 'clunk', 'creak', 'groan', 'crash', 'body', 'step1', 'step2', 'step3', 'step4', 'jerk', 'rail', 'whoosh', 'tick'],
+      use: ['site', 'wind', 'motor', 'beep', 'clunk', 'creak', 'groan', 'crash', 'body', 'jerk', 'rail', 'whoosh', 'tick'],
       run: function (S, dt) {
         var run = S.state === 'run', go = run && S.mode !== 'rail';
         loop('wind', 0.1 + S.hp / 8 * 0.28, 0.9); loop('motor', go ? (S.mode === 'slope' ? 0.95 : 0.7) : 0, S.mode === 'slope' ? 1.12 : 0.86);
@@ -92,7 +93,7 @@
       }
     },
     'guardrail': {
-      use: ['site', 'wind', 'step1', 'step2', 'step3', 'step4', 'scuff', 'body', 'rail', 'tick', 'roll', 'whoosh', 'pipefall', 'creak'],
+      use: ['site', 'wind', 'step1', 'step2', 'step3', 'step4', 'scuff', 'body', 'rail', 'tick', 'roll', 'whoosh', 'pipefall'],
       run: function (S, dt) {
         var run = S.state === 'run', wk = S.mode === 'slip' ? 1.3 : S.mode === 'trip' ? 1.6 : 1.0, pv = Math.abs(rate('pz', S.pipe.z, dt));
         loop('wind', 0.12 + S.H / 20 * 0.35, 0.85); if (run && S.t < wk) steps('w', S.t, 7, 0.75);
@@ -110,7 +111,7 @@
         var p = S.st === 'pour', s0 = S.shift || 0, s = clamp(S.sagT || 0, 0, 1.2), i; loop('pour', p ? 0.95 : 0, 1);
         if (p && up('sh', s0, 0.5)) hit('creak', 0.3, 0.85);
         if (p) for (i = 4; i < 10; i++) if (up('g' + i, s, i / 10)) hit(i > 7 ? 'groan' : 'creak', 0.12 + (i - 3) * 0.08, 1.1 - i * 0.03, 0.5);
-        if (became('fl', S.st, 'fall')) { hit('slip', 0.8, 0.7); hit('groan', 0.7, 1.2); setTimeout(function () { if (on) hit('collapse', 1); }, 320); setTimeout(function () { if (on) hit('body', 0.5); }, 1150); }
+        if (became('fl', S.st, 'fall')) { hit('slip', 0.8, 0.7); hit('groan', 0.7, 1.2); setTimeout(function () { if (on) hit('collapse', 0.85); }, 320); setTimeout(function () { if (on) hit('body', 0.5); }, 1150); }
       }
     }
   };
@@ -126,7 +127,7 @@
       ctx = new AC(); out = ctx.createGain(); var c = ctx.createDynamicsCompressor(); c.threshold.value = -9; c.ratio.value = 6; c.attack.value = 0.002; c.release.value = 0.2; out.connect(c); c.connect(ctx.destination); t0 = ctx.currentTime; window.GPSound.out = c; window.GPSound.ctx = ctx;
       C.use.forEach(get);
     }
-    prev = {}; acc = {}; tick.t = 0; out.gain.cancelScheduledValues(ctx.currentTime); out.gain.setTargetAtTime(0.8, ctx.currentTime, 0.15); ctx.resume(); if (!raf) tick();
+    prev = {}; acc = {}; tick.t = 0; out.gain.cancelScheduledValues(ctx.currentTime); out.gain.setTargetAtTime(0.66, ctx.currentTime, 0.15); ctx.resume(); if (!raf) tick();
   }
   function stop() { cancelAnimationFrame(raf); raf = 0; if (ctx) { out.gain.setTargetAtTime(0, ctx.currentTime, 0.04); setTimeout(function () { if (!on) ctx.suspend(); }, 250); } }
   var b = document.createElement('button');
