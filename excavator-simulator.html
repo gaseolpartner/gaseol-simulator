@@ -228,11 +228,13 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
   function gauge(frac, color) { var g = $('hG'); g.style.width = Math.max(0, Math.min(100, frac * 100)) + '%'; g.style.background = color; }
   var TAIL = 2.3;
   var S = { mode: 'swing', fence: false, hook: 'teeth', state: 'idle', t: 0, yaw: 0, boom: 0.55, arm: -1.2, bk: -0.6, ly: 0, lv: 0, drop: false };
-  var rig, ex, up, boomG, armG, bkG, hookM, rope, pipe, man, P, sig, PS, fence, dumpPile;
+  var rig, ex, up, boomG, armG, bkG, hookM, rope, rope2, tag, pipe, man, P, sig, PS, fence, dumpPile;
   function build() {
     rig = GPM.excavator(ST.scene); ex = rig.ex; up = rig.up; boomG = rig.boom; armG = rig.arm; bkG = rig.bucket; hookM = rig.hook;
     rope = rodMesh(0.02, M.dark); ST.scene.add(rope);
     pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 2.4, 20, 1, true), mat(0x7E858C, { metalness: 0, roughness: 0.95, side: THREE.DoubleSide })); pipe.rotation.x = Math.PI / 2; ST.scene.add(pipe);
+    rope2 = rodMesh(0.02, M.dark); ST.scene.add(rope2); tag = rodMesh(0.012, M.lan); ST.scene.add(tag);                 // 두 줄걸이, 유도줄
+    [-0.75, 0.75].forEach(function (y) { var t = new THREE.Mesh(new THREE.TorusGeometry(0.465, 0.02, 8, 28), M.dark); t.rotation.x = Math.PI / 2; t.position.y = y; pipe.add(t); });
     P = person(); man = P.g; ST.scene.add(man);
     PS = person(); sig = PS.g; ST.scene.add(sig); var gv = mat(0x4CC38A, { metalness: 0 }); sig.traverse(function (o) { if (o.material === M.vest) o.material = gv; });
     fence = new THREE.Group(); ST.scene.add(fence);
@@ -249,7 +251,7 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     var sw = S.mode === 'swing';
     $('cSwing').hidden = !sw; $('cBucket').hidden = sw;
     fence.visible = sw && S.fence; sig.visible = sw ? S.fence : true; dumpPile.visible = sw;
-    hookM.visible = !sw && S.hook === 'hook'; rope.visible = pipe.visible = !sw;
+    hookM.visible = !sw && S.hook === 'hook'; rope.visible = rope2.visible = pipe.visible = !sw; tag.visible = !sw && S.hook === 'hook';
     $('tryNote').textContent = sw ? '앞 구덩이에서 흙을 떠서 뒤쪽 흙더미에 붓습니다. ' + (S.fence ? '도는 반경 밖에 고깔과 줄로 출입을 막고, 신호수가 봅니다.' : '작업자가 굴착기 바로 옆에서 거푸집 자리를 다듬고 있습니다.') :
       '흄관(약 1톤)을 매달아 옆으로 옮깁니다. ' + (S.hook === 'teeth' ? '인양용 훅이 없어 줄을 버킷 이빨에 걸었고, 작업자가 관 옆에서 손으로 잡아 줍니다.' : '인양용 훅(해지장치 있음)에 걸고, 작업자는 유도줄로 떨어져서 잡습니다.');
     if (sw) {
@@ -286,7 +288,7 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     }
     if (S.mode === 'bucket') {
       if (S.state === 'run') {
-        if (t < 1.6) S.boom = 0.25 + 0.4 * t / 1.6;
+        if (t < 1.6) S.boom = 0.57 + 0.25 * t / 1.6;
         else if (t < 4.6) { S.yaw = -0.6 * (t - 1.6) / 3; S.bk = -0.6 + (S.hook === 'teeth' ? 1.1 : 0.4) * Math.min(1, (t - 1.6) / 2.4); }
         if (S.hook === 'teeth' && t > 3.4 && !S.drop) { S.drop = true; S.lv = 0; setState('drop'); }
         if (t > 5.2 && !S.drop) setState('done');
@@ -303,20 +305,20 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
       if (S.state === 'hit') { lyingPose(P); man.position.set(-0.6, 0, 3.0); man.rotation.y = 0.6; }
       sig.position.set(-3.0, 0, 4.4); sig.rotation.y = 0.5; standPose(PS); PS.aR.rotation.x = -2.8;
     } else {
-      var tp = tipW(), hang = 2.7;
-      if (!S.drop) { S.ly = tp.y - hang; }
-      var px = S.drop ? pipe.userData.x : tp.x, pz = S.drop ? pipe.userData.z : tp.z;
-      pipe.userData.x = px; pipe.userData.z = pz;
+      var tp = tipW(), near = S.hook === 'teeth', fell = S.drop && S.ly <= 0.46;
+      if (S.state === 'idle') S.hang = tp.y - 0.45;                                              // 바닥에 놓인 관에 줄을 팽팽하게 건 상태에서 시작
+      if (!S.drop) { S.ly = tp.y - S.hang; pipe.userData.x = tp.x; pipe.userData.z = tp.z; pipe.userData.y0 = S.ly; }
+      var k = S.drop ? Math.min(1, (pipe.userData.y0 - S.ly) / Math.max(0.1, pipe.userData.y0 - 0.45)) : 0, px = pipe.userData.x + 0.35 * k, pz = pipe.userData.z, sy = Math.sin(S.yaw), cy = Math.cos(S.yaw);
       pipe.position.set(px, Math.max(0.45, S.ly), pz); pipe.rotation.set(Math.PI / 2, S.yaw, 0, 'YXZ');
-      setRod(rope, tp, S.drop ? V3(px, S.ly + 0.45, pz).lerp(tp, 0.02) : V3(px, S.ly + 0.45, pz)); rope.visible = !S.drop || S.ly > 0.6 ? true : true;
-      if (S.drop) rope.visible = false;
-      var near = S.hook === 'teeth';
-      if (S.state === 'drop' && S.ly <= 0.46) { lyingPose(P); man.position.set(px + 0.2, 0, pz + 1.3); man.rotation.y = 0.4; }
-      else { standPose(P); man.position.set(px + (near ? 0.2 : 0.4), 0, pz + (near ? 0.85 : 2.8)); man.rotation.y = Math.PI; P.aL.rotation.x = P.aR.rotation.x = near ? -1.6 : -0.9; }
+      rope.visible = rope2.visible = !S.drop;
+      if (!S.drop) { setRod(rope, tp, V3(px + 0.75 * sy, S.ly + 0.48, pz + 0.75 * cy)); setRod(rope2, tp, V3(px - 0.75 * sy, S.ly + 0.48, pz - 0.75 * cy)); }
+      if (fell) { lyingPose(P); man.position.set(px + 0.3, 0, pz + 0.1); man.rotation.y = -Math.PI / 2; }      // 다리 위로 떨어짐
+      else if (near) { standPose(P); man.position.set(pipe.userData.x + 0.82, 0, pz + 0.2); man.rotation.y = -Math.PI / 2; P.aL.rotation.x = P.aR.rotation.x = -1.4 - 0.9 * Math.max(0, Math.min(1, S.ly - 0.6)); }
+      else { standPose(P); man.position.set(px + 0.4, 0, pz + 3.2); man.rotation.y = Math.PI; P.aL.rotation.x = P.aR.rotation.x = -1.1; setRod(tag, V3(px + 1.2 * sy, S.ly, pz + 1.2 * cy), V3(px + 0.4, 1.13, pz + 2.66)); }
       sig.position.set(-2.5, 0, 3.5); sig.rotation.y = 0.6; standPose(PS); PS.aR.rotation.x = -2.8;
     }
   }
-  function reset() { S.state = 'idle'; S.t = 0; S.yaw = 0; S.boom = S.mode === 'swing' ? 0.3 : 0.25; S.arm = -1.2; S.bk = -0.6; S.drop = false; S.lv = 0; S.ly = 0; update(); }
+  function reset() { S.state = 'idle'; S.t = 0; S.yaw = 0; S.boom = S.mode === 'swing' ? 0.3 : 0.57; S.arm = S.mode === 'swing' ? -1.2 : -0.95; S.bk = -0.6; S.drop = false; S.lv = 0; S.ly = 0; update(); }
   function bind() {
     $('expIn').onchange = function () { S.mode = this.value === 'bucket' ? 'bucket' : 'swing'; frame(); reset(); };
     $('fenceIn').onchange = function () { S.fence = this.value === '1'; reset(); };

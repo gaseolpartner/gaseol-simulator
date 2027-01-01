@@ -128,8 +128,8 @@
     var oc = [[0.1, 0.03], [0.3, 0.15], [0.52, 0.18], [0.72, 0.1], [0.87, -0.07], [0.94, -0.3], [0.92, -0.6]], ic = [[0.88, -0.6], [0.895, -0.3], [0.835, -0.1], [0.7, 0.05], [0.52, 0.13], [0.31, 0.1], [0.12, -0.01]];
     k.prof(oc.concat(ic), 0.9, M.grey, 0); [-0.44, 0.44].forEach(function (z) { k.prof(oc.concat([[0.8, -0.62], [0.1, -0.24]]), 0.035, M.grey, z); k.prof([[0.94, -0.3], [0.97, -0.5], [0.92, -0.66], [0.8, -0.62], [0.84, -0.4]], 0.05, M.dark, z); });
     k.box(0.05, 0.14, 0.92, M.dark, 0.9, -0.62, 0, 0, 0, -0.12); for (i = 0; i < 5; i++) k.prof([[0.93, -0.6], [0.94, -0.7], [0.855, -0.84], [0.865, -0.66]], 0.08, M.steel, -0.38 + i * 0.19);
-    [-0.17, 0.17].forEach(function (z) { k.prof([[-0.09, -0.06], [-0.07, 0.36], [0.03, 0.42], [0.2, 0.3], [0.42, 0.17], [0.15, -0.02], [0.05, -0.08]], 0.05, M.dark, z, 0.008); }); k.cyl(0.045, 0.42, M.lite, 0, 0.34, 0, 'z'); k.cyl(0.06, 0.42, M.lite, 0, 0, 0, 'z'); k.done();
-    var tip = grp(bk, 0.88, -0.72, 0), hook = grp(bk, 0, -0.1, 0); k = kit(hook); k.box(0.16, 0.2, 0.16, M.dark, 0, -0.08, 0); k.cyl(0.04, 0.16, M.steel, 0, -0.22, 0, 'y'); k.tor(0.12, 0.032, M.steel, 0, -0.38, 0, 0, 0, -2.4, Math.PI * 1.5); k.rod([-0.1, -0.31, 0], [0.1, -0.34, 0], 0.014, M.amb); k.done(); var hookTip = grp(hook, 0, -0.42, 0);
+    [-0.17, 0.17].forEach(function (z) { k.prof([[-0.09, -0.06], [-0.07, 0.36], [0.03, 0.42], [0.2, 0.3], [0.42, 0.17], [0.15, -0.02], [0.05, -0.08]], 0.05, M.dark, z, 0.008); }); k.prof([[-0.04, 0.34], [0.0, 0.53], [0.06, 0.56], [0.12, 0.53], [0.16, 0.3]], 0.05, M.dark, 0, 0.008); k.cyl(0.045, 0.42, M.lite, 0, 0.34, 0, 'z'); k.cyl(0.06, 0.42, M.lite, 0, 0, 0, 'z'); k.done();
+    var tip = grp(bk, 0.88, -0.72, 0), hook = grp(bk, 0.06, 0.5, 0); k = kit(hook); k.tor(0.055, 0.02, M.steel, 0, -0.02, 0, 0, Math.PI / 2, 0); k.box(0.1, 0.16, 0.1, M.dark, 0, -0.14, 0); k.cyl(0.04, 0.16, M.steel, 0, -0.22, 0, 'y'); k.tor(0.12, 0.032, M.steel, 0, -0.38, 0, 0, 0, -2.4, Math.PI * 1.5); k.rod([-0.1, -0.31, 0], [0.1, -0.34, 0], 0.014, M.amb); k.done(); var hookTip = grp(hook, 0, -0.42, 0);
     [-0.24, 0.24].forEach(function (z) { hy.push(ram(up, up, [1.24, 0.28, bz + z], bm, [1.5, 0.58, z], 0.07, 1.05)); });
     hy.push(ram(bm, bm, [1.82, 0.95, 0], ar, [-0.4, 0.28, 0], 0.075, 1.35));
     // 버킷 링크: 실린더 → 링크 → 버킷
@@ -139,7 +139,7 @@
       [-0.2, 0.2].forEach(function (z, n) { lay(lv[n], a2.set(px, py, z), b2.set(lk.position.x, lk.position.y, z)); lay(lv[n + 2], a2.set(ex2, ey, z * 0.6), b2.set(lk.position.x, lk.position.y, z * 0.6)); });
     }); k = kit(lk); k.cyl(0.045, 0.46, M.lite, 0, 0, 0, 'z'); k.done();
     hy.push(ram(ar, ar, [0.24, 0.42, 0], lk, [0, 0, 0], 0.06, 1.05));
-    return { ex: ex, up: up, boom: bm, arm: ar, bucket: bk, hook: hook, tip: tip, hookTip: hookTip, upd: function () { ex.updateMatrixWorld(true); hy.forEach(function (f) { f(); }); } };
+    return { ex: ex, up: up, boom: bm, arm: ar, bucket: bk, hook: hook, tip: tip, hookTip: hookTip, upd: function () { hook.rotation.z = -(bm.rotation.z + ar.rotation.z + bk.rotation.z); ex.updateMatrixWorld(true); hy.forEach(function (f) { f(); }); } };
   }
 
   // ---------- 지게차 ----------
