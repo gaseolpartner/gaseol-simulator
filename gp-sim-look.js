@@ -1,8 +1,8 @@
 /* 가설파트너 3D 화면 분위기 — gp-sim-quality.js 바로 다음에 불러온다
  * 시뮬레이터 코드(계산·움직임·글)는 건드리지 않고, 그리기 직전에 화면만 꾸민다.
- *  1) 낮 현장 하늘과 흙바닥
- *  2) 햇빛 그림자: 물건과 사람이 바닥에 붙어 보이게
- *  3) 쇠와 콘크리트에 하늘빛이 은은하게 비치게
+ *  1) 블렌더로 그린 현장 둘레 풍경과 가설울타리
+ *  2) 흙·콘크리트·도장·강관·나무에 실제 같은 질감 (재료 색과 종류를 보고 골라 입힌다)
+ *  3) 햇빛 그림자와 하늘빛 반사, 사진 같은 밝기 처리
  *  4) 사람이 쓰러지면 그 자리로 천천히 다가갔다가 전체가 보이는 자리로 돌아온다 (손으로 돌리면 바로 멈춤)
  *  5) 느린 휴대폰·컴퓨터에서는 그림자를 자동으로 끈다
  * 이 파일을 빼면 원래 화면으로 돌아간다.
@@ -11,26 +11,90 @@
   if (!window.THREE || window.__gpSimLook) return;
   window.__gpSimLook = true;
   var T = window.THREE, mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || Math.min(screen.width, screen.height) < 600;
-  var HOR = '#C9D3DA', GROUND = 0xA79A86;
+  var HOR = '#B9C6CF';
 
   function canvas(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
-  // 하늘: 시선 방향에 따라 색이 바뀌는 큰 공
-  function sky(soft) {
-    var c = canvas(8, 512), x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 512);
-    g.addColorStop(0, soft ? '#AEBFCB' : '#5F8DB5'); g.addColorStop(0.3, soft ? '#C0CCD4' : '#8FB2CC'); g.addColorStop(0.47, HOR); g.addColorStop(0.53, HOR); g.addColorStop(0.62, '#A79F92'); g.addColorStop(1, '#8C806E');
-    x.fillStyle = g; x.fillRect(0, 0, 8, 512);
-    var m = new T.Mesh(new T.SphereGeometry(1, 24, 24), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), side: T.BackSide, depthWrite: false, depthTest: false, fog: false }));
-    m.renderOrder = -1000; m.frustumCulled = false; m.userData.gpLook = 1; m.raycast = function () {};
-    return m;
+  // ---------- 실사 질감 ----------
+  // real/ 폴더의 그림: 블렌더로 그린 현장 둘레 풍경, 흙·콘크리트·도장·강관·나무 질감 (모두 직접 만든 것)
+  var DIR = (document.currentScript && document.currentScript.src || '').replace(/[^\/]*$/, '') + 'real/', loaded = 0, ld = new T.TextureLoader(), YARD = 46;
+  function tex(n, rep) { var t = ld.load(DIR + n + '.webp', function () { loaded++; }); if (rep !== false) { t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = mobile ? 4 : 12; } return t; }
+  var bank = {}; function pair(n) { return bank[n] || (bank[n] = [tex(n + '_c'), tex(n + '_n')]); }
+  // 색을 사람 눈에 맞는 방식(sRGB)으로 바로잡는다: 모든 재료에 한꺼번에
+  var LIN = '\n diffuseColor.rgb = pow(max(diffuseColor.rgb, 0.0), vec3(2.2));\n';
+  ['basic', 'lambert', 'phong', 'standard', 'physical', 'points', 'dashed'].forEach(function (n) { var q = T.ShaderLib[n]; if (q) q.fragmentShader = q.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>' + LIN).replace('vec3 totalEmissiveRadiance = emissive;', 'vec3 totalEmissiveRadiance = pow(emissive, vec3(2.2));'); });
+  T.ShaderLib.sprite.fragmentShader = T.ShaderLib.sprite.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>' + LIN);
+  // 종류: [질감, 1m에 몇 장, 색에 섞는 정도, 울퉁불퉁한 정도, 거칠기(더하기, 질감 몫)]
+  var KIND = { soil: ['soil', 0.4, 1, 1.1, 0.0, 1], conc: ['conc', 0.333, 1, 0.8, 0.0, 1], paint: ['paint', 0.5, 1, 0.55, 0.02, 1], zinc: ['zinc', 1.0, 1, 0.5, 0.0, 1], wood: ['wood', 0.83, 1, 0.8, 0.0, 1], rub: ['conc', 0.9, 0.5, 0.5, 0.9, 0], ground: ['ground', 0.25, 1, 1.25, 0.0, 1] };
+  var hsl = {};
+  function kind(m) {
+    if (!m.isMeshStandardMaterial || m.transparent || m.map || m.emissive && m.emissive.getHex()) return null;
+    m.color.getHSL(hsl); var h = hsl.h * 360, c = hsl.s, l = hsl.l, r = m.roughness, k = m.metalness;
+    if (m.vertexColors) return 'soil'; if (l < 0.13) return 'rub';
+    if (h > 12 && h < 46 && c > 0.12 && c < 0.55 && k < 0.3) return r >= 0.99 ? 'soil' : 'wood';
+    if (c < 0.16) return k >= 0.44 && l > 0.45 ? 'zinc' : k < 0.12 && r >= 0.8 && l > 0.25 ? 'conc' : 'paint';
+    return 'paint';
   }
-  // 바닥: 다져진 흙 (얼룩과 잔돌)
-  function dirt() {
-    var n = 512, c = canvas(n, n), x = c.getContext('2d'), i, s = 7;
-    function r() { s = (s * 16807) % 2147483647; return s / 2147483647; }
-    x.fillStyle = '#F2EFEA'; x.fillRect(0, 0, n, n);
-    for (i = 0; i < 90; i++) { var px = r() * n, py = r() * n, rad = 30 + r() * 90, d = r() < 0.5, a = 0.02 + r() * 0.035; [-n, 0, n].forEach(function (ox) { [-n, 0, n].forEach(function (oy) { var q = x.createRadialGradient(px + ox, py + oy, 0, px + ox, py + oy, rad); q.addColorStop(0, (d ? 'rgba(90,70,45,' : 'rgba(255,255,255,') + a + ')'); q.addColorStop(1, d ? 'rgba(90,70,45,0)' : 'rgba(255,255,255,0)'); x.fillStyle = q; x.fillRect(0, 0, n, n); }); }); }
-    for (i = 0; i < 5200; i++) { var v = r(); x.fillStyle = v < 0.55 ? 'rgba(70,55,38,' + (0.08 + r() * 0.16) + ')' : 'rgba(255,252,244,' + (0.1 + r() * 0.25) + ')'; var w = 0.6 + r() * r() * 2.6; x.fillRect(r() * n, r() * n, w, w); }
-    var t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; return t;
+  function enrich(m, kd) {
+    if (m.userData.gpK) return; m.userData.gpK = kd; var K = KIND[kd], p = pair(K[0]), gnd = kd === 'ground';
+    if (kd === 'zinc') { m.metalness = Math.max(m.metalness, 0.8); } else if (kd === 'paint') m.metalness = Math.min(m.metalness, 0.15); else m.metalness = Math.min(m.metalness, 0.05);
+    m.envMapIntensity = 1; if (gnd) { m.defines = Object.assign({ GP_GROUND: '' }, m.defines); } if (kd === 'soil') m.defines = Object.assign({ GP_SOIL: '' }, m.defines);
+    m.onBeforeCompile = function (s) {
+      s.uniforms.gpC = { value: p[0] }; s.uniforms.gpN = { value: p[1] }; s.uniforms.gpK = { value: new T.Vector4(K[1], K[2], K[3], K[5]) }; s.uniforms.gpR = { value: K[4] }; if (gnd) s.uniforms.gpM = { value: bank.macro || (bank.macro = tex('macro')) };
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vGpP; varying vec3 vGpN;').replace('#include <begin_vertex>', `#include <begin_vertex>
+        { mat4 gm = modelMatrix;
+        #ifdef USE_INSTANCING
+          gm = modelMatrix * instanceMatrix;
+        #endif
+        vec3 gs = vec3(length(gm[0].xyz), length(gm[1].xyz), length(gm[2].xyz));
+        #ifdef GP_GROUND
+          vGpP = (gm * vec4(position, 1.0)).xyz; vGpN = vec3(0.0, 1.0, 0.0);
+        #else
+          vGpP = position * gs; vGpN = normal / gs;
+        #endif
+        }`);
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+        varying vec3 vGpP; varying vec3 vGpN; uniform sampler2D gpC; uniform sampler2D gpN; uniform vec4 gpK; uniform float gpR; uniform mat3 normalMatrix;
+        #ifdef GP_GROUND
+          uniform sampler2D gpM;
+        #endif
+        vec3 gpW; vec3 gpT; vec3 gpO;`).replace('#include <color_fragment>' + LIN, '#include <color_fragment>' + LIN + `
+        {
+        #ifdef GP_GROUND
+          vec2 u1 = vGpP.xz * gpK.x, u2 = vec2(u1.y, -u1.x) * 0.317 + 0.37; vec3 mc = texture2D(gpM, vGpP.xz / 48.0 + 0.13).rgb; float mx = smoothstep(0.35, 0.65, texture2D(gpM, vGpP.zx / 31.0).g);
+          vec3 a = pow(texture2D(gpC, u1).rgb, vec3(2.2)), b = pow(texture2D(gpC, u2).rgb, vec3(2.2)); vec3 n1 = texture2D(gpN, u1).xyz, n2 = texture2D(gpN, u2).xyz;
+          vec3 c = mix(a, b, 0.25 + 0.35 * mx); c *= pow(mc.r / 0.75, 1.6); float wet = mc.b; c *= mix(1.0, 0.45, wet);
+          vec2 q = abs(vGpP.xz); float d = max(q.x, q.y), road = smoothstep(${YARD}.0, ${YARD}.3, d), far = smoothstep(${YARD + 14}.0, ${YARD + 16}.0, d);
+          c = mix(c, vec3(0.085, 0.087, 0.09) * (0.8 + 0.4 * a.r), road); c = mix(c, vec3(0.05, 0.075, 0.03) * (0.5 + 2.4 * b.g + mc.g * 0.8), far);
+          diffuseColor.rgb = c; vec2 mg = vec2(texture2D(gpM, vGpP.xz / 48.0 + vec2(0.1315, 0.13)).g - mc.g, texture2D(gpM, vGpP.xz / 48.0 + vec2(0.13, 0.1315)).g - mc.g) * 5.0 * (1.0 - road);
+          vec2 nn = (mix(n1.xy, n2.xy, 0.3) * 2.0 - 1.0) * (1.0 - 0.75 * wet) - mg; gpO = vec3(nn.x, 0.0, nn.y); gpT = vec3(0.0, 0.0, mix(0.95, 0.24, wet));
+        #else
+          gpW = pow(abs(normalize(vGpN)), vec3(5.0)); gpW /= gpW.x + gpW.y + gpW.z; vec2 ux = vGpP.zy * gpK.x, uy = vGpP.xz * gpK.x, uz = vGpP.xy * gpK.x;
+          vec3 c = pow(texture2D(gpC, ux).rgb * gpW.x + texture2D(gpC, uy).rgb * gpW.y + texture2D(gpC, uz).rgb * gpW.z, vec3(2.2)); vec3 nx = texture2D(gpN, ux).xyz, ny = texture2D(gpN, uy).xyz, nz = texture2D(gpN, uz).xyz;
+          #ifdef GP_SOIL
+            float lum = dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)), sat = diffuseColor.r - diffuseColor.b; diffuseColor.rgb = mix(vec3(0.2) * (0.6 + 2.0 * c.r), c * 1.25, smoothstep(0.02, 0.10, sat)) * (0.75 + 2.0 * lum);
+          #else
+            diffuseColor.rgb *= mix(vec3(1.0), c / 0.2176, gpK.y);
+          #endif
+          gpO = vec3(0.0, ny.y > 2.0 ? 1.0 : 0.0, 0.0); nx.xy = nx.xy * 2.0 - 1.0; ny.xy = ny.xy * 2.0 - 1.0; nz.xy = nz.xy * 2.0 - 1.0;
+          gpO = vec3(0.0, nx.y, nx.x) * gpW.x + vec3(ny.x, 0.0, ny.y) * gpW.y + vec3(nz.x, nz.y, 0.0) * gpW.z; gpT = vec3(0.0, 0.0, nx.z * gpW.x + ny.z * gpW.y + nz.z * gpW.z);
+        #endif
+        }`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = clamp(mix(gpR, gpT.z + gpR, gpK.w), 0.05, 1.0);')
+        .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal = normalize(normal + normalize(normalMatrix * vec3(1.0, 0.0, 0.0)) * gpO.x * gpK.z + normalize(normalMatrix * vec3(0.0, 1.0, 0.0)) * gpO.y * gpK.z + normalize(normalMatrix * vec3(0.0, 0.0, 1.0)) * gpO.z * gpK.z);');
+    };
+    m.customProgramCacheKey = function () { return 'gp' + kd; }; m.needsUpdate = true;
+  }
+  // 둘레 풍경
+  var PV = 0.58;
+  function dome(t, yaw) { var g = new T.SphereGeometry(1, 48, 32, 0, Math.PI * 2, 0, Math.PI * PV), m = new T.Mesh(g, new T.MeshBasicMaterial({ map: t, side: T.BackSide, depthWrite: false, depthTest: false, fog: false, toneMapped: false })); g.scale(-1, 1, 1); m.material.side = T.FrontSide; m.rotation.y = yaw; m.renderOrder = -1000; m.frustumCulled = false; m.userData.gpLook = 1; m.raycast = function () {}; return m; }
+  // 가설울타리와 현장 가장자리 물건
+  function yard(scene) {
+    var g = new T.Group(); g.userData.gpLook = 1; g.userData.gpYard = 1; scene.add(g); var c = canvas(512, 256), x = c.getContext('2d'), i, s = 3; function r() { s = (s * 16807) % 2147483647; return s / 2147483647; }
+    x.fillStyle = '#DDE2E4'; x.fillRect(0, 0, 512, 256); x.fillStyle = '#2F6E8F'; x.fillRect(0, 150, 512, 34); x.fillStyle = '#E9B21A'; x.fillRect(0, 190, 512, 6);
+    for (i = 0; i < 64; i++) { var p = i * 8; x.fillStyle = 'rgba(255,255,255,.28)'; x.fillRect(p, 0, 3, 256); x.fillStyle = 'rgba(20,30,36,.20)'; x.fillRect(p + 4, 0, 3, 256); } for (i = 0; i < 4; i++) { x.fillStyle = 'rgba(20,26,30,.55)'; x.fillRect(i * 128, 0, 2, 256); }
+    var q = x.createLinearGradient(0, 130, 0, 256); q.addColorStop(0, 'rgba(120,96,66,0)'); q.addColorStop(1, 'rgba(120,96,66,.55)'); x.fillStyle = q; x.fillRect(0, 130, 512, 126); for (i = 0; i < 46; i++) { x.fillStyle = 'rgba(92,74,52,' + r() * 0.16 + ')'; x.fillRect(r() * 512, r() * 60, 1 + r() * 2, 60 + r() * 190); }
+    var t = new T.CanvasTexture(c); t.wrapS = T.RepeatWrapping; t.anisotropy = 8; t.repeat.x = YARD * 2 / 8; var fm = new T.MeshStandardMaterial({ map: t, roughness: 0.62, metalness: 0.1, side: T.FrontSide }); fm.userData.gpK = 'fence';
+    for (i = 0; i < 4; i++) { var f = new T.Mesh(new T.PlaneGeometry(YARD * 2, 4.2), fm); f.rotation.y = i * Math.PI / 2; f.position.set(-Math.sin(i * Math.PI / 2) * YARD, 2.1, -Math.cos(i * Math.PI / 2) * YARD); f.raycast = function () {}; g.add(f); }
+    return g;
   }
 
   function isGround(o) {
@@ -41,40 +105,46 @@
 
   function setup(scene, camera, R) {
     var L = scene.userData.gpL = { n: 0, slow: 0, t: 0 };
-    L.sky = sky(); scene.add(L.sky);
-    if (scene.fog) { scene.fog = new T.Fog(HOR, Math.max(scene.fog.near, 55), 250); }
+    R.outputEncoding = T.sRGBEncoding; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 0.92;
+    if (scene.fog) { scene.fog = new T.Fog(HOR, 70, 420); }
     scene.background = new T.Color(HOR);
     // 빛: 하늘빛 + 햇빛 하나
-    var suns = []; scene.traverse(function (o) { if (o.isHemisphereLight) { o.color.set(0xE6F0F8); o.groundColor.set(0x8F8472); o.intensity = 0.42; } else if (o.isAmbientLight) o.intensity *= 0.3; else if (o.isDirectionalLight) suns.push(o); });
+    var suns = []; scene.traverse(function (o) { if (o.isHemisphereLight) { o.color.set(0xE6F0F8); o.groundColor.set(0x8F8472); o.intensity = 0.10; } else if (o.isAmbientLight) o.intensity *= 0.1; else if (o.isDirectionalLight) suns.push(o); });
     suns.sort(function (a, b) { return b.intensity - a.intensity; });
-    L.sun = suns[0]; suns.slice(1).forEach(function (o) { o.intensity *= 0.4; o.castShadow = false; });
-    if (L.sun) { L.sun.color.set(0xFFF1DC); L.sun.intensity = 0.86; L.dir = L.sun.position.clone().sub(L.sun.target.position).normalize(); if (L.dir.y < 0.5) { L.dir.y = 0.5; L.dir.normalize(); } if (!L.sun.target.parent) scene.add(L.sun.target); }
+    L.sun = suns[0]; suns.slice(1).forEach(function (o) { o.intensity *= 0.05; o.castShadow = false; });
+    if (L.sun) { L.sun.color.set(0xFFE9CC); L.sun.intensity = 1.25; L.dir = L.sun.position.clone().sub(L.sun.target.position).normalize(); if (L.dir.y < 0.5) { L.dir.y = 0.5; L.dir.normalize(); } if (!L.sun.target.parent) scene.add(L.sun.target); }
+    // 둘레 풍경을 햇빛 방향에 맞춰 돌린다
+    var yaw = L.dir ? Math.atan2(L.dir.z, -L.dir.x) : 0; L.sky = dome(tex('sky', false), yaw); scene.add(L.sky); if (scene.fog) scene.fog.color.set(HOR);
     // 바닥
-    var tex = dirt();
     scene.traverse(function (o) {
       if (o.isMesh && isGround(o) && o.material && o.material.color) {
-        var p = o.geometry.parameters, w = p.width || p.radius * 2, h = p.height || p.radius * 2; if (o.geometry.type !== 'CircleGeometry' && (p.widthSegments || 1) === 1) { o.geometry = new T.PlaneGeometry(600, 600); w = h = 600; } tex.repeat.set(w / 9, h / 9);
-        o.material = new T.MeshStandardMaterial({ color: GROUND, map: tex, roughness: 1, metalness: 0, envMapIntensity: 0.3, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }); o.userData.gpGround = 1; o.receiveShadow = true; o.castShadow = false;
-      } else if (o.type === 'GridHelper') { [].concat(o.material).forEach(function (m) { m.vertexColors = false; m.color.set(0x6E6352); m.transparent = true; m.opacity = 0.16; m.needsUpdate = true; }); }
+        var p = o.geometry.parameters, w = p.width || p.radius * 2, h = p.height || p.radius * 2; if (o.geometry.type !== 'CircleGeometry' && (p.widthSegments || 1) === 1) { o.geometry = new T.PlaneGeometry(600, 600); w = h = 600; }
+        o.material = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }); enrich(o.material, 'ground'); if (!L.yard) L.yard = yard(scene); o.userData.gpGround = 1; o.receiveShadow = true; o.castShadow = false;
+      } else if (o.type === 'GridHelper') { [].concat(o.material).forEach(function (m) { m.vertexColors = false; m.color.set(0x6E6352); m.transparent = true; m.opacity = 0; m.needsUpdate = true; }); o.visible = false; }
     });
     // 하늘빛 반사
-    try { var g = new T.PMREMGenerator(R), s2 = new T.Scene(), k = sky(true); k.scale.setScalar(10); s2.add(k); scene.environment = g.fromScene(s2, 0, 0.1, 50).texture; g.dispose(); } catch (e) {}
+    L.env = function () {
+      try {
+        var g = new T.PMREMGenerator(R), s2 = new T.Scene(), k = dome(L.envTex, yaw); k.scale.setScalar(10); k.geometry = new T.SphereGeometry(1, 48, 32); k.geometry.scale(-1, 1, 1); s2.add(k); scene.environment = g.fromScene(s2, 0, 0.1, 50).texture; g.dispose();
+      } catch (e) {}
+    }; L.envTex = ld.load(DIR + 'env.webp', function () { loaded++; L.env(); });
     if (!mobile || (navigator.hardwareConcurrency || 4) >= 4) { R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; L.sh = true; }
   }
   // 새로 생긴 부재에도 그림자를 켜고, 햇빛 그림자 범위를 지금 장면 크기에 맞춘다
   function sweep(scene, L) {
     box.makeEmpty(); L.men = [];
-    (function walk(o) {
-      if (o.visible === false || o.userData.gpLook) return;
+    (function walk(o, man) {
+      if (o.visible === false || o.userData.gpLook) return; man = man || o.userData.gpWorker;
       if (o.isMesh && !o.userData.gpGround) {
         var m = Array.isArray(o.material) ? o.material[0] : o.material;
-        if (!o.userData.gpSh) { o.userData.gpSh = 1; var q = o.geometry && o.geometry.parameters; if (m && m.color && m.color.getHex() === 0xFF7A1A && q && q.width > 0.28 && q.height > 0.3 && q.height < 0.9) o.userData.gpMan = 1; var thin = m && (m.transparent && m.opacity < 0.75 || m.isMeshBasicMaterial || m.isShaderMaterial); o.castShadow = !thin; o.receiveShadow = !thin; if (m && m.isMeshStandardMaterial) { m.envMapIntensity = 0.3; } }
+        if (!o.userData.gpSh) { o.userData.gpSh = 1; var q = o.geometry && o.geometry.parameters; if (m && m.color && m.color.getHex() === 0xFF7A1A && q && q.width > 0.28 && q.height > 0.3 && q.height < 0.9) o.userData.gpMan = 1; var thin = m && (m.transparent && m.opacity < 0.75 || m.isMeshBasicMaterial || m.isShaderMaterial); o.castShadow = !thin; o.receiveShadow = !thin; if (m && m.isMeshStandardMaterial) { m.envMapIntensity = 1; var kd = man || o.isInstancedMesh && m.transparent ? null : kind(m); if (kd && !m.userData.gpK) enrich(m, kd); else if (man && !m.userData.gpK) { m.userData.gpK = 'man'; m.metalness = 0; } } else if (m) m.toneMapped = false; }
         if (o.userData.gpMan) L.men.push(o);
         if (o.castShadow && o.geometry) { if (o.isInstancedMesh) { } else { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); b1.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); if (isFinite(b1.min.x) && b1.getSize(siz).length() < 90) box.union(b1); } }
       }
+      if ((o.isLine || o.isSprite || o.isPoints) && o.material && o.material.toneMapped) { o.material.toneMapped = false; o.material.needsUpdate = true; }
       if (o.isLine && !o.userData.gpSh && o.type !== 'GridHelper') { o.userData.gpSh = 1; var lm = Array.isArray(o.material) ? o.material[0] : o.material; if (lm && lm.color && !lm.vertexColors && Math.min(lm.color.r, lm.color.g, lm.color.b) > 0.55) { lm.color.set(0x3F5B70); } }   // 밝은 하늘에서 안 보이는 흰 선은 짙게
-      for (var i = 0; i < o.children.length; i++) walk(o.children[i]);
-    })(scene);
+      for (var i = 0; i < o.children.length; i++) walk(o.children[i], man);
+    })(scene, false);
     var s = L.sun; if (!s || !L.sh || box.isEmpty()) return;
     box.getCenter(ctr); var r = Math.min(45, Math.max(4, box.getSize(siz).length() / 2 + 1.5));
     if (!L.r || Math.abs(r - L.r) > L.r * 0.12 || ctr.distanceTo(L.c) > L.r * 0.15) {
@@ -109,7 +179,7 @@
   var acc = 0;
   function add(v) { acc = (acc * 31 + v * 1e4) % 4294967291; }
   function mark(scene, camera, R) {
-    acc = 7; var e = camera.matrixWorld.elements, i; for (i = 0; i < 16; i++) { add(e[i]); add(camera.projectionMatrix.elements[i]); } add(R.domElement.width); add(R.domElement.height);
+    acc = 7 + loaded * 131; var e = camera.matrixWorld.elements, i; for (i = 0; i < 16; i++) { add(e[i]); add(camera.projectionMatrix.elements[i]); } add(R.domElement.width); add(R.domElement.height);
     (function walk(o) {
       if (o.visible === false) { add(3); return; }
       var m = o.matrixWorld.elements; add(m[0]); add(m[1]); add(m[2]); add(m[5]); add(m[6]); add(m[10]); add(m[12]); add(m[13]); add(m[14]);

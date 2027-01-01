@@ -105,7 +105,7 @@
       arms.forEach(function (A, i) { var s = i ? 1 : -1; A.u.rotation.z = s * (0.135 + lie * (i ? 0.5 : 0.22)); A.e.rotation.x = -0.63 - lie * (i ? 0.5 : 0); });
     }
     g.updateMatrixWorld = function (f) { joints(); T.Object3D.prototype.updateMatrixWorld.call(this, f); };
-    return P;
+    P.g.userData.gpWorker = 1; return P;
   }
   // 허리와 무릎을 굽혀 일하는 자세: 허리 각도, 무릎 정도
   function crouch(P, bend, knee) { P.b.rotation.x = 0; P.t.rotation.x = bend; P.lL.rotation.x = -knee - 0.12; P.lR.rotation.x = -knee + 0.06; P.k = knee * 1.9; }
