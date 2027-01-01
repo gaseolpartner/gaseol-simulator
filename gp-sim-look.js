@@ -3,7 +3,7 @@
  *  1) 낮 현장 하늘과 흙바닥
  *  2) 햇빛 그림자: 물건과 사람이 바닥에 붙어 보이게
  *  3) 쇠와 콘크리트에 하늘빛이 은은하게 비치게
- *  4) 사람이 쓰러지면 그 자리로 천천히 다가가 보여 주고, 다시 하면 원래 자리로 (손으로 돌리면 바로 멈춤)
+ *  4) 사람이 쓰러지면 그 자리로 천천히 다가갔다가 전체가 보이는 자리로 돌아온다 (손으로 돌리면 바로 멈춤)
  *  5) 느린 휴대폰·컴퓨터에서는 그림자를 자동으로 끈다
  * 이 파일을 빼면 원래 화면으로 돌아간다.
  */
@@ -90,16 +90,18 @@
     if (!ctl || !ctl.target || !camera.isPerspectiveCamera || !L.men) return; ctl.gpL = L;
     var dt = Math.min(0.1, (now - (L.w || now)) / 1000); L.w = now;
     var man = null; L.men.forEach(function (o) { if (!man && visible(o)) { var e = o.matrixWorld.elements; if (Math.abs(e[5]) / Math.sqrt(e[4] * e[4] + e[5] * e[5] + e[6] * e[6]) < 0.45) man = o; } });
-    if (!man) { L.still = 0; L.hand = false; if (L.home && !L.go) { L.go = { p: L.home.p, t: L.home.t, k: 0, d: 0.7, p0: camera.position.clone(), t0: ctl.target.clone(), back: true }; } if (L.go && !L.go.back) L.go = null; }
+    if (!man) { L.still = 0; L.hand = false; L.done = false; if (L.home && !L.go) { L.go = { p: L.home.p, t: L.home.t, k: 0, d: 0.7, p0: camera.position.clone(), t0: ctl.target.clone(), back: true }; } if (L.go && !L.go.back) L.go = null; }
     else {
       man.getWorldPosition(v1); if (!L.pos || v1.distanceTo(L.pos) > 0.04) { L.still = 0; L.pos = v1.clone(); } else L.still += dt;
-      if (L.still > 0.7 && !L.home && !L.hand && !L.go) {
-        var p = v1.clone(), off = camera.position.clone().sub(ctl.target), far = camera.position.distanceTo(p), d = Math.max(6, Math.min(far * 0.62, 15)), yaw = Math.atan2(camera.position.x - p.x, camera.position.z - p.z), el = Math.max(0.3, Math.min(0.75, Math.asin(Math.max(-1, Math.min(1, off.y / off.length()))))), best = null;
+      if (L.still > 0.7 && !L.home && !L.hand && !L.go && !L.done) {
+        var p = v1.clone(), off = camera.position.clone().sub(ctl.target), far = camera.position.distanceTo(p), d = Math.max(6, far * 0.6), yaw = Math.atan2(camera.position.x - p.x, camera.position.z - p.z), el = Math.max(0.3, Math.min(0.75, Math.asin(Math.max(-1, Math.min(1, off.y / off.length()))))), best = null;
         [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2].some(function (a) { var c = new T.Vector3(Math.sin(yaw + a) * Math.cos(el), Math.sin(el), Math.cos(yaw + a) * Math.cos(el)).multiplyScalar(d).add(p); if (clear(scene, p.clone().setY(p.y + 0.35), c)) { best = c; return true; } });
-        L.home = { p: camera.position.clone(), t: ctl.target.clone() };
+        L.home = { p: camera.position.clone(), t: ctl.target.clone() }; L.done = true; L.hold = 0;
         if (best && d < far * 0.92) L.go = { p: best, t: p.setY(p.y + 0.35), k: 0, d: 1.8, p0: camera.position.clone(), t0: ctl.target.clone() };
       }
     }
+    if (man && L.home && !L.go && !L.hand) { L.hold += dt; if (L.hold > 2.6) L.go = { p: L.home.p, t: L.home.t, k: 0, d: 1.8, p0: camera.position.clone(), t0: ctl.target.clone(), back: true }; }   // 잠깐 보여 준 뒤 왜 그랬는지 보이게 전체로 돌아간다
+    if (L.hand) L.home = null;
     if (L.go) { var g = L.go; g.k = Math.min(1, g.k + dt / g.d); var e2 = g.k * g.k * (3 - 2 * g.k); camera.position.lerpVectors(g.p0, g.p, e2); ctl.target.lerpVectors(g.t0, g.t, e2); camera.lookAt(ctl.target); if (g.k >= 1) { if (g.back) L.home = null; L.go = null; } }
   }
   // 화면이 그대로면 다시 그리지 않는다 (휴대폰 열과 배터리 줄이기)
