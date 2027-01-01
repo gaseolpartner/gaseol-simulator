@@ -11,6 +11,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="gp-sim-quality.js"></script>
 <script src="gp-sim-look.js"></script>
+<script src="gp-sim-worker.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <style>
 html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pretendard,'Malgun Gothic',sans-serif}
@@ -238,12 +239,7 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     latchM = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.05, 0.08), mat(0xFF7A1A, { metalness: 0.1, emissive: 0x7A2E00 })); latchM.position.set(0, -0.26, 0.02); hook.add(latchM);   // 해지장치
     scene.add(hook);
     // 옆에서 기다리는 작업자 (「옆에 작업자 두고 들어올리기」에서만 보임)
-    man = new THREE.Group();
-    var vest = mat(0xFF7A1A, { metalness: 0.05 }), pants = mat(0x2F3640, { metalness: 0.05 }), skin = mat(0xE0B089, { metalness: 0 }), helm = mat(0xF2B705, { metalness: 0.1 });
-    [-0.1, 0.1].forEach(function (z) { var l = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.82, 0.16), pants); l.position.set(0, 0.41, z); man.add(l); });
-    var tor = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.62, 0.44), vest); tor.position.y = 1.13; man.add(tor);
-    var hd = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 12), skin); hd.position.y = 1.58; man.add(hd);
-    var hm = new THREE.Mesh(new THREE.SphereGeometry(0.15, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), helm); hm.position.y = 1.62; man.add(hm);
+    man = GPW.person({ vest: mat(0xFF7A1A, { metalness: 0.05 }), helm: mat(0xF2B705, { metalness: 0.1 }) }).g; man.children[0].rotation.y = Math.PI / 2;
     man.visible = false; scene.add(man);
     cable = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1, 8), mat(0x333333)); scene.add(cable);
     for (i = 0; i < 4; i++) { var sm = mat(0xC9CED6, { metalness: 0.7 }); var s = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1, 8), sm); s.userData.m = sm; scene.add(s); slings.push(s); }

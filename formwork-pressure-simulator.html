@@ -11,6 +11,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="gp-sim-quality.js"></script>
 <script src="gp-sim-look.js"></script>
+<script src="gp-sim-worker.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <style>
 html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pretendard,'Malgun Gothic',sans-serif}
@@ -247,12 +248,7 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     MAT.footing = new THREE.MeshStandardMaterial({ color: 0x6B7078, roughness: 1 });
     MAT.diag = new THREE.MeshBasicMaterial({ color: 0xFF6369, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false });
     // 감시자 (「타설 중 감시자 — 배치」일 때만 보임)
-    man = new THREE.Group();
-    var vest = mat(0xFF7A1A, { metalness: 0.05 }), pants = mat(0x2F3640, { metalness: 0.05 }), skin = mat(0xE0B089, { metalness: 0 }), helm = mat(0xF2B705, { metalness: 0.1 });
-    [-0.1, 0.1].forEach(function (z) { var l = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.82, 0.16), pants); l.position.set(z, 0.41, 0); man.add(l); });
-    var tor = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.62, 0.26), vest); tor.position.y = 1.13; man.add(tor);
-    var hd = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 12), skin); hd.position.y = 1.58; man.add(hd);
-    var hm = new THREE.Mesh(new THREE.SphereGeometry(0.15, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), helm); hm.position.y = 1.62; man.add(hm);
+    man = GPW.person({ vest: mat(0xFF7A1A, { metalness: 0.05 }), helm: mat(0xF2B705, { metalness: 0.1 }) }).g;
     man.visible = false; scene.add(man);
     clock = new THREE.Clock();
     resize(); window.addEventListener('resize', resize);

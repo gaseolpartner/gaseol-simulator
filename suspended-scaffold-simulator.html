@@ -11,6 +11,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="gp-sim-quality.js"></script>
 <script src="gp-sim-look.js"></script>
+<script src="gp-sim-worker.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <style>
 html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pretendard,'Malgun Gothic',sans-serif}
@@ -182,22 +183,7 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     o.position.copy(a).addScaledVector(_d, 0.5); o.scale.set(1, L, 1); o.quaternion.setFromUnitVectors(UP, _d.clone().multiplyScalar(1 / L)); return o;
   }
   function box(w, h, d, m, x, y, z) { var o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); return o; }
-  function person() {
-    var g = new THREE.Group(), b = new THREE.Group(); g.add(b);
-    var lL = new THREE.Group(), lR = new THREE.Group(), aL = new THREE.Group(), aR = new THREE.Group();
-    lL.position.set(-0.11, 0.86, 0); lR.position.set(0.11, 0.86, 0);
-    lL.add(box(0.15, 0.84, 0.17, M.pants, 0, -0.42, 0)); lR.add(box(0.15, 0.84, 0.17, M.pants, 0, -0.42, 0));
-    lL.add(box(0.15, 0.08, 0.28, M.boot, 0, -0.82, 0.05)); lR.add(box(0.15, 0.08, 0.28, M.boot, 0, -0.82, 0.05));
-    b.add(lL); b.add(lR);
-    b.add(box(0.42, 0.58, 0.24, M.vest, 0, 1.15, 0));
-    b.add(box(0.44, 0.06, 0.26, M.belt, 0, 0.95, 0));
-    aL.position.set(-0.27, 1.40, 0); aR.position.set(0.27, 1.40, 0);
-    aL.add(box(0.11, 0.6, 0.12, M.vest, 0, -0.3, 0)); aR.add(box(0.11, 0.6, 0.12, M.vest, 0, -0.3, 0));
-    b.add(aL); b.add(aR);
-    var head = new THREE.Mesh(new THREE.SphereGeometry(0.115, 16, 12), M.skin); head.position.set(0, 1.56, 0); b.add(head);
-    var hm = new THREE.Mesh(new THREE.SphereGeometry(0.135, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), M.helm); hm.position.set(0, 1.6, 0); b.add(hm);
-    return { g: g, b: b, lL: lL, lR: lR, aL: aL, aR: aR };
-  }
+  function person() { return GPW.person({ vest: M.vest, helm: M.helm }); }                 // 작업자 모양은 gp-sim-worker.js
   function init() {
     var view = $('view');
     renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });

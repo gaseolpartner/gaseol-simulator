@@ -11,6 +11,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="gp-sim-quality.js"></script>
 <script src="gp-sim-look.js"></script>
+<script src="gp-sim-worker.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <style>
 html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pretendard,'Malgun Gothic',sans-serif}
@@ -202,18 +203,7 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     build(); resize(); window.addEventListener('resize', resize);
     if (window.ResizeObserver) new ResizeObserver(resize).observe(view);
   }
-  function person() {
-    var g = new THREE.Group();
-    legL = new THREE.Group(); legR = new THREE.Group(); armL = new THREE.Group(); armR = new THREE.Group();
-    legL.position.set(-0.11, 0.86, 0); legR.position.set(0.11, 0.86, 0);
-    [legL, legR].forEach(function (l) { l.add(box(0.15, 0.84, 0.17, M.pants, 0, -0.42, 0)); l.add(box(0.15, 0.08, 0.28, M.boot, 0, -0.82, 0.05)); g.add(l); });
-    g.add(box(0.42, 0.58, 0.24, M.vest, 0, 1.15, 0));
-    armL.position.set(-0.27, 1.4, 0); armR.position.set(0.27, 1.4, 0);
-    [armL, armR].forEach(function (a) { a.add(box(0.11, 0.6, 0.12, M.vest, 0, -0.3, 0)); g.add(a); });
-    var head = new THREE.Mesh(new THREE.SphereGeometry(0.115, 16, 12), M.skin); head.position.set(0, 1.56, 0); g.add(head);
-    var hm = new THREE.Mesh(new THREE.SphereGeometry(0.135, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), M.helm); hm.position.set(0, 1.6, 0); g.add(hm);
-    return g;
-  }
+  function person() { var p = GPW.person({ vest: M.vest, helm: M.helm }); legL = p.lL; legR = p.lR; armL = p.aL; armR = p.aR; return p.g; }   // 작업자 모양은 gp-sim-worker.js
   function build() {
     if (man && man.parent) man.parent.remove(man);   // 앞 판의 작업자(건물 안·바닥)가 남지 않게
     [bldg, form].forEach(function (o) { if (o) { o.parent && o.parent.remove(o); o.traverse(function (c) { if (c.geometry) c.geometry.dispose(); }); } });

@@ -28,26 +28,14 @@ var SK = (function () {
     pants: mat(0x33415A, { metalness: 0 }), boot: mat(0x1A1A1A, { metalness: 0 }), skin: mat(0xE0B990, { metalness: 0 }), helm: mat(0xF2B705, { metalness: 0.1 }), belt: mat(0x1F2A44, { metalness: 0 })
   };
   // 사람 (키 약 1.72m). 발이 원점, 앞은 +z
-  function person(vest) {
-    var g = new THREE.Group(), b = new THREE.Group(), v = vest || M.vest; g.add(b);
-    var lL = new THREE.Group(), lR = new THREE.Group(), aL = new THREE.Group(), aR = new THREE.Group();
-    lL.position.set(-0.11, 0.86, 0); lR.position.set(0.11, 0.86, 0);
-    [lL, lR].forEach(function (l) { l.add(box(0.15, 0.84, 0.17, M.pants, 0, -0.42, 0)); l.add(box(0.15, 0.08, 0.28, M.boot, 0, -0.82, 0.05)); b.add(l); });
-    b.add(box(0.42, 0.58, 0.24, v, 0, 1.15, 0)); b.add(box(0.44, 0.06, 0.26, M.belt, 0, 0.95, 0));
-    aL.position.set(-0.27, 1.40, 0); aR.position.set(0.27, 1.40, 0);
-    [aL, aR].forEach(function (a) { a.add(box(0.11, 0.5, 0.12, v, 0, -0.25, 0)); a.add(box(0.1, 0.11, 0.11, M.skin, 0, -0.55, 0)); b.add(a); });
-    var head = mesh(new THREE.SphereGeometry(0.115, 16, 12), M.skin); head.position.set(0, 1.56, 0); b.add(head);
-    var hm = mesh(new THREE.SphereGeometry(0.137, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), M.helm); hm.position.set(0, 1.6, 0); b.add(hm);
-    b.add(box(0.2, 0.02, 0.12, M.helm, 0, 1.605, 0.14));
-    return { g: g, b: b, lL: lL, lR: lR, aL: aL, aR: aR };
-  }
+  function person(vest) { return GPW.person({ vest: vest || M.vest, helm: M.helm }); }                 // 작업자 모양은 gp-sim-worker.js
   // 굴착기. up(윗몸)·arm(붐)·fore(암)을 돌려 움직인다
   function digger() {
     var g = new THREE.Group(), up = new THREE.Group(), arm = new THREE.Group(), fore = new THREE.Group(), y = M.yel; g.add(box(0.45, 0.6, 2.6, M.dark, -0.85, 0.3, 0)); g.add(box(0.45, 0.6, 2.6, M.dark, 0.85, 0.3, 0)); up.position.y = 0.65; g.add(up);
     up.add(box(2, 0.8, 2.4, y, 0, 0.45, -0.3)); up.add(box(0.9, 1.1, 1.1, mat(0x2A3642, { roughness: 0.2 }), -0.5, 1.3, 0.4)); arm.position.set(0.35, 0.7, 0.8); up.add(arm); var b = box(0.26, 0.34, 2.9, y, 0, 0, 1.4); arm.add(b); fore.position.set(0, 0, 2.8); arm.add(fore); fore.add(box(0.22, 0.26, 1.9, y, 0, 0, 0.9)); var bk = box(0.75, 0.6, 0.6, M.dark, 0, -0.1, 1.95); fore.add(bk);
     return { g: g, up: up, arm: arm, fore: fore };
   }
-  function stand(p) { [p.lL, p.lR, p.aL, p.aR, p.b].forEach(function (o) { o.rotation.set(0, 0, 0); }); p.b.position.set(0, 0, 0); }
+  function stand(p) { GPW.reset(p); [p.lL, p.lR, p.aL, p.aR, p.b].forEach(function (o) { o.rotation.set(0, 0, 0); }); p.b.position.set(0, 0, 0); }
   function walk(p, t, amp) { var s = Math.sin(t * 8) * (amp == null ? 0.5 : amp); stand(p); p.lL.rotation.x = s; p.lR.rotation.x = -s; p.aL.rotation.x = -s * 0.8; p.aR.rotation.x = s * 0.8; }
   function lying(p) { stand(p); p.b.rotation.x = -Math.PI / 2; p.b.position.set(0, 0.14, 0); p.aL.rotation.x = p.aR.rotation.x = -2.4; p.lL.rotation.z = -0.15; p.lR.rotation.z = 0.15; }
   function falling(p, t) { stand(p); p.aL.rotation.set(-2.5 + Math.sin(t * 9) * 0.4, 0, -0.5); p.aR.rotation.set(-2.5 - Math.sin(t * 9) * 0.4, 0, 0.5); p.lL.rotation.x = -0.6; p.lR.rotation.x = 0.3; }
