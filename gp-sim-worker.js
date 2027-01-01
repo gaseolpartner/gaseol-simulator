@@ -80,6 +80,34 @@
   function grp(p, x, y, z) { var g = new T.Group(); g.position.set(x || 0, y || 0, z || 0); p.add(g); return g; }
   function cl(v, a, b) { return v < a ? a : v > b ? b : v; }
 
+  // ---------- 실사 작업자: 블렌더로 만든 몸과 옷 주름(real/man.bin)을 위의 관절에 입힌다. 다 받기 전이나 못 받으면 위의 모양이 그대로 보인다 ----------
+  var DIR = (document.currentScript && document.currentScript.src || '').replace(/[^\/]*$/, '') + 'real/', SK = null, wait = [], mats = {}, ARM = 0.62;
+  function load() {
+    if (load.on || !window.fetch || !T.SkinnedMesh) return; load.on = 1;
+    var img = ['man_c', 'man_n', 'man_m'].map(function (n) { return new Promise(function (ok, no) { new T.TextureLoader().load(DIR + n + '.webp', function (t) { t.anisotropy = 8; ok(t); }, null, no); }); });
+    Promise.all([fetch(DIR + 'man.bin').then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); })].concat(img)).then(function (v) {
+      var b = v[0], h = new Uint32Array(b, 0, 4), n = h[0], k = h[1], o = 16, p = new Int16Array(b, o, n * 3), P = new Float32Array(n * 3), i; for (i = 0; i < n * 3; i++) P[i] = p[i] / 16000; o += n * 6 + (n % 2) * 2;
+      var U = new Uint16Array(b, o, n * 2); o += n * 4; var I = new Uint16Array(b, o, k); o += k * 2 + (k % 2) * 2; var si = new Uint8Array(b, o, n * 4); o += n * 4; var sw = new Uint8Array(b, o, n * 4); o += n * 4; var N = new Int8Array(b, o, n * 3), N4 = new Int8Array(n * 4); for (i = 0; i < n; i++) { N4[i * 4] = N[i * 3]; N4[i * 4 + 1] = N[i * 3 + 1]; N4[i * 4 + 2] = N[i * 3 + 2]; }
+      var at = { position: new T.BufferAttribute(P, 3), uv: new T.BufferAttribute(U, 2, true), skinIndex: new T.BufferAttribute(si, 4), skinWeight: new T.BufferAttribute(sw, 4, true), normal: new T.InterleavedBufferAttribute(new T.InterleavedBuffer(N4, 4), 3, 0, true) };
+      function geo(a, e) { var g = new T.BufferGeometry(); Object.keys(at).forEach(function (q) { g.setAttribute(q, at[q]); }); g.setIndex(new T.BufferAttribute(I.subarray(a, e), 1)); g.boundingBox = new T.Box3(new T.Vector3(-0.35, -1.15, -0.2), new T.Vector3(0.35, 0.62, 0.25)); g.boundingSphere = new T.Sphere(new T.Vector3(0, -0.27, 0), 1.2); return g; }
+      SK = { body: geo(0, h[2]), harn: geo(h[2], k), map: v[1], nrm: v[2], mr: v[3], inv: [] }; SK.body.parameters = { width: 0.42, height: 0.58, depth: 0.24 };   // 사고 장면 카메라가 사람을 찾는 표시
+      function bind(x, y, rz, d) { var m = new T.Matrix4().makeTranslation(x, y, 0); if (rz) m.multiply(new T.Matrix4().makeRotationZ(rz)); if (d) m.multiply(new T.Matrix4().makeTranslation(0, d, 0)); return m.invert(); }
+      SK.inv = [bind(0, 0), bind(0, 0)]; [-1, 1].forEach(function (s) { SK.inv.push(bind(s * 0.096, 0.86), bind(s * 0.096, 0.86 - A1), bind(s * 0.096, 0.86 - A1 - A2), bind(s * 0.192, 1.378, s * ARM), bind(s * 0.192, 1.378, s * ARM, -0.29)); });
+      wait.forEach(wear); wait = null;
+    }).catch(function () { wait = []; });
+  }
+  function skin(vest, helm) {
+    var key = vest.uuid + helm.uuid, m = mats[key]; if (m) return m;
+    m = mats[key] = new T.MeshStandardMaterial({ color: vest.color, map: SK.map, normalMap: SK.nrm, roughnessMap: SK.mr, roughness: 1, metalness: 0, skinning: true, side: T.DoubleSide }); m.userData.gpK = 'man';
+    m.onBeforeCompile = function (s) { s.uniforms.gpHelm = { value: helm.color }; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 gpHelm;').replace('#include <map_fragment>', 'vec3 gpA = texture2D(map, vUv).rgb; vec3 gpB = texture2D(roughnessMap, vUv).rgb; diffuseColor.rgb = gpA * mix(vec3(1.0), diffuse, gpB.r) * mix(vec3(1.0), gpHelm, gpB.b);'); };
+    m.customProgramCacheKey = function () { return 'gpman'; }; return m;
+  }
+  function wear(w) {
+    var sk = new T.Skeleton(w.bones, SK.inv), m = skin(w.vest, w.helm), id = new T.Matrix4();
+    [SK.body].concat(w.harness ? [SK.harn] : []).forEach(function (g) { var o = new T.SkinnedMesh(g, m); o.position.y = 1.15; o.frustumCulled = false; o.castShadow = o.receiveShadow = true; o.raycast = function () {}; w.t.add(o); o.bind(sk, id); });
+    w.old.forEach(function (o) { o.visible = false; }); w.P.real = true;
+  }
+
   function person(o) {
     o = o || {}; var vest = o.vest || (dv = dv || new T.MeshStandardMaterial({ color: 0xFF7A1A, roughness: 0.6 })), helm = o.helm || (dh = dh || new T.MeshStandardMaterial({ color: 0xF2B705, roughness: 0.5, metalness: 0.1 }));
     var c = cache || (cache = build()), g = new T.Group(), b = grp(g), q = grp(b), w = grp(q, 0, 0.92, 0), t = grp(w, 0, -0.92, 0), P = { g: g, b: b, t: w, k: null }, legs = [], arms = [];
@@ -89,6 +117,8 @@
       var a = grp(t, s * 0.192, 1.378, 0), u = grp(a), e; u.rotation.set(0.33, 0, s * 0.135); add(u, c.arm); e = grp(u, 0, -0.29, 0); e.rotation.x = -0.63; add(e, s < 0 ? c.foreL : c.foreR); arms.push({ a: a, u: u, e: e });
       if (s < 0) { P.lL = l; P.aL = a; } else { P.lR = l; P.aR = a; }
     });
+    var old = []; g.traverse(function (x) { if (x.isMesh) old.push(x); }); var bones = [t, q]; [0, 1].forEach(function (i) { bones.push(legs[i].h, legs[i].kn, legs[i].an, arms[i].u, arms[i].e); });
+    var W = { P: P, t: t, old: old, bones: bones, vest: vest, helm: helm, harness: o.harness }; if (SK) wear(W); else if (wait) { wait.push(W); load(); }
     // 팔다리 각도에서 무릎·발목·누운 자세를 정한다
     var last = 0;
     function joints() {
@@ -102,7 +132,7 @@
         drop = Math.min(drop, A1 + A2 - A1 * Math.cos(h) - A2 * Math.cos(h + L.k)); if (h > -0.6) seat = false;
       });
       q.position.y = seat || lie > 0.5 || up < 0.8 ? 0 : -Math.max(0, drop);
-      arms.forEach(function (A, i) { var s = i ? 1 : -1; A.u.rotation.z = s * (0.135 + lie * (i ? 0.5 : 0.22)); A.e.rotation.x = -0.63 - lie * (i ? 0.5 : 0); });
+      arms.forEach(function (A, i) { var s = i ? 1 : -1; A.u.rotation.z = s * ((P.real ? 0.18 : 0.135) + lie * (i ? 0.5 : 0.22)); A.e.rotation.x = -0.63 - lie * (i ? 0.5 : 0); });
     }
     g.updateMatrixWorld = function (f) { joints(); T.Object3D.prototype.updateMatrixWorld.call(this, f); };
     P.g.userData.gpWorker = 1; return P;
