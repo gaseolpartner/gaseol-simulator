@@ -442,11 +442,11 @@
     k.box(0.6, 0.05, 4.0, M.dark, -1.7, -3.28, 0); rail(k, [[-2.0, -2.0], [-2.0, 0], [-2.0, 2.0]], -3.25, 1.05, Y); k.rb(0.45, 0.6, 0.8, 0.04, M.lite, -1.68, -2.93, 1.2); k.line([[-1.6, -2.7, 0.85], [-1.55, -2.0, 0.4], [-1.2, -1.2, 0.12]], 0.025, M.rub); k.box(0.3, 0.26, 2.6, RED, -1.13, -0.32, 0); k.done();
     var jb = new T.Mesh(new T.CylinderGeometry(0.13, 0.13, 2.5, 18), M.yel), jr = new T.Mesh(new T.CylinderGeometry(0.075, 0.075, 1, 14), M.steel); jb.position.set(-1.12, -1.7, 0); cage.add(jb); scene.add(jr);
     var lug = grp(scene); k = kit(lug); k.box(0.34, 0.26, 1.9, M.dark, -1.05, MH - 6.25, 0); k.done();
-    var ns = grp(scene); k = kit(ns); mast(k, 0, Y, 0); k.done();
+    var ns = grp(cage, 2.8, -3, 0); k = kit(ns); mast(k, 0, Y, 0); k.done();
     var A = new T.Vector3(), D = new T.Vector3();
     return {
       top: top, jib: jib, trolley: tr, load: load, newSec: ns, sock: sock,
-      climb: function (c) { cage.visible = lug.visible = jr.visible = ns.visible = c; },
+      climb: function (c) { cage.visible = lug.visible = jr.visible = c; },
       pose: function (c) { // 줄과 훅은 짐을 따라간다. 키 올리기 때는 훅을 트롤리 밑에 올려 둔다
         top.updateMatrixWorld(true); if (c) { tr.getWorldPosition(A); hook.position.set(A.x, A.y - 4.2, A.z); hook.rotation.y = 0; } else { hook.position.copy(load.position); hook.rotation.y = load.rotation.y; } hook.updateMatrixWorld(true);
         ropes.forEach(function (r, i) { var s = i ? 1 : -1; tr.localToWorld(A.set(s * 0.44, -0.04, 0)); hook.localToWorld(D.set(s * 0.3, 2.04, 0)); lay(r, A.clone(), D.clone()); });

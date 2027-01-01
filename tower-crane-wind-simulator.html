@@ -284,7 +284,7 @@ html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pret
     var c = S.job === 'climb', lift = c ? Math.min(1, S.prog * 2) * 3 : 0;
     // 윗부분과 승강 틀이 함께 한 칸(3m) 올라가고, 생긴 빈자리로 새 마스트가 옆에서 들어온다. 기울 때는 승강 틀 아래쪽을 중심으로 기운다
     top.position.set(4.5 * Math.sin(S.tilt), MH - 3 + lift - 4.5 + 4.5 * Math.cos(S.tilt), 0); top.rotation.z = -S.tilt;
-    if (c) newSec.position.set(2.8 - Math.max(0, S.prog * 2 - 1) * 2.8, MH - 6 + lift, 0);
+    if (c) newSec.position.x = 2.8 - Math.max(0, S.prog * 2 - 1) * 2.8;
     var tx = 22, trW = new THREE.Vector3(); trolley.position.x = tx;
     trolley.getWorldPosition(trW);
     var loadTop = 21 - S.prog * 6.6 * (c ? 0 : 1) - (c ? 4 : 0);
