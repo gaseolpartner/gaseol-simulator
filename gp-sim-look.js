@@ -202,7 +202,7 @@
     function rnd(a, b) { return a + Math.random() * (b - a); }
     function ground() { return L.yard ? L.yard.position.y : 0; }
     function burst(x, y, z, E, n, m, dry) {   // E: 세기 0~1, dry: 흙이 아닌 바닥(콘크리트 가루)
-      if (no) return; var i, f, v, z1 = 0.22 + 0.95 * E; for (i = 0; i < n; i++) { f = rnd(0, 6.283); v = rnd(1.2, 6.5) * (0.22 + E); if (D.length >= DUSTN) D.shift(); D.push({ x: x + Math.cos(f) * rnd(0, 0.5) * z1, y: y + rnd(0.1, 0.45) * z1, z: z + Math.sin(f) * rnd(0, 0.5) * z1, vx: Math.cos(f) * v, vy: rnd(0.4, 4.4) * (0.2 + E), vz: Math.sin(f) * v, t: -rnd(0, 0.10), T: rnd(1.5, 3.4) * (0.55 + 0.65 * E), s: rnd(0.5, 1.1) * z1, g: rnd(1.6, 3.4) * z1, a: rnd(0.35, 0.72) * (dry ? 0.5 : 1), r: f * 7, w: rnd(-0.35, 0.35), k: Math.floor(rnd(0, 7.99)) }); }
+      if (no) return; var i, f, v, z1 = 0.22 + 0.95 * E; for (i = 0; i < n; i++) { f = rnd(0, 6.283); v = rnd(1.2, 6.5) * (0.22 + E); if (D.length >= DUSTN) D.shift(); D.push({ x: x + Math.cos(f) * rnd(0, 0.5) * z1, y: y + rnd(0.1, 0.45) * z1, z: z + Math.sin(f) * rnd(0, 0.5) * z1, vx: Math.cos(f) * v, vy: rnd(0.4, 4.4) * (0.2 + E), vz: Math.sin(f) * v, t: -rnd(0, 0.10), T: rnd(1.2, 2.8) * (0.55 + 0.65 * E), s: rnd(0.5, 1.1) * z1, g: rnd(1.6, 3.4) * z1, a: rnd(0.26, 0.60) * (dry ? 0.5 : 1), r: f * 7, w: rnd(-0.35, 0.35), k: Math.floor(rnd(0, 7.99)) }); }
       for (i = 0; i < m; i++) { f = rnd(0, 6.283); v = rnd(0.8, 5.2) * (0.25 + E); var big = Math.pow(Math.random(), 3.2); if (K.length >= CLODN) K.shift(); K.push({ x: x + Math.cos(f) * rnd(0, 0.5) * z1, y: y + 0.06, z: z + Math.sin(f) * rnd(0, 0.5) * z1, vx: Math.cos(f) * v, vy: rnd(1.5, 6.4) * (0.25 + 0.8 * E), vz: Math.sin(f) * v, s: 0.012 + 0.03 * E + 0.10 * big * E, a: f, b: f * 3, wa: rnd(-12, 12), wb: rnd(-12, 12), t: 0, T: rnd(9, 14) }); }
     }
     // 부재마다 움직인 거리를 잰다
@@ -246,7 +246,7 @@
     function settle() {
       if (!hit.length) return; var G = ground(), pick = [], v = 0, s = 0, man = true, i; turn++; hit.forEach(function (h) { if (h.o) h.o.userData.gpHit = turn; if (!h.man) s += h.s * h.s * h.s / (h.o ? 5 : 1); }); s = Math.cbrt(s); if (calm > 0) { hit.length = 0; return; }
       hit.sort(function (a, b) { return a.y - a.r - b.y + b.r; }); for (i = 0; i < hit.length && pick.length < 12; i++) { var h = hit[i]; if (pick.some(function (w) { return Math.abs(w.x - h.x) + Math.abs(w.z - h.z) + Math.abs(w.y - h.y) < 0.9; })) continue; if (i > 40) break; var f = under(h, G, s); if (f === null) continue; h.f = f; pick.push(h); v = Math.max(v, h.v); s = Math.max(s, h.s); if (!h.man) man = false; } hit.length = 0; if (!pick.length) return;
-      var E = Math.min(1, v * s / 9) * (man ? 0.8 : 1); E = Math.max(0.04, E); var n = Math.max(2, Math.round((mobile ? 22 : 64) * Math.sqrt(E) / pick.length)), m = Math.round((mobile ? 30 : 110) * E / pick.length);
+      var E = Math.min(1, v * s / 15) * (man ? 0.8 : 1); E = Math.max(0.04, E); var n = Math.max(2, Math.round((mobile ? 22 : 64) * Math.sqrt(E) / pick.length)), m = Math.round((mobile ? 30 : 110) * E / pick.length);
       pick.forEach(function (h) { var soil = h.f === G; burst(h.x, h.f, h.z, E, soil ? n : Math.ceil(n / 2), man || !soil ? 0 : m, !soil); }); if (!man && E > 0.45) { sh = Math.max(sh, E); shT = 0; } calm = 0.12;
     }
     var ord = [];
