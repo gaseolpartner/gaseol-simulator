@@ -174,7 +174,7 @@
     } };
   }
   // ---------- 움직임 ----------
-  var DUSTN = mobile ? 50 : 150, CLODN = mobile ? 50 : 170, SHUT = 0.055;
+  var DUSTN = mobile ? 50 : 180, CLODN = mobile ? 50 : 170, SHUT = 0.055;
   // 길가의 나무: AI 사진을 입힌 판을 늘 보는 쪽으로 세우고, 위로 갈수록 바람에 휜다
   function trees(d) {
     var n = 0, P = [], A = [], i, j, s = 11; function r() { s = (s * 16807) % 2147483647; return s / 2147483647; }
@@ -244,11 +244,11 @@
       if (h.y - h.r < G + 0.45 && h.y > G - 0.8) return G; rc.camera = eye; rc.set(p.set(h.x, h.y + 0.25, h.z), dn); rc.near = 0; rc.far = h.r + 0.75; var a = rc.intersectObjects(scene.children, true), i, o, w; for (i = 0; i < a.length; i++) { o = a[i].object; if (!o.isMesh || o.isSkinnedMesh || o === h.o || o.userData.gpHit === turn || o.userData.gpLook || o.userData.gpV > 0.3) continue; for (w = o; w; w = w.parent) if (w.visible === false || w.userData.gpWorker) break; if (!w) return a[i].point.y; } return !h.man && all > 0.6 && h.y - h.r < G + 2.4 ? G : null;   // 판이 받침을 깔고 주저앉은 것도 바닥 먼지를 일으킨다
     }
     function settle() {
-      if (!hit.length) return; var G = ground(), pick = [], v = 0, s = 0, man = true, i; turn++; hit.forEach(function (h) { if (h.o) h.o.userData.gpHit = turn; if (!h.man) s += h.s * h.s * h.s / (h.o ? 5 : 1); }); s = Math.cbrt(s); if (s > 0.15) { var far = 0, h0 = null; hit.forEach(function (h) { if (h.man || !h.o || h.s < 0.1) return; if (!h0) h0 = h; far = Math.max(far, Math.hypot(h.x - h0.x, h.y - h0.y, h.z - h0.z)); }); s = Math.max(s, Math.min(1.3, far * 0.09)); }   // 붐처럼 길게 이어진 것은 한 덩어리로 본다 if (calm > 0) { hit.length = 0; return; }
+      if (!hit.length) return; var G = ground(), pick = [], v = 0, s = 0, man = true, i; turn++; hit.forEach(function (h) { if (h.o) h.o.userData.gpHit = turn; if (!h.man) s += h.s * h.s * h.s / (h.o ? 5 : 1); }); s = Math.cbrt(s); var far = 0, h0 = null; if (s > 0.15) { hit.forEach(function (h) { if (h.man || !h.o || h.s < 0.1) return; if (!h0) h0 = h; far = Math.max(far, Math.hypot(h.x - h0.x, h.y - h0.y, h.z - h0.z)); }); s = Math.max(s, Math.min(1.3, far * 0.09)); }   // 붐처럼 길게 이어진 것은 한 덩어리로 본다 if (calm > 0) { hit.length = 0; return; }
       hit.sort(function (a, b) { return a.y - a.r - b.y + b.r; }); for (i = 0; i < hit.length && pick.length < 12; i++) { var h = hit[i]; if (pick.some(function (w) { return Math.abs(w.x - h.x) + Math.abs(w.z - h.z) + Math.abs(w.y - h.y) < 0.9; })) continue; if (i > 40) break; var f = under(h, G, s); if (f === null) continue; h.f = f; pick.push(h); v = Math.max(v, h.v); s = Math.max(s, h.s); if (!h.man) man = false; } hit.length = 0; if (!pick.length) return;
-      var E = Math.min(1, v * s / 15) * (man ? 0.8 : 1); E = Math.min(0.55, Math.max(0.04, E)); var n = Math.max(2, Math.round((mobile ? 22 : 64) * Math.sqrt(E) / pick.length)), m = Math.round((mobile ? 30 : 110) * E / pick.length);
-      var few = !man && E > 0.3, soils = pick.filter(function (h) { return h.f === G; }).length;   // 한두 곳만 닿아도 그 자리에는 넉넉히
-      pick.forEach(function (h) { var soil = h.f === G, a = soil && few ? Math.max(n, Math.round((mobile ? 10 : 26) / soils)) : soil ? n : Math.ceil(n / 2), b = man || !soil ? 0 : few ? Math.max(m, Math.round((mobile ? 14 : 46) / soils)) : m; burst(h.x, h.f, h.z, E, a, b, !soil); }); if (!man && E > 0.45) { sh = Math.max(sh, E); shT = 0; } calm = 0.12;
+      var E = Math.min(1, v * s / 15) * (man ? 0.8 : 1); E = Math.min(0.55, Math.max(0.04, E)); var many = 1 + Math.min(1.1, far / 9), n = (mobile ? 22 : 64) * Math.sqrt(E) * many, m = (mobile ? 30 : 110) * E * many, tot = 0;
+      pick.forEach(function (h) { h.w = Math.pow(Math.max(0.12, 1 - Math.max(0, h.y - h.r - h.f) / 1.6), 2); tot += h.w; });   // 바닥에 가까이 닿은 자리일수록 많이
+      pick.forEach(function (h) { var soil = h.f === G, k = h.w / tot, a = Math.max(2, Math.round(n * k)), b = man || !soil ? 0 : Math.round(m * k); burst(h.x, h.f, h.z, E, soil ? a : Math.ceil(a / 2), b, !soil); }); if (!man && E > 0.45) { sh = Math.max(sh, E); shT = 0; } calm = 0.12;
     }
     var ord = [];
     return { fast: fast, burst: burst, calm: function (cam) { cam.projectionMatrix.elements[8] = e8; cam.projectionMatrix.elements[9] = e9; }, step: function (cam, now) { eye = cam;
