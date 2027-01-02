@@ -107,7 +107,7 @@
     var S = 'vec3(' + [d.x, d.y, d.z].map(function (v) { return v.toFixed(4); }).join(',') + ')';
     return `
       vec3 gpAirC(vec3 v) { float s = max(dot(v, ${S}), 0.0); return mix(vec3(0.745, 0.805, 0.86), vec3(1.0, 0.925, 0.80), 0.65 * pow(s, 3.0) + 0.06); }
-      float gpAirF(vec3 w) { float d = max(length(w) - 5.0, 0.0), t = w.y / 40.0, g = abs(t) < 0.001 ? 1.0 : (1.0 - exp(-t)) / t; return 1.0 - exp(-0.0052 * d * exp(-max(cameraPosition.y, 0.0) / 40.0) * g); }
+      float gpAirF(vec3 w) { float d = max(length(w) - 5.0, 0.0), t = w.y / 40.0, g = abs(t) < 0.001 ? 1.0 : (1.0 - exp(-t)) / t; return 1.0 - exp(-0.0062 * d * exp(-max(cameraPosition.y, 0.0) / 40.0) * g); }
       vec3 gpGrade(vec3 c) { c = clamp(c, 0.0, 1.0); c = mix(c, c * c * (3.0 - 2.0 * c), 0.36); float l = dot(c, vec3(0.299, 0.587, 0.114)); c = mix(vec3(l), c, 0.95); return clamp(c + mix(vec3(-0.008, 0.002, 0.018), vec3(0.018, 0.008, -0.016), smoothstep(0.15, 0.8, l)), 0.0, 1.0); }`;
   }
   function airOn(d) {
@@ -123,7 +123,7 @@
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vGpF;').replace('#include <project_vertex>', '#include <project_vertex>\n vGpF = (vec4(mvPosition.xyz, 0.0) * viewMatrix).xyz;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vGpF;' + air(d)).replace('#include <fog_fragment>', `
         { vec3 v = normalize(vGpF); float s = max(dot(v, normalize(vec3(${d.x.toFixed(4)}, ${(d.y * 0.45).toFixed(4)}, ${d.z.toFixed(4)}))), 0.0);
-          gl_FragColor.rgb = gpGrade(mix(gl_FragColor.rgb, gpAirC(v), ${far ? '0.62 * exp(-max(v.y, 0.0) * 9.0)' : '0.14 + 0.30 * exp(-max(v.y, 0.0) * 6.0)'}) + vec3(0.16, 0.12, 0.06) * pow(s, 5.0)); }`);
+          gl_FragColor.rgb = gpGrade(mix(gl_FragColor.rgb, gpAirC(v), ${far ? '0.62 * exp(-max(v.y, 0.0) * 9.0)' : '0.16 + 0.34 * exp(-max(v.y, 0.0) * 6.0)'}) + vec3(0.16, 0.12, 0.06) * pow(s, 5.0)); }`);
     };
     m.customProgramCacheKey = function () { return far ? 'gpSky' : 'gpRing'; };
   }
