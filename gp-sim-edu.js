@@ -19,10 +19,16 @@
     x.fillStyle = '#D3D7DA'; x.fillRect(0, 0, 128, 128); for (var i = 0; i < 260; i++) { x.fillStyle = 'rgba(' + (i % 2 ? '255,255,255' : '90,84,74') + ',.07)'; x.fillRect(i * 37 % 128, i * 53 % 128, 9, 3); }
     for (var a = 0; a < 4; a++) for (var b = 0; b < 4; b++) { var u = 16 + a * 32, v = 16 + b * 32, r = (a + b) % 2 ? 7 : 4; x.fillStyle = '#F1F3F4'; x.beginPath(); x.arc(u - 1, v - 1, r + 3, 0, 7); x.fill(); x.fillStyle = '#8C9197'; x.beginPath(); x.arc(u + 1, v + 1, r + 2, 0, 7); x.fill(); x.fillStyle = '#2C3034'; x.beginPath(); x.arc(u, v, r, 0, 7); x.fill(); }
   }));
-  function netTex(bg) { return tex(canvas(128, 128, function (x) { x.clearRect(0, 0, 128, 128); x.fillStyle = 'rgba(255,255,255,' + bg + ')'; x.fillRect(0, 0, 128, 128); x.strokeStyle = 'rgba(255,255,255,.95)'; x.lineWidth = 5; for (var i = 0; i <= 4; i++) { x.beginPath(); x.moveTo(i * 32, 0); x.lineTo(i * 32, 128); x.moveTo(0, i * 32); x.lineTo(128, i * 32); x.stroke(); } })); }
+  var ply = tex(canvas(512, 512, function (x) { // 거푸집 합판: 1.2m x 1.2m, 옅은 나뭇결
+    x.fillStyle = '#C79F66'; x.fillRect(0, 0, 512, 512); var s = 7, i; function r() { s = (s * 16807) % 2147483647; return s / 2147483647; }
+    for (i = 0; i < 420; i++) { x.fillStyle = (r() > 0.5 ? 'rgba(96,62,28,' : 'rgba(240,210,160,') + (0.03 + r() * 0.07) + ')'; x.fillRect(r() * 512, r() * 512 - 90, 0.8 + r() * 3, 90 + r() * 300); }
+    for (i = 0; i < 9; i++) { x.strokeStyle = 'rgba(92,58,26,.16)'; x.lineWidth = 1.6; var u = r() * 512, v = r() * 512; for (var k = 1; k < 5; k++) { x.beginPath(); x.ellipse(u, v, k * 5, k * 26, 0, 0, 7); x.stroke(); } }
+    x.fillStyle = 'rgba(60,38,18,.5)'; x.fillRect(0, 0, 2, 512);
+  }));
+  function netTex(bg, ln) { return tex(canvas(128, 128, function (x) { x.clearRect(0, 0, 128, 128); x.fillStyle = 'rgba(255,255,255,' + bg + ')'; x.fillRect(0, 0, 128, 128); x.strokeStyle = 'rgba(255,255,255,' + (ln || 0.95) + ')'; x.lineWidth = 5; for (var i = 0; i <= 4; i++) { x.beginPath(); x.moveTo(i * 32, 0); x.lineTo(i * 32, 128); x.moveTo(0, i * 32); x.lineTo(128, i * 32); x.stroke(); } })); }
   var M = {
     zinc: std(0xC2C8CE, 0.42, 0.75), zinc2: std(0xA7AEB6, 0.5, 0.7), deck: std(0xFFFFFF, 0.5, 0.45, { map: holes }), dark: std(0x2A2E33, 0.6, 0.3), rub: std(0x1A1B1D, 0.92, 0), red: std(0xB8352B, 0.5, 0.2), alu: std(0xE3E6E8, 0.45, 0.2),
-    glass: std(0x6F8DA0, 0.1, 0.35), line: std(0x6A6E72, 0.95, 0), blue: std(0x3D6CB0, 0.5, 0.2), yel: std(0xE8B020, 0.5, 0.15), rope: std(0xE9E4D4, 0.95, 0), wood: std(0xB58B57, 0.9, 0)
+    glass: std(0x5F7F94, 0.08, 0.45, { userData: { gpK: 'glass' } }), line: std(0x6A6E72, 0.95, 0), blue: std(0x3D6CB0, 0.5, 0.2), yel: std(0xE8B020, 0.5, 0.15), rope: std(0xE9E4D4, 0.95, 0), wood: std(0xB58B57, 0.9, 0), ply: std(0xFFFFFF, 0.72, 0, { map: ply })
   };
 
   // ---------- 도형 ----------
@@ -94,12 +100,12 @@
   function feet(D, posts, s) { var seen = {}; posts.forEach(function (p) { var k = p.a.x.toFixed(2) + p.a.z.toFixed(2); if (p.a.y < 0.05 && !seen[k]) { seen[k] = 1; D.at(S.foot, new T.Vector3(p.a.x, 0, p.a.z), null, new T.Vector3(s || 1, s || 1, s || 1)); } }); }
   // 망: 그물 무늬와 테두리 줄
   var NET = {};
-  function net(m, bg) { var p = m.geometry.parameters, hx = m.material.color.getHex(); m.material = NET[hx] || (NET[hx] = std(hx, 0.95, 0, { map: netTex(bg), transparent: true, side: T.DoubleSide, depthWrite: false })); m.geometry = uvm(new T.PlaneGeometry(p.width, p.height), 0.2); m.castShadow = false; m.receiveShadow = true; m.userData.gpSh = 1; return p; }
+  function net(m, bg, ln) { var p = m.geometry.parameters, hx = m.material.color.getHex(); m.material = NET[hx] || (NET[hx] = std(hx, 0.95, 0, { map: netTex(bg, ln), transparent: true, side: T.DoubleSide, depthWrite: false })); m.geometry = uvm(new T.PlaneGeometry(p.width, p.height), 0.2); m.castShadow = false; m.receiveShadow = true; m.userData.gpSh = 1; return p; }
 
   // ---------- 작업자 ----------
   var men = [];
   function man(scene, o) { if (!window.GPW) return null; var P = window.GPW.person(o || {}); scene.add(P.g); men.push(P); return P; }
-  function stand(P, x, y, z, ry, pose) { P.g.position.set(x, y, z); P.g.rotation.y = ry; P.aL.rotation.x = 0.06; P.aR.rotation.x = pose === 'point' ? -1.9 : pose === 'hold' ? -0.75 : -0.05; if (pose === 'hold') P.aL.rotation.x = -0.75; }
+  function stand(P, x, y, z, ry, pose) { P.g.position.set(x, y, z); P.g.rotation.y = ry; P.aL.rotation.x = 0.06; P.aR.rotation.x = pose === 'point' ? -1.9 : -0.08; }
 
   // ---------- 화면마다 ----------
   var PAGE = {
@@ -133,7 +139,7 @@
 
     gang: { groups: ['wallGroup', 'panelGroup', 'walerGroup', 'upperGroup', 'lowerGroup', 'railGroup', 'liftGroup'], build: function (D, g) {
       var bays = parseInt(document.getElementById('bays').value), lifts = parseInt(document.getElementById('lifts').value), W = bays * 1.2, H = lifts * 1.2, z1 = 0.158, i, k2;
-      var ply = boxes(g.panelGroup, function (p) { return p.width > 1 && p.height > 1; }); ply.forEach(function (m) { m.material = std(0xC7A468, 0.9, 0); });
+      var ply = boxes(g.panelGroup, function (p) { return p.width > 1 && p.height > 1; }); ply.forEach(function (m) { m.material = M.ply; m.geometry = uvm(m.geometry, 1.2); });
       if (ply.length) D.panelGroup.kit(function (k) { for (var y = 0.3; y < H - 0.1; y += 0.3) k.box(W - 0.02, 0.045, 0.05, M.blue, 0, y, 0.064); });
       var hole = one(function (k) { k.cyl(0.022, 0.006, M.dark, 0, 0, 0, 'z', 14); });
       if (g.wallGroup.children.length) { D.wallGroup.kit(function (k) { [-0.0195, -0.4205].forEach(function (z) { for (var q = 0; q <= bays; q++) k.box(0.007, H + 0.5, 0.002, M.line, q * 1.2 - W / 2, H / 2, z); for (var r = 1; r <= lifts; r++) k.box(W + 1.2, 0.007, 0.002, M.line, 0, r * 1.2, z); }); for (var x = -W / 2 - 0.3; x <= W / 2 + 0.31; x += 0.2) [-0.32, -0.12].forEach(function (z) { k.cyl(0.008, 0.55, std.rb || (std.rb = std(0x7A4A30, 0.9, 0.2)), x, H + 0.25 + 0.27, z, 'y', 6); }); }); for (i = 0; i < bays; i++) for (k2 = 1; k2 <= lifts; k2++) [-0.019, -0.421].forEach(function (z) { D.wallGroup.at(hole, new T.Vector3(i * 1.2 + 0.6 - W / 2, (k2 - 0.5) * 1.2, z)); }); }
@@ -152,7 +158,7 @@
       D.slabGroup.kit(function (k) { k.box(L + 0.004, 0.012, dep + 0.004, M.line, 0, top - 0.14, 0); boxes(g.slabGroup, function (p) { return p.width < 1; }).forEach(function (m) { var p = m.geometry.parameters; [-1, 1].forEach(function (a) { [-1, 1].forEach(function (b) { for (var n = 0; n < 1; n++) k.cyl(0.011, 0.7, std.rb || (std.rb = std(0x7A4A30, 0.9, 0.2)), m.position.x + a * 0.14, top + 0.33, m.position.z + b * 0.14, 'y', 7); }); }); }); });
       var cv = boxes(g.coverGroup, function (p) { return p.depth > 0.5; })[0]; if (cv) { if (!S.cover) S.cover = tex(canvas(512, 512, function (x) { x.fillStyle = '#F2C21A'; x.fillRect(0, 0, 512, 512); x.fillStyle = '#1B1B1B'; for (var i = -1; i < 9; i++) { [0, 448].forEach(function (y) { x.beginPath(); x.moveTo(i * 72, y); x.lineTo(i * 72 + 36, y); x.lineTo(i * 72 + 84, y + 64); x.lineTo(i * 72 + 48, y + 64); x.fill(); }); } x.textAlign = 'center'; x.font = '900 104px Pretendard,"Malgun Gothic",sans-serif'; x.fillText('추락주의', 256, 232); x.font = '800 54px Pretendard,"Malgun Gothic",sans-serif'; x.fillText('개구부 덮개', 256, 330); x.fillText('치우지 마세요', 256, 398); }), false); mat(cv, std(0xFFFFFF, 0.7, 0.05, { map: S.cover })); boxes(g.coverGroup, function (p) { return p.depth < 0.5; }).forEach(function (m) { m.material = std(0x222222, 1, 0, { transparent: true, opacity: 0, depthWrite: false }); m.userData.gpSh = 1; m.castShadow = false; }); D.coverGroup.kit(function (k) { var v = cv.position; [-1, 1].forEach(function (a) { [-1, 1].forEach(function (b) { k.cyl(0.016, 0.02, M.zinc, v.x + a * 0.54, v.y + 0.024, v.z + b * 0.54, 'y', 6); }); }); }); cv.position.y += 0.012; }
       var rs = cyl(g.railGroup).map(seg); nodes(rs.filter(vert), rs.filter(level), function (v, d, a, b, old) { if (!old) D.railGroup.at(S.small, v, axes(UP, d)); }); rs.filter(vert).forEach(function (s) { D.railGroup.at(S.plate, s.a.clone().setY(top + 0.006), axes(X, UP), new T.Vector3(1, 0.9, 0.9)); });
-      ['netGroup', 'vnetGroup'].forEach(function (n) { g[n].children.forEach(function (c) { if (!c.isGroup) return; c.children.forEach(function (m) { if (m.isLineSegments) { m.material.visible = false; return; } var p = net(m, n === 'netGroup' ? 0.16 : 0.34), q = c.quaternion, o = c.position, pt = function (x, y) { var v = new T.Vector3(x, y, 0).applyQuaternion(q).add(o); return [v.x, v.y, v.z]; }, w = p.width / 2, h = p.height / 2; D[n].kit(function (k) { k.line([pt(-w, -h), pt(w, -h), pt(w, h), pt(-w, h), pt(-w, -h)], n === 'netGroup' ? 0.014 : 0.008, M.rope); if (n === 'netGroup') k.rod(pt(-w, h), pt(w, h), 0.024, M.zinc); }); }); }); cyl(g[n]).map(seg).forEach(function (s) { var lo = s.a.y < s.b.y ? s.a : s.b, hi = lo === s.a ? s.b : s.a; D[n].at(S.plate, new T.Vector3(lo.x, lo.y, dep / 2 + 0.005), axes(UP, Z)); D[n].at(S.clamp, hi, axes(UP, X)); }); });
+      ['netGroup', 'vnetGroup'].forEach(function (n) { g[n].children.forEach(function (c) { if (!c.isGroup) return; c.children.forEach(function (m) { if (m.isLineSegments) { m.material.visible = false; return; } var p = net(m, n === 'netGroup' ? 0.14 : 0.16), q = c.quaternion, o = c.position, pt = function (x, y) { var v = new T.Vector3(x, y, 0).applyQuaternion(q).add(o); return [v.x, v.y, v.z]; }, w = p.width / 2, h = p.height / 2; D[n].kit(function (k) { k.line([pt(-w, -h), pt(w, -h), pt(w, h), pt(-w, h), pt(-w, -h)], n === 'netGroup' ? 0.014 : 0.008, M.rope); if (n === 'netGroup') k.rod(pt(-w, h), pt(w, h), 0.024, M.zinc); }); }); }); cyl(g[n]).map(seg).forEach(function (s) { var lo = s.a.y < s.b.y ? s.a : s.b, hi = lo === s.a ? s.b : s.a; D[n].at(S.plate, new T.Vector3(lo.x, lo.y, dep / 2 + 0.005), axes(UP, Z)); D[n].at(S.clamp, hi, axes(UP, X)); }); });
       stand(men[0], L * 0.2, top, 0.4, 0.3, 'hold'); stand(men[1], -L / 2 - 1.6, 0, 2.4, 1.9, 'point');
     }, men: [{ harness: true }, {}], on: { 0: ['railGroup'] } },
 
@@ -161,7 +167,7 @@
       pins(D.braceGroup, cyl(g.braceGroup).map(seg), S.swivel, 0.9); decks(D.platformsGroup, boxes(g.platformsGroup), 'x');
       var tr = boxes(g.stairsGroup, function (p) { return p.height > 0.02; }); shared(tr, function () { return 't'; }, function (p) { var w = p.width, h = p.height, d = p.depth; return uvm(solo(function (k, m) { k.box(w, 0.006, d, m, 0, h / 2 - 0.003, 0); k.box(0.006, h, d, m, w / 2 - 0.003, 0, 0); k.box(0.006, h, d, m, -w / 2 + 0.003, 0, 0); k.box(w, h, 0.006, m, 0, 0, d / 2 - 0.003); k.box(w, h, 0.006, m, 0, 0, -d / 2 + 0.003); }), 0.2); });
       boxes(g.stairsGroup, function (p) { return p.height < 0.02; }).forEach(function (m) { m.material = std(0x222222, 1, 0, { transparent: true, opacity: 0, depthWrite: false }); m.userData.gpSh = 1; m.castShadow = false; });
-      var fl = []; tr.forEach(function (m) { m.material = M.deck; var a = fl[fl.length - 1], p = a && a[a.length - 1].position; if (a && Math.abs(m.position.y - p.y - 0.19) < 0.01 && Math.abs(m.position.z - p.z) < 0.01) a.push(m); else fl.push([m]); });
+      var fl = []; tr.forEach(function (m) { m.material = M.deck; var a = fl[fl.length - 1], p = a && a[a.length - 1].position; if (a && Math.abs(m.position.y - p.y - 0.19) < 0.01 && Math.abs(m.position.z - p.z) < 0.01 && (a.length < 2 || (m.position.x - p.x) * (p.x - a[0].position.x) > 0)) a.push(m); else fl.push([m]); });
       D.stairsGroup.kit(function (k) { fl.forEach(function (a) { var p = a[0].position, q = a[a.length - 1].position, dx = (q.x - p.x) / Math.max(1, a.length - 1); [-1, 1].forEach(function (s) { var z = p.z + s * 0.325, A = [p.x - dx * 0.6, p.y - 0.114 - 0.02, z], B = [q.x + dx * 0.6, q.y + 0.114 - 0.02, z], v = new T.Vector3(B[0] - A[0], B[1] - A[1], 0), len = v.length(); k.box(len, 0.15, 0.03, M.zinc2, (A[0] + B[0]) / 2, (A[1] + B[1]) / 2, z, 0, 0, Math.atan2(v.y, v.x)); }); }); });
       var sv = cyl(g.stairsGroup).map(seg); sv.filter(vert).forEach(function (s) { D.stairsGroup.at(S.small, s.b, null, new T.Vector3(0.9, 0.9, 0.9)); });
       var rs = cyl(g.railsGroup).map(seg); nodes(rs.filter(vert), rs.filter(level), function (v, d, a, b, old) { if (!old) D.railsGroup.at(S.small, v, axes(UP, d), new T.Vector3(1.05, 1.05, 1.05)); });
@@ -182,7 +188,7 @@
         else if (h === 0x8B4513) { var kk = 'jb' + p.width; m.geometry = steps[kk] || (steps[kk] = jackBase2(p.width, p.height)); }
         else if (h === 0x808080 && p.height > 2) m.geometry = ladderGeo(p.width, p.height, p.depth);
         else if (h === 0x808080) { m.geometry = new T.CylinderGeometry(p.height / 2, p.height / 2, p.width, 10); m.geometry.rotateZ(Math.PI / 2); m.geometry.scale(1, 1, p.depth / p.height * 0.3); }
-      } else if (t === 'PlaneGeometry' && h === 0x00AA00) net(m, 0.22);
+      } else if (t === 'PlaneGeometry' && h === 0x00AA00) net(m, 0.1, 0.42);
     });
     var busy = parts.some(function (m) { return m.userData.isNew; }), key = busy ? '' : parts.length + ':' + (parts.length ? parts[0].id + ',' + parts[parts.length - 1].id : '');
     if (key === stepN) return; stepN = key; if (stepD) { stepD.drop(); stepD = null; } if (!key || !parts.length) return;
@@ -194,6 +200,20 @@
     D.end();
   }
   function jackBase2(s, h) { var t = s > 1 ? 0.35 : 0.6; return solo(function (k, m) { k.box(s, h * 0.55, s, m, 0, -h * 0.225, 0); k.box(s * t, h * 0.45, s * t, m, 0, h * 0.275, 0); }); }
+
+  // 시스템 비계·동바리 화면은 마우스로만 돌릴 수 있어서, 안내 글대로 손가락으로도 돌리고 키우게 한다
+  function touch(R) {
+    var c = R.domElement, last = null; c.style.touchAction = 'none';
+    function read(e) { var a = e.touches[0], b = e.touches[1]; return b ? { n: 2, d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) } : { n: 1, x: a.clientX, y: a.clientY }; }
+    c.addEventListener('touchstart', function (e) { last = read(e); }, { passive: true });
+    c.addEventListener('touchmove', function (e) {
+      var q = read(e), cam = G('camera'), y = G('currentSystem') === 'support' ? 5 : 3, p = cam.position; if (e.cancelable) e.preventDefault(); if (!last || last.n !== q.n) { last = q; return; }
+      if (q.n === 2) { var k = Math.max(0.8, Math.min(1.25, last.d / (q.d || 1))), L = p.length() * k; if (L > 7 && L < 60) p.multiplyScalar(k); }
+      else { var a = (q.x - last.x) * 0.01, x = p.x, z = p.z; p.x = x * Math.cos(a) - z * Math.sin(a); p.z = x * Math.sin(a) + z * Math.cos(a); p.y = Math.max(5, Math.min(30, p.y + (q.y - last.y) * 0.05)); }
+      cam.lookAt(0, y, 0); last = q;
+    }, { passive: false });
+    c.addEventListener('touchend', function (e) { last = e.touches.length ? read(e) : null; }, { passive: true });
+  }
 
   // ---------- 그리기 직전에 부르기 ----------
   var P = PAGE[page], D = {}, sig = '', on = false;
@@ -212,7 +232,7 @@
   var R0 = T.WebGLRenderer; if (typeof R0 !== 'function') return;
   T.WebGLRenderer = new Proxy(R0, { construct: function (t, a, n) {
     a = [Object.assign({}, a[0], { preserveDrawingBuffer: true })];   // 사진 저장이 빈 그림이 되지 않게
-    var R = Reflect.construct(t, a, n), draw = R.render, busy = false;
+    var R = Reflect.construct(t, a, n), draw = R.render, busy = false; if (page === 'steps') touch(R);
     R.render = function (scene) { if (!busy && scene && scene === G('scene')) { busy = true; try { tick(scene); } catch (e) { if (window.console) console.warn('gp-sim-edu', e); } busy = false; } return draw.apply(R, arguments); };
     return R;
   } });
