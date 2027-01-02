@@ -123,7 +123,7 @@
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vGpF;').replace('#include <project_vertex>', '#include <project_vertex>\n vGpF = (vec4(mvPosition.xyz, 0.0) * viewMatrix).xyz;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vGpF;' + air(d)).replace('#include <fog_fragment>', `
         { vec3 v = normalize(vGpF); float s = max(dot(v, normalize(vec3(${d.x.toFixed(4)}, ${(d.y * 0.45).toFixed(4)}, ${d.z.toFixed(4)}))), 0.0);
-          gl_FragColor.rgb = gpGrade(mix(gl_FragColor.rgb, gpAirC(v), ${far ? '0.62 * exp(-max(v.y, 0.0) * 9.0)' : '0.12 + 0.27 * exp(-max(v.y, 0.0) * 6.0)'}) + vec3(0.16, 0.12, 0.06) * pow(s, 5.0)); }`);
+          gl_FragColor.rgb = gpGrade(mix(gl_FragColor.rgb, gpAirC(v), ${far ? '0.46 * exp(-max(v.y, 0.0) * 9.0)' : '0.10 + 0.20 * exp(-max(v.y, 0.0) * 6.0)'}) + vec3(0.16, 0.12, 0.06) * pow(s, 5.0)); }`);
     };
     m.customProgramCacheKey = function () { return far ? 'gpSky' : 'gpRing'; };
   }
@@ -142,9 +142,9 @@
         vec3 n = normalize(cross(abs(r.z) < abs(l.z) ? r : l, abs(t.z) < abs(b.z) ? t : b)); float an = fract(52.9829 * fract(dot(gl_FragCoord.xy, vec2(0.06711, 0.005837)))) * 6.2832, o = 0.0, q = 0.0;
         for (int i = 0; i < 18; i++) {
           float k = (float(i) + 0.5) / 18.0, R = i < 9 ? 0.35 : 1.5, f = an + float(i) * 2.39996; vec2 s = vec2(cos(f), sin(f)) * sqrt(i < 9 ? k * 2.0 : k * 2.0 - 1.0) * R * P.xy / -p.z * 0.5; if (length(s / px) < 1.0) continue;
-          vec3 v = V(u + s) - p; float vv = dot(v, v), vn = dot(v, n) - 0.012 * -p.z * 0.25; float e = max(R * R - vv, 0.0) / (R * R); o += e * e * max(vn, 0.0) / (sqrt(vv) + 0.03) * (i < 9 ? 1.0 : 1.25); q += 1.0;
+          vec3 v = V(u + s) - p; float vv = dot(v, v), vn = dot(v, n) - 0.012 * -p.z * 0.25; float e = max(R * R - vv, 0.0) / (R * R); o += e * e * max(vn, 0.0) / (sqrt(vv) + 0.03) * (i < 9 ? 1.0 : 0.75); q += 1.0;
         }
-        gl_FragColor = vec4(vec3(1.0 - clamp(o / max(q, 1.0) * 7.5, 0.0, 0.9)), 1.0);
+        gl_FragColor = vec4(vec3(1.0 - clamp(o / max(q, 1.0) * 7.5, 0.0, 0.62)), 1.0);
       }` });
     var q = new T.Mesh(new T.PlaneGeometry(2, 2), calc); q.frustumCulled = false; sc.add(q);
     var lay = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ uniforms: U, vertexShader: VS, depthTest: false, depthWrite: false, transparent: true, toneMapped: false, blending: T.CustomBlending, blendSrc: T.ZeroFactor, blendDst: T.SrcColorFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor, fragmentShader: COM + `
