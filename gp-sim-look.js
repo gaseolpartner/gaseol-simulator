@@ -246,7 +246,7 @@
     function settle() {
       if (!hit.length) return; var G = ground(), pick = [], v = 0, s = 0, man = true, i; turn++; hit.forEach(function (h) { if (h.o) h.o.userData.gpHit = turn; if (!h.man) s += h.s * h.s * h.s / (h.o ? 5 : 1); }); s = Math.cbrt(s); if (calm > 0) { hit.length = 0; return; }
       hit.sort(function (a, b) { return a.y - a.r - b.y + b.r; }); for (i = 0; i < hit.length && pick.length < 12; i++) { var h = hit[i]; if (pick.some(function (w) { return Math.abs(w.x - h.x) + Math.abs(w.z - h.z) + Math.abs(w.y - h.y) < 0.9; })) continue; if (i > 40) break; var f = under(h, G, s); if (f === null) continue; h.f = f; pick.push(h); v = Math.max(v, h.v); s = Math.max(s, h.s); if (!h.man) man = false; } hit.length = 0; if (!pick.length) return;
-      var E = Math.min(1, v * s / 15) * (man ? 0.8 : 1); E = Math.max(0.04, E); var n = Math.max(2, Math.round((mobile ? 22 : 64) * Math.sqrt(E) / pick.length)), m = Math.round((mobile ? 30 : 110) * E / pick.length);
+      var E = Math.min(1, v * s / 15) * (man ? 0.8 : 1); E = Math.min(0.62, Math.max(0.04, E)); var n = Math.max(2, Math.round((mobile ? 22 : 64) * Math.sqrt(E) / pick.length)), m = Math.round((mobile ? 30 : 110) * E / pick.length);
       pick.forEach(function (h) { var soil = h.f === G; burst(h.x, h.f, h.z, E, soil ? n : Math.ceil(n / 2), man || !soil ? 0 : m, !soil); }); if (!man && E > 0.45) { sh = Math.max(sh, E); shT = 0; } calm = 0.12;
     }
     var ord = [];
