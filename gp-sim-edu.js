@@ -9,6 +9,8 @@
   if (!window.THREE || !window.GPM || window.__gpSimEdu) return;
   window.__gpSimEdu = true;
   var T = window.THREE, me = document.currentScript, page = me && me.getAttribute('data-p'), UP = new T.Vector3(0, 1, 0), X = new T.Vector3(1, 0, 0), Z = new T.Vector3(0, 0, 1);
+  // 휴대폰: 누르는 자리는 높이 44 그대로 두고, 보이는 막대는 얇게 그려 위의 글자를 가리지 않게 한다
+  (function () { var c = document.createElement('style'); c.textContent = '@media(max-width:820px){#controls input[type=range]{background:linear-gradient(#333,#333) center/100% 6px no-repeat}}'; document.head.appendChild(c); })();
   function G(n) { try { return (0, eval)(n); } catch (e) { return undefined; } }
   function std(c, r, m, o) { return new T.MeshStandardMaterial(Object.assign({ color: c, roughness: r, metalness: m }, o || {})); }
   function canvas(w, h, f) { var c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); return c; }
