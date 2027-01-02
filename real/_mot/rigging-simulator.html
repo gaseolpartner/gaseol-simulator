@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<script>window.GP_HASH0="#angle&play";</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>줄걸이 각도 시뮬레이터 | 가설파트너</title>
+<meta name="claude:search" content="줄걸이 3D 시뮬레이터에 모션 효과와 AI 사진 배경을 넣은 견본.">
+<meta name="description" content="와이어 줄걸이 각도를 벌릴수록 한 줄에 걸리는 힘이 커지는 것을 3D로 보는 안전교육 시뮬레이터. 각도계수, 안전계수 5, 와이어 파단과 자재 낙하.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="gp-sim-quality.js"></script>
+<script src="gp-sim-look.js"></script>
+<script src="gp-sim-worker.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="gp-sim-sound.js" data-p="rigging"></script>
+<style>
+html,body{margin:0;height:100%;background:#1B1B1B;color:#EEEEEE;font-family:Pretendard,'Malgun Gothic',sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+#app{position:fixed;left:0;right:0;bottom:0;top:40px;display:flex}
+#view{position:relative;flex:1;min-width:0;background:#15171A;overflow:hidden}
+#view canvas{display:block;width:100%;height:100%;touch-action:none}
+#panel{width:370px;flex:none;overflow-y:auto;background:#222222;border-left:1px solid #3A3A3A;padding:18px 18px 32px}
+#panel h1{font-size:20px;margin:0 0 6px;color:#FFFFFF;font-weight:800}
+#panel .lead{margin:0 0 16px;color:#BBBBBB;font-size:13.5px;line-height:1.6}
+.sec{border-top:1px solid #3A3A3A;padding-top:14px;margin-top:14px}
+.sec h2{font-size:14px;margin:0 0 10px;color:#F2B705;font-weight:800;letter-spacing:-.2px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}
+.row label{font-size:13.5px;color:#DDDDDD;flex:1}
+.row select,.row input[type=number]{width:150px;background:#1B1B1B;color:#FFFFFF;border:1px solid #444444;border-radius:8px;padding:7px 8px;font:inherit;font-size:13.5px}
+.row input[type=number]{width:100px;text-align:right}
+.slider{margin:6px 0 10px}
+.slider .top{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px;color:#DDDDDD}
+.slider .top b{color:#FFFFFF;font-size:16px}
+.slider input[type=range]{width:100%;accent-color:#F2B705;margin:6px 0 0}
+.big .top b{font-size:26px;color:#F2B705}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.btn{background:#F2B705;color:#1B1B1B;border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.btn:hover{background:#D9A300}
+.btn.line{background:transparent;color:#FFFFFF;border:1px solid #555555}
+.btn.line:hover{border-color:#F2B705;color:#F2B705}
+.note{font-size:12.5px;color:#999999;line-height:1.6;margin:6px 0 0}
+.res{background:#1B1B1B;border:1px solid #3A3A3A;border-radius:12px;padding:12px 14px;margin:8px 0}
+.res .k{font-size:12.5px;color:#AAAAAA}
+.res .v{font-size:18px;font-weight:800;color:#FFFFFF;margin-top:2px}
+.res .s{font-size:12.5px;color:#BBBBBB;margin-top:3px;line-height:1.5}
+.ok{color:#4CC38A !important}.warn{color:#F2B705 !important}.ng{color:#FF6369 !important}
+.badge{display:inline-block;font-size:12px;font-weight:800;border-radius:6px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+.badge.ok{background:rgba(76,195,138,.15)}.badge.ng{background:rgba(255,99,105,.15)}.badge.warn{background:rgba(242,183,5,.15)}
+.links a{display:block;color:#F2B705;text-decoration:none;font-size:13.5px;margin:6px 0}
+.links a:hover{text-decoration:underline}
+#hud{position:absolute;left:14px;top:12px;right:14px;pointer-events:none;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.hcard{background:rgba(0,0,0,.72);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 14px;min-width:220px}
+.hcard .t{font-size:12px;color:#BBBBBB}
+.hcard .n{font-size:22px;font-weight:800;color:#FFFFFF}
+.gauge{height:10px;border-radius:6px;background:#333333;overflow:hidden;margin-top:6px}
+.gauge i{display:block;height:100%;width:0;background:#4CC38A;transition:width .15s,background .15s}
+#banner{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);background:rgba(0,0,0,.8);border:1px solid #FF6369;color:#FFFFFF;border-radius:12px;padding:12px 18px;font-weight:800;font-size:16px;display:none;text-align:center;max-width:92%;pointer-events:none}
+#banner.warn{border-color:#F2B705}
+#banner.okb{border-color:#4CC38A}
+#hint{position:absolute;right:14px;bottom:14px;font-size:12px;color:#999999;background:rgba(0,0,0,.5);padding:6px 10px;border-radius:8px;pointer-events:none}
+@media(max-width:800px){
+  #app{flex-direction:column}
+  #view{flex:none;height:50%}
+  #panel{width:auto;flex:1;border-left:0;border-top:1px solid #3A3A3A;padding:14px 16px 28px}
+  .hcard{min-width:0;padding:8px 10px}.hcard .n{font-size:18px}
+  .hcard{flex:1}.hcard .t{font-size:11px}
+  #hint{display:none}
+  #banner{font-size:14px;bottom:10px}
+}
+</style>
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="gp-common.css">
+
+</head>
+<body>
+<div class="gp-topbar gp-topbar-3d"><div class="gp-topbar-inner"><div class="gp-tb-left"><a class="gp-logo gp-logo-mini" href="index.html" aria-label="가설파트너"><span class="gp-li"></span><span class="gp-lt"><b>가설파트너</b><small>GASEOL PARTNER</small></span></a><a class="gp-back" href="index.html">← 견본 목록</a><span class="gp-tb-title gp-hide-m">줄걸이 각도 시뮬레이터</span></div><div class="gp-tb-left"><a class="gp-hide-m" href="https://gaseolpartner.com"><span class="dot"></span>가설파트너 홈페이지 ↗</a><span class="gp-copy gp-hide-m">ⓒ Gaseolpartner.</span></div></div></div>
+
+<div id="app">
+  <div id="view">
+    <div id="hud">
+      <div class="hcard"><div class="t">줄걸이 끼인각</div><div class="n" id="hA">60°</div><div class="t" id="hF">각도계수 1.155</div></div>
+      <div class="hcard"><div class="t">와이어 1줄 장력 (파단 <span id="hB">63</span>kN)</div><div class="n" id="hT">0.0 kN</div><div class="gauge"><i id="hG"></i></div></div>
+    </div>
+    <div id="banner"></div>
+    <div id="hint">마우스 끌기: 돌리기 · 휠: 확대</div>
+  </div>
+  <aside id="panel">
+    <h1>줄걸이 각도 시뮬레이터</h1>
+    <p class="lead">같은 무게를 들어도 와이어를 넓게 벌릴수록 한 줄에 걸리는 힘이 커집니다. 120°면 무게 전체가 한 줄에 걸리고, 그보다 벌리면 더 커집니다.</p>
+
+    <div class="sec">
+      <h2>① 들어올리기</h2>
+      <div class="slider big"><div class="top"><span>줄걸이 끼인각 (두 줄 사이 각도)</span><b id="aLbl">60°</b></div><input type="range" id="aIn" min="20" max="160" step="1" value="60"></div>
+      <div class="btns">
+        <button class="btn" id="bLift" type="button">▶ 들어올리기</button>
+        <button class="btn line" id="bOpen" type="button">각도 점점 벌리기</button>
+        <button class="btn line" id="bSwing" type="button">옆으로 옮기다 멈추기</button>
+        <button class="btn line" id="bPull" type="button">옆에 작업자 두고 들어올리기</button>
+        <button class="btn line" id="bEx" type="button">위험 예시 보기</button>
+        <button class="btn line" id="bReset" type="button">↺ 처음으로</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2>② 조건</h2>
+      <div class="slider"><div class="top"><span>자재 무게</span><b id="wLbl">2.0 톤</b></div><input type="range" id="wIn" min="0.5" max="10" step="0.1" value="2"></div>
+      <div class="row"><label for="nIn">줄 수</label><select id="nIn"><option value="2">2줄 걸이</option><option value="4">4줄 걸이</option></select></div>
+      <div class="row"><label for="n4In">4줄 걸이 계산</label><select id="n4In"><option value="2">2줄이 받는다고 계산 (안전 쪽)</option><option value="4">4줄이 고르게 받는다고 계산</option></select></div>
+      <div class="row"><label for="dIn">와이어로프 (6×24)</label><select id="dIn">
+        <option value="44">φ10 · 파단 44kN</option><option value="63" selected>φ12 · 파단 63kN</option><option value="86">φ14 · 파단 86kN</option><option value="113">φ16 · 파단 113kN</option>
+        <option value="143">φ18 · 파단 143kN</option><option value="176">φ20 · 파단 176kN</option><option value="213">φ22 · 파단 213kN</option><option value="253">φ24 · 파단 253kN</option><option value="custom">직접 입력</option></select></div>
+      <div class="row"><label for="dmgIn">와이어 상태</label><select id="dmgIn"><option value="1" selected>정상</option><option value="0.5">꺾임(킹크)·소선 끊어짐 — 버티는 힘 절반으로 가정</option></select></div>
+      <div class="row"><label for="latchIn">훅 해지장치</label><select id="latchIn"><option value="1" selected>사용 (훅 입구를 막음)</option><option value="0">없음 (떼어 냄)</option></select></div>
+      <div class="row"><label for="pullIn">들어 올릴 때 훅 위치</label><select id="pullIn"><option value="0" selected>자재 바로 위 (수직 인양)</option><option value="1.5">옆으로 1.5m (비스듬히 끌어 올림)</option></select></div>
+      <div class="row"><label for="rbIn">자재 · 묶는 곳</label><select id="rbIn"><option value="box" selected>강재 묶음 (기본)</option><option value="rb2">철근 다발 6m — 두 군데 묶음</option><option value="rb1">철근 다발 6m — 한 군데 묶음</option><option value="gas2">가스 용기 4개 — 보관함에 담아 매달기</option><option value="gas1">가스 용기 4개 — 줄로 한 군데 묶어 매달기</option></select></div>
+      <div class="row" id="customRow" hidden><label for="mbfIn">파단하중 (kN)</label><input type="number" id="mbfIn" min="1" max="2000" step="1" value="63"></div>
+      <p class="note">파단하중은 6×24 섬유심 와이어로프(인장강도 1570급) 제품 표의 예시값입니다. 사용하는 와이어의 성적서 값으로 바꿔 넣으세요.</p>
+    </div>
+
+    <div class="sec">
+      <h2>③ 결과</h2>
+      <div class="res"><div class="k">각도계수 (= 1 ÷ cos(끼인각/2))</div><div class="v" id="rF">-</div><div class="s" id="rFs"></div></div>
+      <div class="res"><div class="k">와이어 1줄 장력 / 사용하중 (파단하중 ÷ 안전계수 5)</div><div class="v" id="rT">-</div><div class="s" id="rTs"></div></div>
+      <div class="res"><div class="k">각도 기준 (수평각 30° 이상 = 끼인각 120° 이하)</div><div class="v" id="rA">-</div><div class="s" id="rAs"></div></div>
+      <div class="res"><div class="k">훅 해지장치 (와이어가 훅에서 벗겨지는 것을 막는 장치)</div><div class="v" id="rL">-</div><div class="s" id="rLs"></div></div>
+      <div class="res"><div class="k">들어 올리는 방향 (하물을 끌어당기지 않기)</div><div class="v" id="rP">-</div><div class="s" id="rPs"></div></div>
+      <div class="res"><div class="k" id="rRk">철근 묶는 곳 (두 군데 이상 묶어 수평으로)</div><div class="v" id="rR">-</div><div class="s" id="rRs"></div></div>
+      <div class="res"><div class="k">지금 상태</div><div class="v" id="rNow">-</div><div class="s" id="rNowS"></div></div>
+      <p class="note">1줄 장력 = 무게 ÷ (하중을 받는 줄 수 × cos(끼인각/2)).<br>화물을 직접 지지하는 달기 와이어로프의 안전계수는 5 이상(산업안전보건기준에 관한 규칙 제163조).<br>수평각 30° 미만(끼인각 120° 초과)으로 쓰지 않도록 하는 것은 KOSHA 줄걸이 작업 지침의 기준입니다.<br>크레인으로 짐을 운반할 때는 해지장치를 사용해야 합니다(산업안전보건기준에 관한 규칙 제137조, 이동식 크레인은 제149조). 「옆으로 옮기다 멈추기」는 훅을 2m 옮기다 갑자기 멈춰 자재가 출렁이게 하고, 해지장치가 없으면 출렁임이 가장 클 때 줄이 순간 느슨해져 훅에서 벗겨진다고 본 교육용 단순화입니다(흔들림 크기는 가정). 떨어지는 속도는 공기저항을 무시한 값입니다.<br>크레인으로 들어 올릴 때는 하물을 바닥에서 끌어당기거나 밀어내지 않아야 합니다(산업안전보건기준에 관한 규칙 제146조 제1항 제1호). 「옆에 작업자 두고 들어올리기」는 훅이 자재 바로 위에 있지 않으면 바닥을 떠나는 순간 훅 아래로 쏠리며 흔들린다는 것을 보여 줍니다 — 훅을 매단 점으로 하는 진자(반지름 = 훅~자재 아래, 약 3.1m)로 보고 가장 빠른 속도 = √(2 × 9.81 × 반지름 × (1 − cos 처음 각도)), 마찰·공기저항은 무시한 교육용 단순화입니다. 작업자 위치(자재 끝에서 1.8m)는 가정입니다.<br>양중기로 철근을 운반할 때는 두 군데 이상 묶어서 수평으로 운반해야 합니다(산업안전보건기준에 관한 규칙 제333조 제2항 제1호). 「철근 다발 6m」은 D22 철근 약 33개(약 0.6톤, 가정)를 묶은 다발입니다. 한 군데만 묶으면 묶은 곳이 무게중심에서 5cm만 벗어나도(가정) 무게중심 쪽 끝이 내려가며 기울고, 기울기가 마찰로 잡을 수 있는 각도(마찰계수 0.3 가정 → 약 17°)를 넘으면 철근이 묶음에서 미끄러져 빠진다고 본 교육용 단순화입니다. 실제로는 묶는 방법·철근 표면·흔들림에 따라 더 일찍 또는 늦게 빠질 수 있습니다.<br>크레인으로 유류드럼이나 가스통 등 운반 도중에 떨어져 폭발하거나 누출될 가능성이 있는 위험물 용기는 보관함(또는 보관고)에 담아 안전하게 매달아 운반해야 합니다(산업안전보건기준에 관한 규칙 제146조 제1항 제2호). 「가스 용기 4개」(2026-12-08 추가)는 길이 1.4m 용기 4개 묶음(약 0.4톤, 가정)입니다. 줄로 한 군데만 감아 들면 철근 다발과 같은 방식으로 계산했습니다 — 묶은 곳이 무게중심에서 5cm 벗어남·용기 표면과 줄의 마찰계수 0.3은 가정이고, 기울기가 약 17°를 넘으면 용기가 미끄러져 빠진다고 본 교육용 단순화입니다. 떨어진 용기의 밸브 파손·가스 누출·폭발은 계산하지 않았습니다(미반영). 보관함은 용기가 빠지지 않는 틀로 그렸고 강도는 다루지 않습니다.<br>4줄 걸이는 무게중심이 치우치거나 줄 길이가 다르면 2줄에 거의 모든 하중이 걸릴 수 있어, 2줄로 계산하는 것을 기본으로 했습니다.</p>
+      <p class="note">와이어 상태(2026-12-26 추가): 산업안전보건기준에 관한 규칙 제166조(이음매가 있는 와이어로프 등의 사용 금지) — 양중기에 제63조 제1항 제1호를 준용: 이음매가 있는 것, 한 꼬임에서 끊어진 소선이 10% 이상인 것, 지름 감소가 공칭지름의 7%를 넘는 것, 꼬인 것, 심하게 변형·부식된 것, 열·전기충격으로 손상된 것은 사용 금지. 손상된 와이어가 버티는 힘을 절반으로 둔 것은 교육용 가정이며 실제 남은 강도는 손상 정도에 따라 다릅니다.</p>
+      <p class="note">교육용 시뮬레이션입니다. 실제 인양 작업은 작업계획서와 장비·줄걸이 용구의 사용하중을 따르세요.</p>
+    </div>
+
+    <div class="sec links">
+      <h2>더 알아보기</h2>
+      <a href="https://gaseolpartner.github.io/gaseol-simulator/quiz.html">✅ 체험 확인 퀴즈 5문항 · 확인서 받기 →</a>
+      <a href="갱폼_시뮬레이터_v1.0.html">갱폼 시뮬레이터 →</a>
+    </div>
+  </aside>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var SF = 5;
+  var S = { ang: 60, W: 2, legs: 2, n4: 2, mbf: 63, mbf0: 63, dmg: 1, lift: 0, lifting: false, opening: false, state: 'ok', fall: { v: 0, a: 0, w: 0 }, broken: -1, latch: true, hx: 0, phi: 0, sw: null, unhook: false, fallH: 0, pull: 0, pk: null, hit: null, rb: 'box', rbs: null };
+  var RB = { L: 6, e: 0.05, mu: 0.3, W: 0.6, h: 0.16, a: 1.8, top: 4.5 };   // 철근 다발(2026-12-01, 제333조 제2항 제1호): 길이·치우침·마찰계수·무게는 가정
+  var GS = { L: 1.4, e: 0.05, mu: 0.3, W: 0.4, h: 0.62, a: 0.6, top: 4.5 };   // 가스 용기 4개 묶음(2026-12-08, 제146조 제1항 제2호): 길이·치우침·마찰계수·무게는 가정
+  function isGas() { return S.rb === 'gas1' || S.rb === 'gas2'; }
+  function K() { return isGas() ? GS : RB; }
+  function oneTie() { return S.rb === 'rb1' || S.rb === 'gas1'; }
+  function rbSlip() { return Math.atan(K().mu); }
+  var WX = 1.8;   // 작업자: 자재 끝에서 1.8m 옆 (가정, 2026-11-23)
+  function pullGeo() { var D = hangD(), th = Math.asin(Math.min(0.95, S.pull / D)); return { D: D, th: th, vmax: Math.sqrt(2 * 9.81 * D * (1 - Math.cos(th))) }; }
+  function factor(a) { return 1 / Math.cos(a / 2 * Math.PI / 180); }
+  function nEff() { return oneTie() ? 1 : S.legs === 2 ? 2 : S.n4; }
+  function tension(a) { return S.W * 9.81 / (nEff() * (oneTie() ? 1 : Math.cos((a === undefined ? S.ang : a) / 2 * Math.PI / 180))); }
+  function maxAngle(limit) { // 장력이 limit 이 되는 끼인각
+    var c = S.W * 9.81 / (nEff() * limit); if (c >= 1) return 0;
+    return 2 * Math.acos(c) * 180 / Math.PI;
+  }
+
+  // ---------- 3D ----------
+  var scene, camera, renderer, controls, clock, load, rebar, gas, cage, hook, latchM, man, slings = [], cable, LOAD = { x: 1.5, y: 0.5, z: 0.6 };
+  var UP = new THREE.Vector3(0, 1, 0), _d = new THREE.Vector3();
+  function V3(x, y, z) { return new THREE.Vector3(x, y, z); }
+  function mat(c, o) { return new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.55, metalness: 0.4 }, o || {})); }
+  function placeRod(m, a, b) {
+    _d.subVectors(b, a); var L = _d.length() || 1e-4;
+    m.position.copy(a).addScaledVector(_d, 0.5); m.scale.set(1, L, 1); m.quaternion.setFromUnitVectors(UP, _d.multiplyScalar(1 / L));
+  }
+  function init() {
+    var view = $('view');
+    renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    renderer.setClearColor(0x15171A); view.insertBefore(renderer.domElement, view.firstChild);
+    scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x15171A, 30, 90);
+    camera = new THREE.PerspectiveCamera(45, 1, 0.05, 300);
+    controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.495; controls.minDistance = 3; controls.maxDistance = 50;
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x30343a, 0.8));
+    var dl = new THREE.DirectionalLight(0xffffff, 0.8); dl.position.set(8, 16, 10); scene.add(dl);
+    var ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: 0x2A2D31, roughness: 1 }));
+    ground.rotation.x = -Math.PI / 2; scene.add(ground);
+    var gh = new THREE.GridHelper(40, 40, 0x3A3E44, 0x30343A); gh.position.y = 0.005; scene.add(gh);
+    // 자재 (강재 묶음)
+    load = new THREE.Group();
+    var steel = mat(0x7A818A, { metalness: 0.6 });
+    for (var i = 0; i < 5; i++) for (var j = 0; j < 3; j++) {
+      var b = new THREE.Mesh(new THREE.BoxGeometry(LOAD.x * 2, 0.15, 0.36), steel);
+      b.position.set(0, 0.075 + j * 0.16, -0.48 + i * 0.24); load.add(b);
+    }
+    var tagM = mat(0xF2B705, { metalness: 0.1 });
+    [-1, 1].forEach(function (s) { var t = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.52, 1.25), tagM); t.position.set(s * (LOAD.x - 0.3), 0.25, 0); load.add(t); });
+    scene.add(load);
+    // 철근 다발 (「자재 · 묶는 곳」에서 철근을 고를 때만 보임)
+    rebar = new THREE.Group();
+    var rbm = mat(0x9A5B3C, { metalness: 0.5, roughness: 0.6 }), rbg = new THREE.CylinderGeometry(0.0125, 0.0125, RB.L, 8);
+    for (i = 0; i < 6; i++) for (j = 0; j < 5; j++) { if ((i === 0 || i === 5) && (j === 0 || j === 4)) continue; var rbar = new THREE.Mesh(rbg, rbm); rbar.rotation.z = Math.PI / 2; rbar.position.set((i * 7 + j * 3) % 5 * 0.012 - 0.024, -0.06 + j * 0.03, -0.075 + i * 0.03); rebar.add(rbar); }
+    var bandM = mat(0x333333, { metalness: 0.3 });
+    [-2.2, 0, 2.2].forEach(function (x) { var bd = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.17, 0.2), bandM); bd.position.x = x; rebar.add(bd); });   // 결속선
+    rebar.visible = false; scene.add(rebar);
+    // 가스 용기 4개 (2026-12-08, 「자재 · 묶는 곳」에서 가스 용기를 고를 때만 보임) — 가운데 = 묶음 가운데
+    gas = new THREE.Group();
+    var gm = mat(0x8C939B, { metalness: 0.5, roughness: 0.45 }), vm = mat(0xD8B04A, { metalness: 0.6 }), gg = new THREE.CylinderGeometry(0.15, 0.15, GS.L - 0.12, 18);
+    [[-0.155, -0.155], [-0.155, 0.155], [0.155, -0.155], [0.155, 0.155]].forEach(function (p) {
+      var cy = new THREE.Mesh(gg, gm); cy.rotation.z = Math.PI / 2; cy.position.set(0, p[0], p[1]); gas.add(cy);
+      var cap = new THREE.Mesh(new THREE.SphereGeometry(0.15, 14, 10), gm); cap.position.set(GS.L / 2 - 0.06, p[0], p[1]); cap.scale.set(0.5, 1, 1); gas.add(cap);
+      var vv = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.12, 10), vm); vv.rotation.z = Math.PI / 2; vv.position.set(GS.L / 2 + 0.03, p[0], p[1]); gas.add(vv);
+    });
+    [-0.35, 0.35].forEach(function (x) { gas.add(new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.64, 0.64), mat(0x333333, { metalness: 0.3 }))); gas.children[gas.children.length - 1].position.x = x; });   // 묶음 끈
+    cage = new THREE.Group(); var cm = mat(0xF2B705, { metalness: 0.3 }), cw = GS.L / 2 + 0.12, ch = 0.38, cz = 0.38;
+    [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(function (s) {
+      var e1 = new THREE.Mesh(new THREE.BoxGeometry(cw * 2, 0.04, 0.04), cm); e1.position.set(0, s[0] * ch, s[1] * cz); cage.add(e1);
+      var e2 = new THREE.Mesh(new THREE.BoxGeometry(0.04, ch * 2, 0.04), cm); e2.position.set(s[0] * cw, 0, s[1] * cz); cage.add(e2);
+      var e3 = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, cz * 2), cm); e3.position.set(s[0] * cw, s[1] * ch, 0); cage.add(e3);
+    });
+    var fl = new THREE.Mesh(new THREE.BoxGeometry(cw * 2, 0.03, cz * 2), mat(0x6E757D, { metalness: 0.4 })); fl.position.y = -ch; cage.add(fl);
+    [-0.25, 0.25].forEach(function (x) { var bar = new THREE.Mesh(new THREE.BoxGeometry(0.03, ch * 2, cz * 2), new THREE.MeshStandardMaterial({ color: 0xF2B705, transparent: true, opacity: 0.18, depthWrite: false })); bar.position.x = x; cage.add(bar); });
+    gas.add(cage); gas.visible = false; scene.add(gas);
+    // 훅·크레인 와이어
+    hook = new THREE.Group();
+    hook.add(new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.45, 0.22), mat(0xF2B705, { metalness: 0.3 })));
+    var hk = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.035, 10, 24, Math.PI * 1.4), mat(0x555A60));
+    hk.position.y = -0.33; hk.rotation.z = Math.PI * 0.8; hook.add(hk);
+    latchM = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.05, 0.08), mat(0xFF7A1A, { metalness: 0.1, emissive: 0x7A2E00 })); latchM.position.set(0, -0.26, 0.02); hook.add(latchM);   // 해지장치
+    scene.add(hook);
+    // 옆에서 기다리는 작업자 (「옆에 작업자 두고 들어올리기」에서만 보임)
+    man = GPW.person({ vest: mat(0xFF7A1A, { metalness: 0.05 }), helm: mat(0xF2B705, { metalness: 0.1 }) }).g; man.children[0].rotation.y = Math.PI / 2;
+    man.visible = false; scene.add(man);
+    cable = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1, 8), mat(0x333333)); scene.add(cable);
+    for (i = 0; i < 4; i++) { var sm = mat(0xC9CED6, { metalness: 0.7 }); var s = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1, 8), sm); s.userData.m = sm; scene.add(s); slings.push(s); }
+    clock = new THREE.Clock();
+    resize(); window.addEventListener('resize', resize);
+    if (window.ResizeObserver) new ResizeObserver(resize).observe(view);
+    frame();
+  }
+  function resize() {
+    var v = $('view'), w = v.clientWidth, h = v.clientHeight; if (!w || !h) return;
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  }
+  function frame() {
+    var d = 9 / Math.min(1, camera.aspect * 0.95);
+    controls.target.set(0, 2.2, 0); camera.position.set(d * 0.55, 3.2, d * 0.9); controls.update();
+  }
+  function frameSwing() { // 「옆으로 옮기다 멈추기」: 훅(약 6m)과 옆으로 옮긴 자재까지 보이게
+    var a = camera.aspect, tall = a < 0.8, vh = $('view').clientHeight || 600;
+    var needV = 6.8 * (tall ? 1.9 : 1.2 + 200 / vh), needW = 8.0;
+    var d = Math.max(needV / 0.828, needW / (0.828 * a));
+    controls.target.set(1.6, 3.1, 0); camera.position.set(1.6 + d * 0.25, 3.1 + d * 0.2, d * 0.95); controls.update();
+  }
+  function framePull() { // 「옆에 작업자 두고 들어올리기」: 자재·훅·작업자가 다 보이게
+    var a = camera.aspect, tall = a < 0.8, vh = $('view').clientHeight || 600;
+    var needV = 4.6 * (tall ? 1.9 : 1.2 + 200 / vh), needW = 8.6;
+    var d = Math.max(needV / 0.828, needW / (0.828 * a));
+    controls.target.set(2.3, 1.8, 0); camera.position.set(2.3 + d * 0.15, 1.8 + d * 0.22, d * 0.95); controls.update();
+  }
+  function frameRb() { // 철근 다발: 6m 다발·훅·떨어진 철근까지 보이게
+    var a = camera.aspect, tall = a < 0.8, vh = $('view').clientHeight || 600;
+    var needV = 6.4 * (tall ? 1.9 : 1.2 + 200 / vh), needW = 8.4;
+    var d = Math.max(needV / 0.828, needW / (0.828 * a));
+    controls.target.set(0, 2.7, 0); camera.position.set(d * 0.2, 2.7 + d * 0.22, d * 0.97); controls.update();
+  }
+  function obj() { return isGas() ? gas : rebar; }
+  function rbPlace() { // 철근 다발·가스 용기 자리·줄 (2026-12-01, 가스 용기 2026-12-08)
+    var k = K(), o = obj(), r = S.rbs || { py: k.h, th: 0, s: 0 }, pts = [], hookPos, i;
+    load.visible = false; rebar.visible = !isGas(); gas.visible = isGas(); cage.visible = S.rb === 'gas2'; latchM.visible = S.latch;
+    if (!oneTie()) {
+      var hgt = k.a / Math.tan(S.ang / 2 * Math.PI / 180);
+      o.position.set(0, r.py - k.h / 2, 0); o.rotation.z = 0;
+      pts = [V3(-k.a, r.py, 0), V3(k.a, r.py, 0)]; hookPos = V3(0, r.py + hgt + 0.42, 0);
+    } else {
+      var c = Math.cos(r.th), sn = Math.sin(r.th), lx = k.e + r.s, ly = k.h / 2;
+      if (r.ph !== 'fall' && r.ph !== 'down' && r.ph !== 'end') { o.position.set(k.e - (lx * c - ly * sn), r.py - (lx * sn + ly * c), 0); o.rotation.z = r.th; }
+      pts = r.ph === 'fall' || r.ph === 'down' || r.ph === 'end' ? [] : [V3(k.e, r.py, 0)]; hookPos = V3(k.e, (r.hy || r.py) + 1.0 + 0.42, 0);
+    }
+    hook.position.copy(hookPos);
+    placeRod(cable, V3(hook.position.x, hook.position.y + 0.2, 0), V3(hook.position.x, hook.position.y + 30, 0));
+    for (i = 0; i < slings.length; i++) {
+      var sl = slings[i]; sl.visible = i < pts.length || (oneTie() && i === 0);
+      if (!sl.visible) continue;
+      var hb = V3(hook.position.x, hook.position.y - 0.42, 0), p = pts[i] || hb.clone().add(V3(0.12, -0.5, 0));   // 빠진 뒤: 빈 고리만 훅에 매달림
+      placeRod(sl, p, hb); sl.userData.m.color.setHex(pts[i] ? 0xC9CED6 : 0xFF4D4F);
+    }
+  }
+  function rbStep(dt) { // 한 군데 묶음: 무게중심 쪽 끝이 내려가며 기울고, 마찰로 잡을 수 있는 기울기를 넘으면 철근이 빠짐 (교육용 단순화)
+    var r = S.rbs; if (!r) return;
+    var RB = K(), o = obj(), G = 9.81, L = RB.L, n = Math.ceil(dt / 0.005), h = dt / n, k;   // RB = 지금 자재(철근 또는 가스 용기)의 값
+    for (k = 0; k < n; k++) {
+      r.t += h;
+      if (r.ph === 'lift') {
+        r.py = Math.min(RB.top, r.py + 1.2 * h);
+        if (!oneTie()) { if (r.py >= RB.top) r.ph = 'up'; continue; }
+        var lev = RB.e + r.s;
+        r.w += G * lev * Math.cos(r.th) / (L * L / 12 + lev * lev) * h; r.th += r.w * h;
+        var mx = Math.asin(Math.max(0, Math.min(1, (r.py - RB.h) / (L / 2 + lev))));
+        if (r.th > mx) { r.th = mx; r.w = Math.min(r.w, 0.3); }
+        if (r.th > rbSlip()) {
+          if (!r.slip) { r.slip = true; r.slipT = r.t; r.slipH = r.py; }
+          r.v += G * (Math.sin(r.th) - RB.mu * Math.cos(r.th)) * h; r.s += r.v * h;
+          if (RB.e + r.s >= L / 2) { // 철근이 묶음에서 빠짐
+            r.ph = 'fall'; r.hy = r.py; r.relH = r.py; r.vy = -r.v * Math.sin(r.th); r.vx = -r.v * Math.cos(r.th); r.fw = r.w;
+          }
+        }
+      } else if (r.ph === 'fall') {
+        r.vy -= G * h; o.position.y += r.vy * h; o.position.x += r.vx * h; o.rotation.z += r.fw * h;
+        var low = o.position.y - Math.abs(Math.sin(o.rotation.z)) * L / 2 - (isGas() ? Math.abs(Math.cos(o.rotation.z)) * RB.h / 2 : 0);   // 가스 용기는 묶음 두께까지
+        if (low <= 0) { r.vHit = Math.sqrt(r.vy * r.vy + r.vx * r.vx); r.ph = 'down'; r.dt = 0; r.z0 = o.rotation.z; r.y0 = o.position.y; }
+      } else if (r.ph === 'down') {
+        r.dt += h; var q = Math.min(1, r.dt / 0.45);
+        o.rotation.z = r.z0 * (1 - q); o.position.y = r.y0 + (RB.h / 2 - r.y0) * q;
+        if (q >= 1 && !r.done) { r.done = true; }
+      }
+    }
+    if (r.ph === 'up' && !r.okT) r.okT = r.t;
+  }
+  function attach() {
+    var top = 0.5, a = [];
+    if (S.legs === 2) { a = [V3(-LOAD.x + 0.3, top, 0), V3(LOAD.x - 0.3, top, 0)]; }
+    else { a = [V3(-LOAD.x + 0.3, top, -0.5), V3(LOAD.x - 0.3, top, -0.5), V3(-LOAD.x + 0.3, top, 0.5), V3(LOAD.x - 0.3, top, 0.5)]; }
+    return a;
+  }
+  function hangD() { var r = attach()[0].clone().setY(0).length(); return 0.5 + r / Math.tan(S.ang / 2 * Math.PI / 180) + 0.55; }   // 훅 ~ 자재 바닥
+  function place() {
+    if (S.rb !== 'box') { rbPlace(); return; }
+    load.visible = true; rebar.visible = false; gas.visible = false;
+    var pts = attach(), r = pts[0].clone().setY(0).length();
+    var hgt = r / Math.tan(S.ang / 2 * Math.PI / 180);
+    latchM.visible = S.latch;
+    if (S.state !== 'fall') { var D = hangD(); load.position.set(S.hx + D * Math.sin(S.phi), S.lift + D * (1 - Math.cos(S.phi)), 0); if (S.sw || (S.pk && S.pk.ph === 'swing')) load.rotation.z = S.phi; }
+    load.updateMatrixWorld();
+    var hookPos = V3(S.hx, S.lift + 0.5 + hgt + 0.55, 0);
+    if (S.state !== 'fall') { hook.position.copy(hookPos); }
+    placeRod(cable, V3(hook.position.x, hook.position.y + 0.2, 0), V3(hook.position.x, hook.position.y + 30, 0));
+    var ratio = tension() / S.mbf;
+    slings.forEach(function (s, i) {
+      s.visible = i < pts.length;
+      if (!s.visible) return;
+      var p = load.localToWorld(pts[i].clone());
+      var h = V3(hook.position.x, hook.position.y - 0.42, 0);
+      if (S.unhook) { h = p.clone().add(V3(i % 2 ? -0.25 : 0.25, 0.8, 0)); }   // 훅에서 벗겨져 자재와 함께 떨어지는 줄
+      else if (i === S.broken) { h = p.clone().lerp(h, 0.35); }
+      else if (S.state === 'fall') { s.visible = false; return; }
+      placeRod(s, p, h);
+      s.userData.m.color.setHex(S.dmg < 1 && i === 0 && S.state !== 'fall' ? 0x8B5A2B : S.unhook ? 0xFF4D4F : i === S.broken ? 0xFF4D4F : ratio >= 1 ? 0xFF4D4F : ratio * SF >= 1 ? 0xFF9F1C : 0xC9CED6);
+    });
+  }
+
+  // ---------- 화면 ----------
+  function fmt(n, d) { return n.toLocaleString('ko-KR', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  function update() {
+    var f = factor(S.ang), T = tension(), wll = S.mbf / SF;
+    $('rF').textContent = '× ' + fmt(f, 3);
+    $('rFs').textContent = '0°: 1.000 · 60°: 1.155 · 90°: 1.414 · 120°: 2.000 (2줄이면 무게 전체가 한 줄에)';
+    var okW = T <= wll;
+    $('rT').innerHTML = fmt(T, 1) + ' kN / ' + fmt(wll, 1) + ' kN <span class="badge ' + (okW ? 'ok">OK' : 'ng">NG') + '</span>';
+    var aW = maxAngle(wll);
+    $('rTs').textContent = '무게 ' + fmt(S.W, 1) + '톤 ÷ (' + nEff() + '줄 × cos ' + fmt(S.ang / 2, 1) + '°) · 사용하중 안에서 쓸 수 있는 각도: ' + (aW > 0 ? fmt(aW, 0) + '° 이하' : '없음 (와이어를 굵게)');
+    var okA = S.ang <= 120;
+    $('rA').innerHTML = fmt(S.ang, 0) + '° <span class="badge ' + (okA ? 'ok">OK' : 'ng">NG') + '</span>';
+    $('rAs').textContent = '수평각 ' + fmt(90 - S.ang / 2, 0) + '°' + (okA ? '' : ' — 줄을 길게 하거나 걸이 위치를 좁히세요');
+    refreshNow();
+  }
+  function refreshNow() {
+    var T = tension(), r = T / S.mbf, wll = S.mbf / SF;
+    $('aLbl').textContent = fmt(S.ang, 0) + '°'; $('hA').textContent = fmt(S.ang, 0) + '°'; $('hF').textContent = '각도계수 ' + fmt(factor(S.ang), 3);
+    $('hB').textContent = fmt(S.mbf, 0); $('hT').textContent = fmt(T, 1) + ' kN';
+    var g = $('hG'); g.style.width = Math.min(100, r * 100) + '%'; g.style.background = r >= 1 ? '#FF6369' : T > wll ? '#F2B705' : '#4CC38A';
+    var txt, cls, sub;
+    $('rL').innerHTML = S.latch ? '사용 <span class="badge ok">OK</span>' : '없음 <span class="badge ng">NG</span>';
+    $('rLs').textContent = S.latch ? '흔들리거나 출렁여도 와이어 고리가 훅 입구로 빠지지 않습니다.' : '줄이 순간 느슨해지면 와이어 고리가 훅 입구로 빠질 수 있습니다 (제137조 위반).';
+    if (S.state === 'fall' && S.unhook) { txt = '훅에서 벗겨져 자재 낙하'; cls = 'ng'; sub = '해지장치가 없어 출렁일 때 와이어가 훅에서 빠졌습니다. 높이 ' + fmt(S.fallH, 1) + 'm에서 떨어지는 속도 ' + fmt(Math.sqrt(2 * 9.81 * S.fallH), 1) + 'm/s'; }
+    else if (S.state === 'fall') { txt = '와이어 파단 · 자재 낙하'; cls = 'ng'; sub = '1줄 장력 ' + fmt(T, 1) + 'kN 이 ' + (S.dmg < 1 ? '손상된 와이어가 버티는 힘(가정) ' + fmt(S.mbf, 1) : '파단하중 ' + fmt(S.mbf, 0)) + 'kN 을 넘었습니다.' + (S.dmg < 1 ? ' 정상 와이어였다면 ' + fmt(S.mbf0, 0) + 'kN까지 버팁니다.' : ''); }
+    else if (S.dmg < 1) { txt = '사용하면 안 되는 와이어 (안전계수 ' + fmt(S.mbf / T, 1) + ')'; cls = 'ng'; sub = '꺾이거나 소선이 끊어진 와이어는 쓰면 안 됩니다. 버티는 힘을 절반(' + fmt(S.mbf, 1) + 'kN)으로 가정하면 안전계수 ' + fmt(S.mbf / T, 1) + ' — 정상이면 ' + fmt(S.mbf0 / T, 1) + '입니다.'; }
+    else if (T > wll) { txt = '안전계수 부족 (' + fmt(S.mbf / T, 1) + ')'; cls = r >= 0.8 ? 'ng' : 'warn'; sub = '안전계수 5 이상이어야 합니다. 각도를 줄이거나 와이어를 굵게 하세요.'; }
+    else if (S.ang > 120) { txt = '각도 기준 초과'; cls = 'warn'; sub = '장력은 사용하중 안이지만 끼인각 120°를 넘었습니다.'; }
+    else if (!S.latch) { txt = '해지장치 없음'; cls = 'warn'; sub = '안전계수 ' + fmt(S.mbf / T, 1) + '이지만, 흔들리면 와이어가 훅에서 벗겨질 수 있습니다.'; }
+    else { txt = S.sw ? '옮기는 중' : S.lift > 0.05 ? '안전하게 인양 중' : '대기 중'; cls = 'ok'; sub = '안전계수 ' + fmt(S.mbf / T, 1) + ' (5 이상)'; }
+    var pg = pullGeo();
+    $('rP').innerHTML = S.pull > 0 ? '옆으로 ' + fmt(S.pull, 1) + 'm <span class="badge ng">NG</span>' : '바로 위 <span class="badge ok">OK</span>';
+    $('rPs').textContent = S.pull > 0 ? '바닥을 떠나는 순간 처음 각도 ' + fmt(pg.th * 180 / Math.PI, 0) + '°로 훅 아래로 쏠려, 가장 빠를 때 초속 ' + fmt(pg.vmax, 1) + 'm (제146조 제1항 제1호 위반)' : '훅을 자재 무게중심 바로 위에 두고 똑바로 들어 올립니다.';
+    if (S.hit) { txt = '흔들린 자재에 작업자 부딪힘'; cls = 'ng'; sub = fmt(S.W, 1) + '톤 자재가 초속 ' + fmt(S.hit.v, 1) + 'm(시속 약 ' + fmt(S.hit.v * 3.6, 0) + 'km)로 옆 작업자를 쳤습니다.'; }
+    else if (S.pk && S.pull > 0) { txt = '자재가 훅 아래로 쏠리며 흔들림'; cls = 'ng'; sub = '비스듬히 끌어 올려 바닥을 떠나는 순간 흔들립니다.'; }
+    var rr = S.rbs, sl = Math.round(rbSlip() * 180 / Math.PI);
+    $('rRk').textContent = isGas() ? '위험물 용기 (보관함에 담아 안전하게 매달기)' : '철근 묶는 곳 (두 군데 이상 묶어 수평으로)';
+    if (S.rb === 'box') { $('rR').textContent = '강재 묶음 — 해당 없음'; $('rRs').textContent = '「자재 · 묶는 곳」에서 철근 다발을 골라 보세요.'; }
+    else if (isGas()) {
+      var g2 = S.rb === 'gas2', thg = rr ? Math.round(rr.th * 180 / Math.PI) : 0;
+      $('rR').innerHTML = g2 ? '보관함에 담아 매달기 <span class="badge ok">OK</span>' : '줄로 한 군데 묶어 매달기 <span class="badge ng">NG</span>';
+      $('rRs').textContent = g2 ? '용기 4개를 보관함(틀)에 담아 양 끝 두 곳(가운데에서 ' + fmt(GS.a, 1) + 'm씩)에 걸어 수평으로 들립니다.' : '매끄러운 용기 묶음을 줄 하나로 감아 들면, 묶은 곳이 무게중심에서 5cm만 벗어나도(가정) 기울고 약 ' + sl + '°를 넘으면 용기가 미끄러져 빠집니다(마찰계수 0.3 가정, 제146조 제1항 제2호 위반).';
+      if (rr && (rr.ph === 'fall' || rr.ph === 'down' || rr.ph === 'end')) { txt = '가스 용기가 빠져 떨어짐'; cls = 'ng'; sub = '줄로 감아 든 용기가 미끄러져 빠졌습니다. 빠질 때 묶은 곳 높이 ' + fmt(rr.relH, 1) + 'm · 밸브 파손·누출은 미반영'; }
+      else if (rr && rr.slip) { txt = '용기가 미끄러지는 중'; cls = 'ng'; sub = '기울기 ' + thg + '° — 마찰로 잡을 수 있는 약 ' + sl + '°를 넘었습니다.'; }
+      else if (rr && !g2 && rr.th > 0.02) { txt = '한쪽으로 기우는 중'; cls = 'warn'; sub = '기울기 ' + thg + '°'; }
+      else if (rr && g2 && rr.py > 0.8) { txt = '보관함째 수평으로 인양 중'; cls = 'ok'; sub = '용기가 보관함 안에 있어 기울어도 빠지지 않습니다.'; }
+      else { txt = '대기 중'; cls = 'ok'; sub = '「▶ 들어올리기」를 눌러 보세요. 가스 용기 4개 약 0.4톤(가정)'; }
+    }
+    else {
+      $('rR').innerHTML = S.rb === 'rb2' ? '두 군데 묶음 <span class="badge ok">OK</span>' : '한 군데 묶음 <span class="badge ng">NG</span>';
+      $('rRs').textContent = S.rb === 'rb2' ? '양 끝 가까이 두 군데(가운데에서 ' + fmt(RB.a, 1) + 'm씩)에 걸어 수평으로 들립니다.' : '묶은 곳이 무게중심에서 5cm만 벗어나도 한쪽 끝이 내려가 기웁니다. 기울기 약 ' + sl + '°를 넘으면 철근이 미끄러져 빠집니다(마찰계수 0.3 가정, 제333조 제2항 제1호 위반).';
+      var thd = rr ? Math.round(rr.th * 180 / Math.PI) : 0;
+      if (rr && (rr.ph === 'fall' || rr.ph === 'down' || rr.ph === 'end')) { txt = '철근이 빠져 떨어짐'; cls = 'ng'; sub = '한 군데만 묶어 기울어진 다발에서 철근이 미끄러져 빠졌습니다. 빠질 때 묶은 곳 높이 ' + fmt(rr.relH, 1) + 'm'; }
+      else if (rr && rr.slip) { txt = '철근이 미끄러지는 중'; cls = 'ng'; sub = '기울기 ' + thd + '° — 마찰로 잡을 수 있는 약 ' + sl + '°를 넘었습니다.'; }
+      else if (rr && S.rb === 'rb1' && rr.th > 0.02) { txt = '한쪽으로 기우는 중'; cls = 'warn'; sub = '기울기 ' + thd + '°'; }
+      else if (rr && S.rb === 'rb2' && rr.py > 0.8) { txt = '수평으로 인양 중'; cls = 'ok'; sub = '두 군데 묶어 기울지 않습니다.'; }
+      else { txt = '대기 중'; cls = 'ok'; sub = '「▶ 들어올리기」를 눌러 보세요. 철근 약 0.6톤(가정)'; }
+    }
+    $('rNow').textContent = txt; $('rNow').className = 'v ' + cls; $('rNowS').textContent = sub;
+    var b = $('banner');
+    if (isGas()) {
+      if (rr && (rr.ph === 'fall' || rr.ph === 'down' || rr.ph === 'end')) { b.className = ''; b.style.display = 'block'; b.textContent = '⚠ 줄로 묶은 가스 용기가 빠져 떨어짐 — 누출 위험'; }
+      else if (rr && rr.slip) { b.className = ''; b.style.display = 'block'; b.textContent = '⚠ 용기가 미끄러짐 — 기울기 ' + Math.round(rr.th * 180 / Math.PI) + '°'; }
+      else if (rr && S.rb === 'gas2' && rr.py > 1.2) { b.className = 'okb'; b.style.display = 'block'; b.textContent = '✔ 보관함에 담아 — 수평으로 들립니다'; }
+      else b.style.display = 'none';
+      if (S.rb === 'gas1') { $('hA').textContent = '1줄'; $('hF').textContent = '한 군데 묶음'; }
+      return;
+    }
+    if (S.rb !== 'box') {
+      if (rr && (rr.ph === 'fall' || rr.ph === 'down' || rr.ph === 'end')) { b.className = ''; b.style.display = 'block'; b.textContent = '⚠ 한 군데 묶은 철근이 빠져 떨어짐'; }
+      else if (rr && rr.slip) { b.className = ''; b.style.display = 'block'; b.textContent = '⚠ 철근이 미끄러짐 — 기울기 ' + thd + '°'; }
+      else if (rr && S.rb === 'rb2' && rr.py > 1.2) { b.className = 'okb'; b.style.display = 'block'; b.textContent = '✔ 두 군데 묶음 — 수평으로 들립니다'; }
+      else b.style.display = 'none';
+      if (S.rb === 'rb1') { $('hA').textContent = '1줄'; $('hF').textContent = '한 군데 묶음'; }
+      return;
+    }
+    if (S.state === 'fall' && S.unhook) { b.className = ''; b.style.display = 'block'; b.textContent = '⚠ 와이어가 훅에서 벗겨짐 — 해지장치 없음'; }
+    else if (S.state === 'fall') { b.className = ''; b.style.display = 'block'; b.textContent = '⚠ 와이어 파단 — 끼인각 ' + fmt(S.ang, 0) + '°, 1줄 ' + fmt(T, 1) + 'kN'; }
+    else if (S.hit) { b.className = ''; b.style.display = 'block'; b.textContent = '⚠ 흔들린 자재에 작업자 부딪힘 — 초속 ' + fmt(S.hit.v, 1) + 'm'; }
+    else if (S.pk && S.pull > 0 && S.pk.ph === 'swing') { b.className = 'warn'; b.style.display = 'block'; b.textContent = '⚠ 비스듬히 끌어 올려 자재가 흔들림'; }
+    else if (S.pk && S.pull === 0 && S.lift > 0.6) { b.className = 'okb'; b.style.display = 'block'; b.textContent = '✔ 훅이 자재 바로 위 — 똑바로 들립니다'; }
+    else if (S.sw && S.sw.ph === 'stop' && S.latch && S.sw.t > 1.2) { b.className = 'okb'; b.style.display = 'block'; b.textContent = '✔ 해지장치가 와이어를 잡았습니다'; }
+    else if (T > wll && S.lift > 0.05) { b.className = 'warn'; b.style.display = 'block'; b.textContent = '⚠ 안전계수 부족 — 와이어 1줄 ' + fmt(T, 1) + 'kN (사용하중 ' + fmt(wll, 1) + 'kN)'; }
+    else b.style.display = 'none';
+  }
+  function animate() {
+    requestAnimationFrame(animate);
+    var dt = Math.min(clock.getDelta(), 0.25), t = clock.elapsedTime;
+    if (S.rb !== 'box') {
+      if (S.rbs && S.rbs.ph !== 'end') { var ph0 = S.rbs.ph + (S.rbs.slip ? 's' : ''); rbStep(dt); if (S.rbs.ph === 'down' && S.rbs.done) { S.rbs.ph = 'end'; S.rbs.done = false; $('bLift').textContent = '↺ 다시 하기'; } refreshNow(); if (S.rbs.ph === 'up' && ph0 !== 'up') $('bLift').textContent = '▼ 내려놓기'; }
+      place(); controls.update(); renderer.render(scene, camera); return;
+    }
+    if (S.state === 'ok') {
+      if (S.lifting) { S.lift = Math.min(3, S.lift + dt * 0.8); if (S.lift >= 3) { S.lifting = false; $('bLift').textContent = '▼ 내려놓기'; } }
+      if (S.opening && S.lift > 0.05) { S.ang = Math.min(160, S.ang + dt * 12); $('aIn').value = S.ang; update(); if (S.ang >= 160) { S.opening = false; $('bOpen').textContent = '각도 점점 벌리기'; } }
+      if (S.pk && S.pull > 0) { // 비스듬히 끌어 올림 → 바닥을 떠나며 훅 아래로 쏠림 (2026-11-23, 제146조 제1항 제1호)
+        var pg = pullGeo(); S.pk.t += dt;
+        if (S.pk.ph === 'drag') { if (S.pk.t >= 1.0) { S.pk.ph = 'swing'; S.pk.t = 0; } }
+        else {
+          var om = Math.sqrt(9.81 / pg.D), ts = S.pk.t;
+          S.phi = -pg.th * Math.cos(om * ts) * Math.exp(-0.12 * ts);
+          S.lift = S.pk.l0 + Math.min(0.2, ts * 0.4);
+          var edge = S.hx + pg.D * Math.sin(S.phi) + LOAD.x;
+          if (!S.hit && edge >= man.position.x - 0.16) { S.hit = { v: Math.sqrt(Math.max(0, 2 * 9.81 * pg.D * (Math.cos(S.phi) - Math.cos(pg.th)))), t: 0 }; }
+        }
+        if (S.hit) { S.hit.t += dt; var k = Math.min(1, S.hit.t / 0.9); man.rotation.z = -1.45 * k * (2 - k); man.position.x = S.pk.mx + 1.3 * k * (2 - k); man.position.y = 0.12 * Math.sin(Math.PI * k); }
+        refreshNow();
+      } else if (S.pk) { S.lift = Math.min(1.2, S.lift + dt * 0.8); if (S.lift > 0.6) refreshNow(); }
+      else if (S.sw) { // 옆으로 옮기다 멈춤 → 출렁임 (2026-11-16)
+        S.sw.t += dt;
+        if (S.sw.ph === 'move') { S.hx = Math.min(S.sw.to, S.hx + 1.25 * dt); S.phi = -0.08 * Math.min(1, S.sw.t * 3); if (S.hx >= S.sw.to) { S.sw.ph = 'stop'; S.sw.t = 0; } }
+        else {
+          var om = Math.sqrt(9.81 / hangD()), ex = Math.exp(-0.35 * S.sw.t);
+          S.phi = (0.45 * Math.sin(om * S.sw.t) - 0.08 * Math.cos(om * S.sw.t)) * ex;
+          if (!S.latch && S.sw.t >= Math.PI / (2 * om)) {
+            S.state = 'fall'; S.unhook = true; S.broken = -1; S.fallH = S.lift; S.lifting = false; S.fall = { v: 0, w: S.phi > 0 ? 0.6 : -0.6 };
+            S.sw = null; $('bLift').textContent = '↺ 다시 하기';
+          } else if (S.sw.t > 7) { S.sw = null; S.phi = 0; }
+        }
+        refreshNow();
+      } else if (!S.pk) load.rotation.z = S.lift > 0.05 ? Math.sin(t * 1.3) * 0.01 : 0;
+      if (S.lift > 0.05 && tension() >= S.mbf) {
+        S.state = 'fall'; S.broken = Math.floor(Math.random() * (S.legs === 2 ? 2 : 4)); S.lifting = false; S.opening = false;
+        S.fall = { v: 0, w: (S.broken % 2 === 0 ? 1 : -1) * 0.8 };
+        $('bLift').textContent = '↺ 다시 하기'; $('bOpen').textContent = '각도 점점 벌리기';
+        refreshNow();
+      }
+    } else if (S.state === 'fall') {
+      if (load.position.y > 0) {
+        S.fall.v += 9.81 * dt; load.position.y = Math.max(0, load.position.y - S.fall.v * dt);
+        load.rotation.z += S.fall.w * dt;
+        if (load.position.y <= 0) { load.rotation.z = Math.max(-0.25, Math.min(0.25, load.rotation.z)); }
+      }
+      hook.position.y += Math.sin(t * 8) * 0.004;
+    }
+    place(); controls.update(); renderer.render(scene, camera);
+  }
+  function reset() {
+    S.state = 'ok'; S.broken = -1; S.lift = 0; S.lifting = false; S.opening = false;
+    S.hx = 0; S.phi = 0; S.sw = null; S.unhook = false; S.fallH = 0; S.pk = null; S.hit = null; S.rbs = null;
+    man.visible = false; man.rotation.set(0, 0, 0); man.position.set(LOAD.x + WX, 0, 0);
+    load.position.set(0, 0, 0); load.rotation.set(0, 0, 0);
+    $('bLift').textContent = '▶ 들어올리기'; $('bOpen').textContent = '각도 점점 벌리기'; update();
+  }
+  function toBox() { if (S.rb !== 'box') { S.rb = 'box'; $('rbIn').value = 'box'; reset(); frame(); } }
+  function bind() {
+    $('aIn').oninput = function () { S.ang = parseFloat(this.value); S.opening = false; $('bOpen').textContent = '각도 점점 벌리기'; update(); };
+    $('wIn').oninput = function () { S.W = parseFloat(this.value); $('wLbl').textContent = fmt(S.W, 1) + ' 톤'; update(); };
+    $('nIn').onchange = function () { S.legs = parseInt(this.value, 10); $('n4In').disabled = S.legs !== 4; update(); };
+    $('n4In').onchange = function () { S.n4 = parseInt(this.value, 10); update(); };
+    $('dIn').onchange = function () {
+      var c = this.value === 'custom'; $('customRow').hidden = !c;
+      S.mbf0 = c ? parseFloat($('mbfIn').value) || 63 : parseFloat(this.value); S.mbf = S.mbf0 * S.dmg; update();
+    };
+    $('mbfIn').oninput = function () { var v = parseFloat(this.value); if (v > 0) { S.mbf0 = v; S.mbf = v * S.dmg; update(); } };
+    $('dmgIn').onchange = function () { S.dmg = parseFloat(this.value) === 0.5 ? 0.5 : 1; S.mbf = S.mbf0 * S.dmg; reset(); };
+    $('bLift').onclick = function () {
+      if (S.rb !== 'box') { // 철근 다발 들어올리기 (2026-12-01)
+        if (S.rbs) { reset(); frameRb(); return; }
+        reset(); S.rbs = { ph: 'lift', py: K().h, th: 0, w: 0, s: 0, v: 0, t: 0, slip: false }; this.textContent = '⏸ 인양 중'; frameRb(); refreshNow(); return;
+      }
+      if (S.state !== 'ok') { reset(); return; }
+      if (S.lift >= 3 || this.textContent.indexOf('내려') >= 0) { S.lift = 0; S.lifting = false; this.textContent = '▶ 들어올리기'; return; }
+      S.lifting = true; this.textContent = '⏸ 인양 중';
+    };
+    $('bOpen').onclick = function () {
+      toBox();
+      if (S.state !== 'ok') reset();
+      if (S.lift < 0.05) { S.lifting = true; $('bLift').textContent = '⏸ 인양 중'; }
+      S.opening = !S.opening; this.textContent = S.opening ? '⏸ 멈추기' : '각도 점점 벌리기';
+    };
+    $('bReset').onclick = function () { S.dmg = 1; $('dmgIn').value = '1'; S.mbf = S.mbf0; S.ang = 60; $('aIn').value = 60; S.latch = true; $('latchIn').value = '1'; S.pull = 0; $('pullIn').value = '0'; if (S.rb !== 'box') { S.rb = 'box'; $('rbIn').value = 'box'; frame(); } reset(); };
+    $('latchIn').onchange = function () { S.latch = this.value === '1'; reset(); };
+    $('pullIn').onchange = function () { S.pull = parseFloat(this.value) || 0; reset(); };
+    $('rbIn').onchange = function () {
+      S.rb = ['rb1', 'rb2', 'gas1', 'gas2'].indexOf(this.value) >= 0 ? this.value : 'box';
+      if (S.rb !== 'box') { S.W = K().W; $('wIn').value = K().W; $('wLbl').textContent = fmt(S.W, 1) + ' 톤'; S.legs = 2; $('nIn').value = '2'; $('n4In').disabled = true; }
+      reset(); if (S.rb !== 'box') frameRb(); else frame();
+    };
+    $('bPull').onclick = function () { // 자재 끝 1.8m 옆에 작업자가 서 있는 채로 들어올리기 — 훅 위치는 「들어 올릴 때 훅 위치」
+      toBox(); reset(); var pg = pullGeo();
+      man.visible = true; S.hx = S.pull; S.phi = -pg.th; S.lift = -pg.D * (1 - Math.cos(pg.th));
+      S.pk = { ph: 'drag', t: 0, l0: S.lift, mx: man.position.x }; $('bLift').textContent = '⏸ 인양 중';
+      framePull(); update();
+    };
+    $('bSwing').onclick = function () { // 3m 들어 올린 상태에서 옆으로 2m 옮기다 갑자기 멈춤
+      toBox();
+      if (S.state !== 'ok' || S.sw) reset();
+      S.lift = 3; S.lifting = false; S.opening = false; $('bLift').textContent = '▼ 내려놓기'; $('bOpen').textContent = '각도 점점 벌리기';
+      S.sw = { ph: 'move', t: 0, to: S.hx + 2 }; frameSwing(); update();
+    };
+    $('n4In').disabled = true;
+    $('bEx').onclick = function () {
+      toBox();
+      // 무게에 비해 가는 와이어(φ10) + 각도를 점점 벌림 → 파단
+      S.W = 4; $('wIn').value = 4; $('wLbl').textContent = '4.0 톤';
+      S.legs = 2; $('nIn').value = '2'; $('n4In').disabled = true;
+      $('dIn').value = '44'; $('customRow').hidden = true; S.mbf0 = 44; S.dmg = 1; $('dmgIn').value = '1'; S.mbf = 44;
+      S.ang = 60; $('aIn').value = 60; reset();
+      S.lifting = true; $('bLift').textContent = '⏸ 인양 중';
+      S.opening = true; $('bOpen').textContent = '⏸ 멈추기';
+    };
+  }
+  window.GPRig = { S: S, tension: tension, factor: factor, update: update, hangD: hangD, frameSwing: frameSwing, framePull: framePull, frameRb: frameRb, RB: RB, GS: GS, K: K, rbSlip: rbSlip, pullGeo: pullGeo, showMan: function () { man.visible = true; man.position.set(LOAD.x + WX, 0, 0); man.rotation.set(0, 0, 0); } };
+  bind(); init(); update(); animate();
+})();
+</script>
+<script>
+/* 쇼츠 영상과 같은 조건으로 열기: 주소 끝 #이름 (예: …html#rebar). 영상 설명란 링크용 — 2026-11 */
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function set(id, v, ev) { var e = $(id); if (!e) return; e.value = String(v); e.dispatchEvent(new Event(ev || 'change')); }
+  function click(id) { var e = $(id); if (e) e.click(); }
+  function toast(t) {
+    var d = document.createElement('div');
+    d.setAttribute('role', 'status');
+    d.style.cssText = 'position:fixed;left:12px;right:12px;top:70px;margin:0 auto;width:max-content;max-width:min(560px,calc(100vw - 24px));z-index:9999;background:#1B1B1B;color:#fff;border:2px solid #F2B705;border-radius:12px;padding:12px 16px;font:600 14px/1.5 Pretendard,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35);cursor:pointer;word-break:keep-all';
+    d.innerHTML = '🎬 ' + t + ' <span style="color:#8a8f96;font-weight:500">(눌러서 닫기)</span>';
+    d.onclick = function () { d.remove(); };
+    document.body.appendChild(d); setTimeout(function () { if (d.parentNode) d.remove(); }, 9000);
+  }
+  var P = {
+    angle: { msg: '영상과 같은 조건: <b>4톤 · φ10 와이어 2줄</b> — 각도를 점점 벌립니다.',
+      run: function (set, click) { click('bEx'); } },
+    unlatched: { msg: '영상과 같은 조건: <b>2톤 · φ12 와이어 2줄 · 끼인각 60° · 훅 해지장치 없음</b>. 「옆으로 옮기다 멈추기」를 눌러 보세요. (훅 해지장치를 「사용」으로 바꿔 비교해 보세요)',
+      run: function (set, click) { click('bReset'); set('wIn', 2, 'input'); set('dIn', '63'); set('nIn', '2'); set('aIn', 60, 'input'); set('latchIn', '0'); } },
+    sidepull: { msg: '영상과 같은 조건: <b>2톤 · φ12 와이어 2줄 · 끼인각 60° · 훅이 옆으로 1.5m (비스듬히 끌어 올림)</b>. 「옆에 작업자 두고 들어올리기」를 눌러 보세요. (훅 위치를 「자재 바로 위」로 바꿔 비교해 보세요)',
+      run: function (set, click) { click('bReset'); set('wIn', 2, 'input'); set('dIn', '63'); set('nIn', '2'); set('aIn', 60, 'input'); set('pullIn', '1.5'); } },
+    rebar1: { msg: '영상과 같은 조건: <b>철근 다발 6m(약 0.6톤, 가정) · 한 군데 묶음 · 묶은 곳이 무게중심에서 5cm 벗어남(가정)</b>. 「▶ 들어올리기」를 눌러 보세요. (「두 군데 묶음」으로 바꿔 비교해 보세요)',
+      run: function (set, click) { click('bReset'); set('dIn', '63'); set('aIn', 60, 'input'); set('rbIn', 'rb1'); } },
+    gasbox: { msg: '영상과 같은 조건: <b>가스 용기 4개 묶음(약 0.4톤, 가정)을 줄로 한 군데만 감아 매달기 · 묶은 곳이 무게중심에서 5cm 치우침·마찰계수 0.3(가정)</b>. 「▶ 들어올리기」를 눌러 보세요. (「자재 · 묶는 곳」을 「보관함에 담아 매달기」로 바꿔 비교해 보세요)',
+      run: function (set, click) { click('bReset'); set('dIn', '63'); set('aIn', 60, 'input'); set('rbIn', 'gas1'); } },
+    wirekink: { msg: '영상과 같은 조건: <b>2.2톤 · φ12 와이어 2줄 · 끼인각 60° · 한 줄이 꺾이고 소선이 끊어진 와이어(버티는 힘 절반으로 가정)</b>. 「각도 점점 벌리기」를 눌러 보세요. (와이어 상태를 「정상」으로 바꿔 비교해 보세요)',
+      run: function (set, click) { click('bReset'); set('wIn', 2.2, 'input'); set('dIn', '63'); set('nIn', '2'); set('aIn', 60, 'input'); set('dmgIn', '0.5'); } },
+    fourleg: { msg: '영상과 같은 조건: <b>8톤 · φ10 와이어 4줄, 2줄이 받는다고 계산</b>. 「▶ 들어올리기」를 눌러 보세요. (계산을 「4줄이 고르게」로 바꿔 비교해 보세요)',
+      run: function (set, click) { click('bReset'); set('wIn', 8, 'input'); set('dIn', '44'); set('nIn', '4'); set('n4In', '2'); set('aIn', 60, 'input'); } }
+  };
+  function autoPlay(p) { // 안내문 「▶ …」에 적힌 버튼을 찾아 눌러 줌 — 버튼이 없는 장면(바로 시작)은 그대로 둠
+    var m = (p.msg || '').match(/「([^」]+)」[^「]*눌러/); if (!m) return;
+    var want = m[1].replace(/[▶⏸↺\s]/g, '');
+    var bs = document.querySelectorAll('button'), i, t;
+    for (i = 0; i < bs.length; i++) { t = (bs[i].textContent || '').replace(/[▶⏸↺\s]/g, ''); if (t === want && bs[i].offsetParent !== null) { setTimeout(function (b) { b.click(); }.bind(null, bs[i]), 900); return; } }
+    for (i = 0; i < bs.length; i++) { t = (bs[i].textContent || '').replace(/[▶⏸↺\s]/g, ''); if (t && t.indexOf(want) === 0) { setTimeout(function (b) { b.click(); }.bind(null, bs[i]), 900); return; } }
+  }
+  function go() {
+    var raw = decodeURIComponent((window.GP_HASH0 || location.hash || '').replace('#', '')); window.GP_HASH0 = '';
+    var parts = raw.split('&'), h = parts[0], play = parts.indexOf('play') > 0;   // #이름&play = 녹화용: 안내창 없이 버튼까지 자동으로 누름 (2026-12-26)
+    var p = P[h]; if (!p) return;
+    try { p.run(set, click); if (play) autoPlay(p); else toast(p.msg); } catch (e) { console.error(e); }
+  }
+  if (document.readyState === 'complete') setTimeout(go, 300); else window.addEventListener('load', function () { setTimeout(go, 300); });
+  window.addEventListener('hashchange', go);
+  window.GPPresets = P;
+})();
+</script>
+<script>(function(){var y=new Date().getFullYear();document.querySelectorAll('.gp-year').forEach(function(e){e.textContent=y});})();</script>
+</body>
+</html>
