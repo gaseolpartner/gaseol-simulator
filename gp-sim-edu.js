@@ -184,7 +184,7 @@
       if (m.userData.gpE) return; m.userData.gpE = 1; var p = m.geometry.parameters || {}, h = hex(m), t = m.geometry.type; m.userData.gpS = t === 'CylinderGeometry' ? p : null;
       if (t === 'BoxGeometry') {
         if (h === 0xFFD700 && p.width > 5) { m.geometry = planks(p.width, p.height, p.depth, 'x'); m.material = conv.get('deck') || (conv.set('deck', std(0xFFD700, 0.5, 0.35, { map: holes })), conv.get('deck')); }
-        else if (h === 0xFFD700 && p.depth > 5) m.geometry = steps.h || (steps.h = hbeam(p.width, p.height, p.depth));
+        else if (h === 0xFFD700 && p.depth > 5) { m.geometry = steps.h || (steps.h = hbeam(p.width, p.height, p.depth)); if (Math.abs(m.position.z) > 1) m.rotation.y = Math.PI / 2; else if (Math.abs(m.position.x) > 1) m.rotation.y = 0; }   // 멍에가 동바리 줄 위에 놓이게 방향을 맞춘다
         else if (h === 0x8B4513) { var kk = 'jb' + p.width; m.geometry = steps[kk] || (steps[kk] = jackBase2(p.width, p.height)); }
         else if (h === 0x808080 && p.height > 2) m.geometry = ladderGeo(p.width, p.height, p.depth);
         else if (h === 0x808080) { m.geometry = new T.CylinderGeometry(p.height / 2, p.height / 2, p.width, 10); m.geometry.rotateZ(Math.PI / 2); m.geometry.scale(1, 1, p.depth / p.height * 0.3); }
