@@ -110,7 +110,7 @@
     return `
       vec3 gpAirC(vec3 v) { float s = max(dot(v, ${S}), 0.0); return mix(vec3(0.745, 0.805, 0.86), vec3(1.0, 0.925, 0.80), 0.65 * pow(s, 3.0) + 0.06); }
       float gpAirF(vec3 w) { float d = max(length(w) - 5.0, 0.0), t = w.y / 40.0, g = abs(t) < 0.001 ? 1.0 : (1.0 - exp(-t)) / t; return 0.34 * (1.0 - exp(-0.019 * d * exp(-max(cameraPosition.y, 0.0) / 40.0) * g)); }
-      vec3 gpGrade(vec3 c) { c = clamp(c, 0.0, 1.0); c = mix(c, c * c * (3.0 - 2.0 * c), 0.36); float l = dot(c, vec3(0.299, 0.587, 0.114)); c = mix(vec3(l), c, 0.95); return clamp(c + mix(vec3(-0.008, 0.002, 0.018), vec3(0.018, 0.008, -0.016), smoothstep(0.15, 0.8, l)), 0.0, 1.0); }`;
+      vec3 gpGrade(vec3 c) { c = clamp(c, 0.0, 1.0); float l0 = dot(c, vec3(0.299, 0.587, 0.114)), l = mix(l0, l0 * l0 * (3.0 - 2.0 * l0), 0.36); c = clamp(c * (l + 0.02) / (l0 + 0.02), 0.0, 1.0); c = mix(vec3(l), c, 1.0); return clamp(c + mix(vec3(-0.004, 0.001, 0.008), vec3(0.018, 0.008, -0.016), smoothstep(0.15, 0.8, l)), 0.0, 1.0); }`;
   }
   function airOn(d) {
     var C = T.ShaderChunk; if (C.gpAir) return; C.gpAir = air(d);
@@ -233,7 +233,7 @@
       if (u.gpV > 3 && v < u.gpV * 0.32 && u.gpVy < -2) { p.set(0, 0.3, 0).applyMatrix4(o.matrixWorld); hit.push({ x: p.x, y: p.y, z: p.z, r: 0.2, v: u.gpV, s: 0.3, man: true }); }
       if (v > 0.9) { if (!u.gpOld) u.gpOld = new T.Matrix4(); u.gpOld.copy(o.matrixWorld).invert().premultiply(m); } u.gpV = v; u.gpVy = vy; m.copy(o.matrixWorld);
     }
-    function land(o, u, W) { if (u.gpVy > -1.0) return; var b = o.geometry.boundingBox; if (!b) return; var d = q.copy(b.max).sub(b.min), ax = d.x > d.y && d.x > d.z ? 'x' : d.y > d.z ? 'y' : 'z', i, sc = o.matrixWorld.getMaxScaleOnAxis(); for (i = 0; i < 5; i++) { p.copy(b.min).add(b.max).multiplyScalar(0.5); p[ax] = b.min[ax] + (b.max[ax] - b.min[ax]) * (i + 0.5) / 5; p.applyMatrix4(o.matrixWorld); hit.push({ x: p.x, y: p.y, z: p.z, r: Math.min(d.x, d.y, d.z) * sc * 0.5, v: u.gpV, s: Math.cbrt(Math.max(d.x, 0.02) * Math.max(d.y, 0.02) * Math.max(d.z, 0.02)) * sc, man: !!W, o: o }); } }
+    function land(o, u, W) { if (u.gpVy > -1.0) return; var b = o.geometry.boundingBox; if (!b) return; var d = q.copy(b.max).sub(b.min), ax = d.x > d.y && d.x > d.z ? 'x' : d.y > d.z ? 'y' : 'z', i, sc = o.matrixWorld.getMaxScaleOnAxis(); for (i = 0; i < 5; i++) { p.copy(b.min).add(b.max).multiplyScalar(0.5); p[ax] = b.min[ax] + (b.max[ax] - b.min[ax]) * (i + 0.5) / 5; p.applyMatrix4(o.matrixWorld); hit.push({ x: p.x, y: p.y, z: p.z, r: Math.min(d.x, d.y, d.z) * sc * 0.5, v: u.gpV, s: (Math.cbrt(Math.max(d.x, 0.02) * Math.max(d.y, 0.02) * Math.max(d.z, 0.02)) + 0.09 * Math.min(12, d.length())) * sc, man: !!W, o: o }); } }
     // 여러 개를 한꺼번에 그리는 부재(흙덩이, 파편)는 몇 개만 골라 떨어져 멈추는 순간을 본다
     function pile(o, dt) {
       var u = o.userData, A = o.instanceMatrix.array, n = o.count, k = Math.max(1, Math.ceil(n / 24)), i, c = 0; if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); if (!u.gpI || u.gpN !== n) { u.gpI = new Float32Array(200); u.gpN = n; u.gpI[0] = NaN; }
