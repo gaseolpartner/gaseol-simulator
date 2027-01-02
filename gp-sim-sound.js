@@ -228,7 +228,7 @@
       use: ['site', 'body', 'pipefall', 'rail', 'scuff', 'step1', 'step2', 'step3', 'step4', 'tick', 'whoosh'],
       run: function (S, dt) {
         var st = S.state; if (st === 'run') { steps('w', S.t, 7, 0.45); if (S.mode !== 'land' || S.t < 0.6) steps2('q', S.t, 7); } if (became('fa', st, 'fall')) hit('scuff', 0.8); if (!S.rail && st === 'fall' && up('z', S.z, 0.55)) hit('whoosh', 0.8); if (became('he', st, 'held')) hit('rail', 0.8);
-        if (became('tu', st, 'tumble')) { hit('scuff', 0.9); if (S.mode === 'clut') hit('pipefall', 0.35, 1.2); } if (st === 'tumble') { k = Math.floor(S.spin / 2.1); if (acc.sp !== undefined && k > acc.sp) { hit('body', 0.5, 1.15); hit('rail', 0.35, 1.2); } acc.sp = k; } else acc.sp = undefined;
+        if (became('tu', st, 'tumble')) { hit('scuff', 0.9); if (S.mode === 'clut') hit('pipefall', 0.35, 1.2); } if (st === 'tumble') { k = Math.floor(S.spin / 3.14); if (acc.sp !== undefined && k > acc.sp) { hit('body', 0.45, 1.15); if (k % 2) hit('rail', 0.3, 1.2); } acc.sp = k; } else acc.sp = undefined;
         var k; if (became('gr', st, 'ground') || became('so', st, 'stop')) hit('body', st === 'stop' ? 0.75 : 1);
       }
     },
@@ -266,7 +266,7 @@
         loop('wind', 0.12 + Math.min(1, V / 45) * 1.0, 0.82 + Math.min(1, V / 60) * 0.4); loop('roll', m === 'mobile' && Math.abs(rate('x', T.x, dt)) > 0.03 ? 0.55 : 0, 0.7);
         if (m === 'wind') { nf = count(S.ties, 'failed'); if (prev.nf !== undefined && nf > prev.nf && st === 'ok') hit('slip', 0.8, 0.8 + Math.random() * 0.25, 0.1); prev.nf = nf; if (every('cr', 1.5, dt, st === 'ok' && S.V > 22)) hit('creak', 0.15 + S.V / 200, 0.85); }
         if (m === 'dismantle' && st === 'running') { if (prev.lv !== undefined && T.lvCur < prev.lv) { hit('rail', 0.6, 1.1); aft(300, 'tick', 0.5, 1); } prev.lv = T.lvCur; } if (m === 'settle' && every('se', 1.3, dt, st === 'ok' && T.run && T.sOut < 0.35)) { hit('creak', 0.35, 0.8); }
-        if (became('fa', st, 'falling')) { hit('groan', 1, 0.9); aft(700, 'whoosh', 0.7, 0.6); } if (up('a', T.a || 0, 1.5)) { hit('crash', 1, 0.95); hit('pipefall', 0.8, 0.9); aft(350, 'pipefall', 0.6, 0.75); aft(600, 'crash2', 0.5, 0.9); }
+        if (became('fa', st, 'falling')) { hit('groan', 1, 0.9); aft(700, 'whoosh', 0.7, 0.6); } if (st !== 'falling' && st !== 'down') acc.cr = 0; if (up('a', T.a || 0, 1.5)) { if (acc.cr) hit('rail', 0.5, 0.8); else { acc.cr = 1; hit('crash', 1, 0.95); hit('pipefall', 0.8, 0.9); aft(350, 'pipefall', 0.6, 0.75); aft(600, 'crash2', 0.5, 0.9); } }
         if (became('mh', !!T.hit, true)) hit('rail', 0.7); if (became('mf', st, 'manfall')) { hit('scuff', 0.7); aft(500, 'whoosh', 0.7, 1); } if (became('md', st, 'mandown')) hit('body', 1);
       }
     },
@@ -358,7 +358,10 @@
   }
   function start() {
     if (!ctx) {
-      ctx = new AC(); out = ctx.createGain(); var c = ctx.createDynamicsCompressor(); c.threshold.value = -9; c.ratio.value = 6; c.attack.value = 0.002; c.release.value = 0.2; out.connect(c); c.connect(ctx.destination); t0 = ctx.currentTime; window.GPSound.out = c; window.GPSound.ctx = ctx;
+      ctx = new AC(); out = ctx.createGain(); var c = ctx.createDynamicsCompressor(); c.threshold.value = -9; c.ratio.value = 6; c.attack.value = 0.002; c.release.value = 0.2; 
+      // 마지막에 큰 소리의 꼭대기만 부드럽게 눌러, 여러 소리가 겹쳐도 찢어지지 않게 한다
+      var h = ctx.createGain(), w = ctx.createWaveShaper(), v = new Float32Array(1025), i, x; for (i = 0; i < 1025; i++) { x = (i - 512) / 256; v[i] = Math.abs(x) < 0.6 ? x : (x < 0 ? -1 : 1) * (0.6 + 0.35 * Math.tanh((Math.abs(x) - 0.6) / 0.35)); } h.gain.value = 0.5; w.curve = v;
+      out.connect(c); c.connect(h); h.connect(w); w.connect(ctx.destination); t0 = ctx.currentTime; window.GPSound.out = w; window.GPSound.ctx = ctx;
       C.use.forEach(get);
     }
     prev = {}; acc = {}; tick.t = 0; out.gain.cancelScheduledValues(ctx.currentTime); out.gain.setTargetAtTime(0.66, ctx.currentTime, 0.15); ctx.resume(); if (!raf) tick();
