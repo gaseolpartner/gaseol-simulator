@@ -108,7 +108,7 @@
     return `
       vec3 gpAirC(vec3 v) { float s = max(dot(v, ${S}), 0.0); return mix(vec3(0.745, 0.805, 0.86), vec3(1.0, 0.925, 0.80), 0.65 * pow(s, 3.0) + 0.06); }
       float gpAirF(vec3 w) { float d = max(length(w) - 5.0, 0.0), t = w.y / 40.0, g = abs(t) < 0.001 ? 1.0 : (1.0 - exp(-t)) / t; return 1.0 - exp(-0.0052 * d * exp(-max(cameraPosition.y, 0.0) / 40.0) * g); }
-      vec3 gpGrade(vec3 c) { c = clamp(c, 0.0, 1.0); c = mix(c, c * c * (3.0 - 2.0 * c), 0.24); float l = dot(c, vec3(0.299, 0.587, 0.114)); c = mix(vec3(l), c, 0.93); return clamp(c + mix(vec3(-0.008, 0.002, 0.018), vec3(0.018, 0.008, -0.016), smoothstep(0.15, 0.8, l)), 0.0, 1.0); }`;
+      vec3 gpGrade(vec3 c) { c = clamp(c, 0.0, 1.0); c = mix(c, c * c * (3.0 - 2.0 * c), 0.36); float l = dot(c, vec3(0.299, 0.587, 0.114)); c = mix(vec3(l), c, 0.95); return clamp(c + mix(vec3(-0.008, 0.002, 0.018), vec3(0.018, 0.008, -0.016), smoothstep(0.15, 0.8, l)), 0.0, 1.0); }`;
   }
   function airOn(d) {
     var C = T.ShaderChunk; if (C.gpAir) return; C.gpAir = air(d);
@@ -144,13 +144,13 @@
           float k = (float(i) + 0.5) / 18.0, R = i < 9 ? 0.35 : 1.5, f = an + float(i) * 2.39996; vec2 s = vec2(cos(f), sin(f)) * sqrt(i < 9 ? k * 2.0 : k * 2.0 - 1.0) * R * P.xy / -p.z * 0.5; if (length(s / px) < 1.0) continue;
           vec3 v = V(u + s) - p; float vv = dot(v, v), vn = dot(v, n) - 0.012 * -p.z * 0.25; float e = max(R * R - vv, 0.0) / (R * R); o += e * e * max(vn, 0.0) / (sqrt(vv) + 0.03) * (i < 9 ? 1.0 : 1.25); q += 1.0;
         }
-        gl_FragColor = vec4(vec3(1.0 - clamp(o / max(q, 1.0) * 2.6, 0.0, 1.0)), 1.0);
+        gl_FragColor = vec4(vec3(1.0 - clamp(o / max(q, 1.0) * 7.5, 0.0, 0.9)), 1.0);
       }` });
     var q = new T.Mesh(new T.PlaneGeometry(2, 2), calc); q.frustumCulled = false; sc.add(q);
     var lay = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ uniforms: U, vertexShader: VS, depthTest: false, depthWrite: false, transparent: true, toneMapped: false, blending: T.CustomBlending, blendSrc: T.ZeroFactor, blendDst: T.SrcColorFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor, fragmentShader: COM + `
       void main() { float z = Z(u), s = 0.0, w = 0.0; if (z > 60.0) discard; for (int x = -2; x <= 2; x++) for (int y = -2; y <= 2; y++) { vec2 q = u + vec2(float(x), float(y)) * px; float k = max(0.0, 1.0 - abs(Z(q) - z) / (0.06 + 0.012 * z)) + 0.0001; s += texture2D(a, q).r * k; w += k; }
-        float o = mix(1.0, s / w, 0.8 * (1.0 - smoothstep(25.0, 60.0, z))); gl_FragColor = vec4(mix(vec3(0.10, 0.11, 0.14), vec3(1.0), o), 1.0); }` }));
-    lay.frustumCulled = false; lay.renderOrder = -1; lay.raycast = function () {}; lay.userData.gpLook = 1; lay.visible = false; lay.userData.calc = calc;
+        float o = mix(1.0, s / w, 0.9 * (1.0 - smoothstep(25.0, 60.0, z))); gl_FragColor = vec4(mix(vec3(0.10, 0.11, 0.14), vec3(1.0), o), 1.0); }` }));
+    lay.frustumCulled = false; lay.renderOrder = -1; lay.raycast = function () {}; lay.userData.gpLook = 1; lay.visible = false;
     function off(o) {
       if (!o.visible) return; var m = Array.isArray(o.material) ? o.material[0] : o.material; if (o.isSkinnedMesh) men.push(o);
       if (m && (o.isSkinnedMesh || o.isSprite || o.isLine || o.isPoints || m.depthWrite === false || m.transparent && m.opacity < 1 || m.transparent && m.map || m.alphaTest > 0 || o === lay)) { keep.push(o, o.layers.mask); o.layers.mask = 0; }
