@@ -216,7 +216,7 @@
   }
 
   // ---------- 그리기 직전에 부르기 ----------
-  var P = PAGE[page], D = {}, sig = '', on = false;
+  var P = PAGE[page], D = {}, sig = '', on = false, NONE = new T.Group();
   function first(scene) {
     scene.traverse(function (o) { if (o.isPointLight) o.intensity = 0; if (o.isMesh && o.geometry.type === 'PlaneGeometry' && o.geometry.parameters.width === 40) { o.geometry = new T.PlaneGeometry(600, 600); o.material = std(0x222222, 1, 0); } });
     (P ? P.men : [{}, {}]).forEach(function (o) { man(scene, o); }); if (!P) { stand(men[0], 6.2, 0, 9.6, Math.PI + 0.5, 'point'); if (men[1]) stand(men[1], -9.8, 0, 3.4, Math.PI / 2, 'hold'); }
@@ -224,14 +224,14 @@
   function tick(scene) {
     if (!on) { on = true; first(scene); }
     if (!P) { steps(scene); return; }
-    var g = {}, s = ''; P.groups.forEach(function (n) { g[n] = G(n); s += g[n] ? g[n].id + ',' : '-'; }); if (s.indexOf('-') >= 0) return;
+    var g = {}, s = ''; if (!G(P.groups[0])) return; P.groups.forEach(function (n) { g[n] = G(n) || NONE; s += g[n].id + ','; });
     if (s !== sig) { sig = s; Object.keys(D).forEach(function (n) { D[n].drop(); }); D = {}; P.groups.forEach(function (n) { D[n] = new Deco(scene, g[n]); }); P.build(D, g); P.groups.forEach(function (n) { D[n].end(); }); }
     P.groups.forEach(function (n) { D[n].sync(); });
     men.forEach(function (m, i) { var q = P.on && P.on[i]; m.g.visible = !q || q.every(function (n) { return g[n].visible && g[n].children.length > 0; }); });
   }
   var R0 = T.WebGLRenderer; if (typeof R0 !== 'function') return;
   T.WebGLRenderer = new Proxy(R0, { construct: function (t, a, n) {
-    a = [Object.assign({}, a[0], { preserveDrawingBuffer: true })];   // 사진 저장이 빈 그림이 되지 않게
+    if (page === 'steps') a = [Object.assign({}, a[0], { preserveDrawingBuffer: true })];   // 모든 단계 캡처가 빈 그림이 되지 않게
     var R = Reflect.construct(t, a, n), draw = R.render, busy = false; if (page === 'steps') touch(R);
     R.render = function (scene) { if (!busy && scene && scene === G('scene')) { busy = true; try { tick(scene); } catch (e) { if (window.console) console.warn('gp-sim-edu', e); } busy = false; } return draw.apply(R, arguments); };
     return R;

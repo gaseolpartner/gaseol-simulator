@@ -227,7 +227,8 @@
   var P = T.WebGLRenderer; if (typeof P !== 'function') return;
   try {
     T.WebGLRenderer = new Proxy(P, { construct: function (t, a, nt) {
-      var R = Reflect.construct(t, a, nt), render = R.render, inner = false;
+      var R = Reflect.construct(t, a, nt), render = R.render, inner = false, last = null;
+      document.addEventListener('click', function () { if (last) { last.k = null; last.at = 0; } }, true);   // 단추를 누른 순간에는 꼭 새로 그린다 (사진 저장이 빈 그림이 되지 않게)
       R.render = function (scene, camera) {
         if (!inner && scene && scene.isScene && !R.getRenderTarget()) {
           inner = true;
@@ -238,7 +239,7 @@
             var now = performance.now(); if (L.sh && L.t && L.n > 60) { L.slow = L.slow * 0.97 + (now - L.t) * 0.03; if (L.n > 260 && L.slow > 55 && !document.hidden && L.sun) { L.sh = false; L.sun.castShadow = false; } } L.t = now;
           } catch (e) { if (window.console) console.warn('gp-sim-look', e); }
           inner = false;
-          var L3 = scene.userData.gpL; if (L3 && L3.n > 30) { if (mobile && performance.now() - (L3.at || 0) < 27) return; if (L3.sh) { R.shadowMap.autoUpdate = false; if (L3.n % 2 === 0) R.shadowMap.needsUpdate = true; } }   // 휴대폰은 1초에 30장까지, 그림자는 두 장에 한 번
+          var L3 = last = scene.userData.gpL; if (L3 && L3.n > 30) { if (mobile && performance.now() - (L3.at || 0) < 27) return; if (L3.sh) { R.shadowMap.autoUpdate = false; if (L3.n % 2 === 0) R.shadowMap.needsUpdate = true; } }   // 휴대폰은 1초에 30장까지, 그림자는 두 장에 한 번
           try { scene.updateMatrixWorld(); camera.updateMatrixWorld(); var k = mark(scene, camera, R), L2 = scene.userData.gpL; if (L2 && k === L2.k && L2.n > 30 && performance.now() - L2.at < 1000) { L2.skip = (L2.skip || 0) + 1; return; } if (L2) { L2.k = k; L2.at = performance.now(); } } catch (e) {}
         }
         return render.apply(R, arguments);
