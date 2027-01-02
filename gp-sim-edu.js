@@ -134,7 +134,7 @@
       cyl(g.outriggerGroup).forEach(function (m) { var s = seg(m); if (s.L > 0.3) { var hi = s.a.y > s.b.y ? s.a : s.b; var c = ps.length ? ps.reduce(function (q, p) { return Math.hypot(p.a.x - hi.x, p.a.z - hi.z) < Math.hypot(q.a.x - hi.x, q.a.z - hi.z) ? p : q; }) : null; if (c) D.outriggerGroup.at(S.clamp, new T.Vector3(c.a.x, hi.y - 0.06, c.a.z), axes(UP, new T.Vector3(Math.sign(c.a.x), 0, Math.sign(c.a.z)))); } else D.outriggerGroup.kit(function (k) { k.cyl(0.1, 0.014, M.rub, m.position.x, Math.max(0.007, m.position.y - 0.022), m.position.z, 'y', 20); }); });
       var ls = cyl(g.ladderGroup).map(seg).filter(vert); ls.forEach(function (s) { D.ladderGroup.kit(function (k) { [0.3, 0.5, 0.95].forEach(function (f) { var y = s.a.y + s.L * f; k.rod([s.a.x, y, s.a.z], [s.a.x + 0.12, y, s.a.z], 0.01, M.zinc2); }); k.box(0.05, 0.03, 0.05, M.rub, s.a.x, s.a.y + 0.015, s.a.z); }); });
       var rs = cyl(g.railGroup).map(seg); nodes(rs.filter(vert), rs.filter(level), function (v, d, a, b, old) { if (!old) D.railGroup.at(S.small, v, axes(UP, d), new T.Vector3(0.85, 0.85, 0.85)); });
-      stand(men[0], 1.2, 0, 2.5, Math.PI + 0.35, 'point');
+      stand(men[0], 2.9, 0, 0.5, -Math.PI / 2, 'point');
     }, men: [{}] },
 
     gang: { groups: ['wallGroup', 'panelGroup', 'walerGroup', 'upperGroup', 'lowerGroup', 'railGroup', 'liftGroup'], build: function (D, g) {
@@ -148,7 +148,7 @@
       [['upperGroup', H + 0.05], ['lowerGroup', 0.4]].forEach(function (u) { var b = boxes(g[u[0]]); if (!b.length) return; decks(D[u[0]], b, 'x', false, false); D[u[0]].kit(function (k) { k.box(W + 0.4, 0.06, 0.03, M.blue, 0, u[1] - 0.05, z1 + 0.885); for (var x = -W / 2; x <= W / 2 + 0.01; x += 1.2) { k.box(0.05, 0.06, 0.9, M.blue, x, u[1] - 0.05, z1 + 0.45); k.box(0.05, 0.76, 0.05, M.blue, x, u[1] - 0.38, z1 + 0.025); } }); });
       var rs = cyl(g.railGroup).map(seg); nodes(rs.filter(vert), rs.filter(level), function (v, d, a, b, old) { if (!old) D.railGroup.at(S.small, v, axes(UP, d)); });
       g.liftGroup.children.forEach(function (m) { if (m.geometry.type === 'TorusGeometry') D.liftGroup.kit(function (k) { k.box(0.02, 0.16, 0.13, M.red, m.position.x, m.position.y - 0.17, m.position.z); k.box(0.16, 0.014, 0.12, M.red, m.position.x, m.position.y - 0.25, m.position.z); }); });
-      stand(men[0], W * 0.28, 0, 3.0, Math.PI - 0.15, 'point'); stand(men[1], -W * 0.22, H + 0.07, z1 + 0.5, 0.6, 'hold');
+      stand(men[0], W / 2 + 1.7, 0, 1.9, -2.1, 'point'); stand(men[1], -W * 0.22, H + 0.07, z1 + 0.5, 0.6, 'hold');
     }, men: [{}, { harness: true }], on: { 1: ['upperGroup', 'railGroup'] } },
 
     safety: { groups: ['slabGroup', 'openingGroup', 'railGroup', 'netGroup', 'vnetGroup', 'coverGroup'], build: function (D, g) {
@@ -158,7 +158,7 @@
       D.slabGroup.kit(function (k) { k.box(L + 0.004, 0.012, dep + 0.004, M.line, 0, top - 0.14, 0); boxes(g.slabGroup, function (p) { return p.width < 1; }).forEach(function (m) { var p = m.geometry.parameters; [-1, 1].forEach(function (a) { [-1, 1].forEach(function (b) { for (var n = 0; n < 1; n++) k.cyl(0.011, 0.7, std.rb || (std.rb = std(0x7A4A30, 0.9, 0.2)), m.position.x + a * 0.14, top + 0.33, m.position.z + b * 0.14, 'y', 7); }); }); }); });
       var cv = boxes(g.coverGroup, function (p) { return p.depth > 0.5; })[0]; if (cv) { if (!S.cover) S.cover = tex(canvas(512, 512, function (x) { x.fillStyle = '#F2C21A'; x.fillRect(0, 0, 512, 512); x.fillStyle = '#1B1B1B'; for (var i = -1; i < 9; i++) { [0, 448].forEach(function (y) { x.beginPath(); x.moveTo(i * 72, y); x.lineTo(i * 72 + 36, y); x.lineTo(i * 72 + 84, y + 64); x.lineTo(i * 72 + 48, y + 64); x.fill(); }); } x.textAlign = 'center'; x.font = '900 104px Pretendard,"Malgun Gothic",sans-serif'; x.fillText('추락주의', 256, 232); x.font = '800 54px Pretendard,"Malgun Gothic",sans-serif'; x.fillText('개구부 덮개', 256, 330); x.fillText('치우지 마세요', 256, 398); }), false); mat(cv, std(0xFFFFFF, 0.7, 0.05, { map: S.cover })); boxes(g.coverGroup, function (p) { return p.depth < 0.5; }).forEach(function (m) { m.material = std(0x222222, 1, 0, { transparent: true, opacity: 0, depthWrite: false }); m.userData.gpSh = 1; m.castShadow = false; }); D.coverGroup.kit(function (k) { var v = cv.position; [-1, 1].forEach(function (a) { [-1, 1].forEach(function (b) { k.cyl(0.016, 0.02, M.zinc, v.x + a * 0.54, v.y + 0.024, v.z + b * 0.54, 'y', 6); }); }); }); cv.position.y += 0.012; }
       var rs = cyl(g.railGroup).map(seg); nodes(rs.filter(vert), rs.filter(level), function (v, d, a, b, old) { if (!old) D.railGroup.at(S.small, v, axes(UP, d)); }); rs.filter(vert).forEach(function (s) { D.railGroup.at(S.plate, s.a.clone().setY(top + 0.006), axes(X, UP), new T.Vector3(1, 0.9, 0.9)); });
-      ['netGroup', 'vnetGroup'].forEach(function (n) { g[n].children.forEach(function (c) { if (!c.isGroup) return; c.children.forEach(function (m) { if (m.isLineSegments) { m.material.visible = false; return; } var p = net(m, n === 'netGroup' ? 0.14 : 0.16), q = c.quaternion, o = c.position, pt = function (x, y) { var v = new T.Vector3(x, y, 0).applyQuaternion(q).add(o); return [v.x, v.y, v.z]; }, w = p.width / 2, h = p.height / 2; D[n].kit(function (k) { k.line([pt(-w, -h), pt(w, -h), pt(w, h), pt(-w, h), pt(-w, -h)], n === 'netGroup' ? 0.014 : 0.008, M.rope); if (n === 'netGroup') k.rod(pt(-w, h), pt(w, h), 0.024, M.zinc); }); }); }); cyl(g[n]).map(seg).forEach(function (s) { var lo = s.a.y < s.b.y ? s.a : s.b, hi = lo === s.a ? s.b : s.a; D[n].at(S.plate, new T.Vector3(lo.x, lo.y, dep / 2 + 0.005), axes(UP, Z)); D[n].at(S.clamp, hi, axes(UP, X)); }); });
+      ['netGroup', 'vnetGroup'].forEach(function (n) { g[n].children.forEach(function (c) { if (!c.isGroup) return; c.children.forEach(function (m) { if (m.isLineSegments) { m.material.visible = false; return; } var p = net(m, n === 'netGroup' ? 0.24 : 0.14, n === 'netGroup' ? 0.95 : 0.7), q = c.quaternion, o = c.position, pt = function (x, y) { var v = new T.Vector3(x, y, 0).applyQuaternion(q).add(o); return [v.x, v.y, v.z]; }, w = p.width / 2, h = p.height / 2; D[n].kit(function (k) { k.line([pt(-w, -h), pt(w, -h), pt(w, h), pt(-w, h), pt(-w, -h)], n === 'netGroup' ? 0.014 : 0.008, M.rope); if (n === 'netGroup') k.rod(pt(-w, h), pt(w, h), 0.024, M.zinc); }); }); }); cyl(g[n]).map(seg).forEach(function (s) { var lo = s.a.y < s.b.y ? s.a : s.b, hi = lo === s.a ? s.b : s.a; D[n].at(S.plate, new T.Vector3(lo.x, lo.y, dep / 2 + 0.005), axes(UP, Z)); D[n].at(S.clamp, hi, axes(UP, X)); }); });
       stand(men[0], L * 0.2, top, 0.4, 0.3, 'hold'); stand(men[1], -L / 2 - 1.6, 0, 2.4, 1.9, 'point');
     }, men: [{ harness: true }, {}], on: { 0: ['railGroup'] } },
 
@@ -171,7 +171,7 @@
       D.stairsGroup.kit(function (k) { fl.forEach(function (a) { var p = a[0].position, q = a[a.length - 1].position, dx = (q.x - p.x) / Math.max(1, a.length - 1); [-1, 1].forEach(function (s) { var z = p.z + s * 0.325, A = [p.x - dx * 0.6, p.y - 0.114 - 0.02, z], B = [q.x + dx * 0.6, q.y + 0.114 - 0.02, z], v = new T.Vector3(B[0] - A[0], B[1] - A[1], 0), len = v.length(); k.box(len, 0.15, 0.03, M.zinc2, (A[0] + B[0]) / 2, (A[1] + B[1]) / 2, z, 0, 0, Math.atan2(v.y, v.x)); }); }); });
       var sv = cyl(g.stairsGroup).map(seg); sv.filter(vert).forEach(function (s) { D.stairsGroup.at(S.small, s.b, null, new T.Vector3(0.9, 0.9, 0.9)); });
       var rs = cyl(g.railsGroup).map(seg); nodes(rs.filter(vert), rs.filter(level), function (v, d, a, b, old) { if (!old) D.railsGroup.at(S.small, v, axes(UP, d), new T.Vector3(1.05, 1.05, 1.05)); });
-      stand(men[0], 1.6, 0, 3.6, Math.PI - 0.25, 'point');
+      stand(men[0], 4.3, 0, 1.5, -Math.PI / 2 - 0.3, 'point');
     }, men: [{}] }
   };
 
@@ -190,6 +190,7 @@
         else if (h === 0x808080) { m.geometry = new T.CylinderGeometry(p.height / 2, p.height / 2, p.width, 10); m.geometry.rotateZ(Math.PI / 2); m.geometry.scale(1, 1, p.depth / p.height * 0.3); }
       } else if (t === 'PlaneGeometry' && h === 0x00AA00) net(m, 0.1, 0.42);
     });
+    var far = G('currentSystem') === 'support' ? 9.7 : 6.6; if (men[0] && men[0].g.position.x !== far) stand(men[0], far, 0, 3, -Math.PI / 2 - 0.2, 'point');
     var busy = parts.some(function (m) { return m.userData.isNew; }), key = busy ? '' : parts.length + ':' + (parts.length ? parts[0].id + ',' + parts[parts.length - 1].id : '');
     if (key === stepN) return; stepN = key; if (stepD) { stepD.drop(); stepD = null; } if (!key || !parts.length) return;
     var D = stepD = new Deco(scene, { parent: scene, visible: true }), sg = function (c) { return parts.filter(function (m) { return m.userData.gpS && hex(m) === c && m.material.opacity > 0.9; }).map(seg); }, sup = G('currentSystem') === 'support', posts = sg(0x4169E1);
@@ -219,7 +220,7 @@
   var P = PAGE[page], D = {}, sig = '', on = false, NONE = new T.Group();
   function first(scene) {
     scene.traverse(function (o) { if (o.isPointLight) o.intensity = 0; if (o.isMesh && o.geometry.type === 'PlaneGeometry' && o.geometry.parameters.width === 40) { o.geometry = new T.PlaneGeometry(600, 600); o.material = std(0x222222, 1, 0); } });
-    (P ? P.men : [{}, {}]).forEach(function (o) { man(scene, o); }); if (!P) { stand(men[0], 6.2, 0, 9.6, Math.PI + 0.5, 'point'); if (men[1]) stand(men[1], -9.8, 0, 3.4, Math.PI / 2, 'hold'); }
+    (P ? P.men : [{}]).forEach(function (o) { man(scene, o); });
   }
   function tick(scene) {
     if (!on) { on = true; first(scene); }
