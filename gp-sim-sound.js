@@ -149,7 +149,7 @@
       use: ['site', 'beep', 'crash', 'crash2', 'creak', 'diesel', 'dig', 'groan', 'heavy', 'hyd', 'whoosh', 'wind'],
       run: function (S, dt) {
         var st = S.state, run = st === 'run', lf = Math.abs(rate('l', S.lift, dt)) > 0.05, mv = run && (lf || S.mode !== 'soil'); loop('diesel', st === 'down' ? 0.3 : run ? 0.85 : 0.5, run ? 1.1 : 0.85); loop('hyd', mv ? 0.7 : 0, 1); loop('wind', 0.15, 0.9);
-        if (run && up('of', S.lift, 0.03)) hit('creak', 0.3, 0.8); if (run && (up('s1', S.sink, 0.15) || up('s2', S.sink, 0.5) || up('s3', S.sink, 0.85))) { hit('groan', 0.45, 1.1); hit('dig', 0.35, 0.8); } if (every('al', 0.5, dt, run && S.mode === 'reach' && S.R > 18)) hit('beep', 0.3, 1, 0.3);
+        if (run && up('of', S.lift, 0.03)) hit('creak', 0.3, 0.8); if (run && (up('s1', S.sink, 0.15) || up('s2', S.sink, 0.5) || up('s3', S.sink, 0.85))) { hit('groan', 0.45, 1.1); hit('dig', 0.35, 0.8); } if (every('al', 0.5, dt, run && S.mode === 'reach' && /ng/.test((document.getElementById('rR') || {}).className || ''))) hit('beep', 0.3, 1, 0.3);
         if (became('ti', st, 'tip')) { hit('groan', 1, 0.9); aft(500, 'whoosh', 0.7, 0.7); } if (became('dn', st, 'down')) { hit('crash', 1, 0.9); hit('heavy', 0.9, 0.9); aft(300, 'crash2', 0.6, 0.9); }
       }
     },
@@ -205,7 +205,7 @@
       use: ['site', 'body', 'clunk', 'crash', 'crash2', 'creak', 'heavy', 'motor', 'panel', 'pipefall', 'scuff', 'slip', 'whoosh', 'wind'],
       run: function (S, dt) {
         var r = S.rbs, lf = S.lifting || (S.sw && S.sw.ph === 'move') || (S.pk && S.state === 'ok' && Math.abs(rate('li', S.lift, dt)) > 0.02) || (r && r.ph === 'lift'); loop('motor', lf ? 0.8 : 0, 0.9); loop('wind', 0.12, 0.9); if (became('lf', !!lf, true)) { hit('creak', 0.3, 0.9); hit('clunk', 0.3, 1.2); }
-        if (every('cr', 1.4, dt, lf && S.lift > 0.1)) hit('creak', 0.14, 1); if (S.pk) { if (became('dg', S.pk.ph, 'drag')) hit('scuff', 0.9, 0.7); if (became('sg', S.pk.ph, 'swing')) hit('whoosh', 0.5, 0.8); }
+        if (every('cr', 1.4, dt, lf && S.lift > 0.1)) hit('creak', 0.14, 1); if (became('dg', !!(S.pk && S.pk.ph === 'drag'), true)) hit('scuff', 0.9, 0.7); if (S.pk) { if (became('sg', S.pk.ph, 'swing')) hit('whoosh', 0.5, 0.8); }
         if (became('ht', !!S.hit, true)) { hit('panel', 0.9); aft(350, 'body', 0.7, 1); } if (became('fa', S.state, 'fall')) { hit('slip', 1, 0.9); hit('whoosh', 0.3, 1.2); } var v = S.state === 'fall' ? S.fall.v : 0; if (v > 0.3 && prev.fv === v && !acc.ld) { acc.ld = 1; hit('heavy', 1); hit('crash', 0.5, 1.05); } if (v === 0) acc.ld = 0; prev.fv = v;
         if (r) { if (became('sp', !!r.slip, true)) hit('scuff', 0.9, 1.2); if (became('rf', r.ph, 'fall')) { hit('slip', 0.8); hit('whoosh', 0.3, 1.2); } if (became('rd', r.ph, 'down')) { var gas = /gas/.test(S.rb); hit('pipefall', 1, gas ? 0.75 : 1.05); hit(gas ? 'crash2' : 'crash', 0.55, 1.15); aft(140, 'pipefall', 0.6, gas ? 0.65 : 0.9); } }
       }
