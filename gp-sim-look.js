@@ -150,7 +150,7 @@
     var lay = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ uniforms: U, vertexShader: VS, depthTest: false, depthWrite: false, transparent: true, toneMapped: false, blending: T.CustomBlending, blendSrc: T.ZeroFactor, blendDst: T.SrcColorFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor, fragmentShader: COM + `
       void main() { float z = Z(u), s = 0.0, w = 0.0; if (z > 60.0) discard; for (int x = -2; x <= 2; x++) for (int y = -2; y <= 2; y++) { vec2 q = u + vec2(float(x), float(y)) * px; float k = max(0.0, 1.0 - abs(Z(q) - z) / (0.06 + 0.012 * z)) + 0.0001; s += texture2D(a, q).r * k; w += k; }
         float o = mix(1.0, s / w, 0.8 * (1.0 - smoothstep(25.0, 60.0, z))); gl_FragColor = vec4(mix(vec3(0.10, 0.11, 0.14), vec3(1.0), o), 1.0); }` }));
-    lay.frustumCulled = false; lay.renderOrder = -1; lay.raycast = function () {}; lay.userData.gpLook = 1; lay.visible = false;
+    lay.frustumCulled = false; lay.renderOrder = -1; lay.raycast = function () {}; lay.userData.gpLook = 1; lay.visible = false; lay.userData.calc = calc;
     function off(o) {
       if (!o.visible) return; var m = Array.isArray(o.material) ? o.material[0] : o.material; if (o.isSkinnedMesh) men.push(o);
       if (m && (o.isSkinnedMesh || o.isSprite || o.isLine || o.isPoints || m.depthWrite === false || m.transparent && m.opacity < 1 || m.transparent && m.map || m.alphaTest > 0 || o === lay)) { keep.push(o, o.layers.mask); o.layers.mask = 0; }
