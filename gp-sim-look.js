@@ -202,7 +202,7 @@
     function rnd(a, b) { return a + Math.random() * (b - a); }
     function ground() { return L.yard ? L.yard.position.y : 0; }
     function burst(x, y, z, E, n, m) {   // E: 세기 0~1
-      if (no) return; for (var i = 0; i < n; i++) { var f = rnd(0, 6.283), v = rnd(1.2, 6.5) * (0.35 + E), big = rnd(0, 1); if (D.length >= DUSTN) D.shift(); D.push({ x: x + Math.cos(f) * rnd(0, 0.6), y: y + rnd(0.15, 0.5), z: z + Math.sin(f) * rnd(0, 0.6), vx: Math.cos(f) * v, vy: rnd(0.3, 2.6) * (0.4 + E), vz: Math.sin(f) * v, t: -rnd(0, 0.10), T: rnd(1.6, 3.6) * (0.6 + 0.6 * E), s: rnd(0.5, 1.1) * (0.5 + E), g: rnd(1.6, 3.4) * (0.45 + E), a: rnd(0.35, 0.72), r: f * 7, w: rnd(-0.35, 0.35), k: Math.floor(rnd(0, 7.99)) }); }
+      if (no) return; for (var i = 0; i < n; i++) { var f = rnd(0, 6.283), v = rnd(1.2, 6.5) * (0.35 + E), big = rnd(0, 1); if (D.length >= DUSTN) D.shift(); D.push({ x: x + Math.cos(f) * rnd(0, 0.6), y: y + rnd(0.15, 0.5), z: z + Math.sin(f) * rnd(0, 0.6), vx: Math.cos(f) * v, vy: rnd(0.4, 4.4) * (0.35 + E), vz: Math.sin(f) * v, t: -rnd(0, 0.10), T: rnd(1.6, 3.6) * (0.6 + 0.6 * E), s: rnd(0.5, 1.1) * (0.5 + E), g: rnd(1.6, 3.4) * (0.45 + E), a: rnd(0.35, 0.72), r: f * 7, w: rnd(-0.35, 0.35), k: Math.floor(rnd(0, 7.99)) }); }
       for (i = 0; i < m; i++) { f = rnd(0, 6.283); v = rnd(0.8, 5.2) * (0.35 + E); big = Math.pow(Math.random(), 3.2); if (K.length >= CLODN) K.shift(); K.push({ x: x + Math.cos(f) * rnd(0, 0.5), y: y + 0.12, z: z + Math.sin(f) * rnd(0, 0.5), vx: Math.cos(f) * v, vy: rnd(1.5, 6.4) * (0.4 + 0.7 * E), vz: Math.sin(f) * v, s: 0.018 + 0.12 * big * (0.5 + 0.6 * E), a: f, b: f * 3, wa: rnd(-12, 12), wb: rnd(-12, 12), t: 0, T: rnd(9, 14) }); }
     }
     // 부재마다 움직인 거리를 잰다
