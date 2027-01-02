@@ -174,11 +174,11 @@
     } };
   }
   // ---------- 움직임 ----------
-  var DUSTN = mobile ? 50 : 150, CLODN = mobile ? 50 : 170, SHUT = 0.075;
+  var DUSTN = mobile ? 50 : 150, CLODN = mobile ? 50 : 170, SHUT = 0.055;
   // 길가의 나무: AI 사진을 입힌 판을 늘 보는 쪽으로 세우고, 위로 갈수록 바람에 휜다
   function trees(d) {
     var n = 0, P = [], A = [], i, j, s = 11; function r() { s = (s * 16807) % 2147483647; return s / 2147483647; }
-    for (i = 0; i < 4; i++) for (j = -4; j <= 4; j++) { if (r() < 0.24) continue; var a = j * 10.6 + r() * 5 - 2.5, b = YARD + 2.2 + r() * 1.6, k = i * Math.PI / 2, x = a * Math.cos(k) + b * Math.sin(k), z = -a * Math.sin(k) + b * Math.cos(k); if (x * x + z * z > 4900) continue; P.push(x, 0, z, 8.2 + r() * 4); A.push(Math.floor(r() * 3.999), r() < 0.5 ? -1 : 1, r() * 6.28, 0.88 + r() * 0.2); n++; }
+    for (i = 0; i < 4; i++) for (j = -4; j <= 4; j++) { if (r() < 0.38) continue; var a = j * 10.6 + r() * 5 - 2.5, b = YARD + 2.2 + r() * 1.6, k = i * Math.PI / 2, x = a * Math.cos(k) + b * Math.sin(k), z = -a * Math.sin(k) + b * Math.cos(k); if (x * x + z * z > 4900) continue; P.push(x, 0, z, 8.2 + r() * 4); A.push(Math.floor(r() * 3.999), r() < 0.5 ? -1 : 1, r() * 6.28, 0.88 + r() * 0.2); n++; }
     var g = new T.InstancedBufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0, -0.5, 0.5, 0, 0.5, 0.5, 0], 3)); g.setIndex([0, 1, 5, 0, 5, 4, 4, 5, 2, 4, 2, 3]); g.setAttribute('tp', new T.InstancedBufferAttribute(new Float32Array(P), 4)); g.setAttribute('ta', new T.InstancedBufferAttribute(new Float32Array(A), 4)); g.instanceCount = n;
     var t = tex('tree', false); t.anisotropy = mobile ? 2 : 8;
     var m = new T.ShaderMaterial({ uniforms: { map: { value: t }, now: NOW, gust: GUST }, side: T.DoubleSide, toneMapped: false, alphaTest: 0.01, extensions: { derivatives: true },
