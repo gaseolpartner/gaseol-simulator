@@ -233,24 +233,24 @@
       if (u.gpV > 3 && v < u.gpV * 0.32 && u.gpVy < -2) { p.set(0, 0.3, 0).applyMatrix4(o.matrixWorld); hit.push({ x: p.x, y: p.y, z: p.z, r: 0.2, v: u.gpV, s: 0.3, man: true }); }
       if (v > 0.9) { if (!u.gpOld) u.gpOld = new T.Matrix4(); u.gpOld.copy(o.matrixWorld).invert().premultiply(m); } u.gpV = v; u.gpVy = vy; m.copy(o.matrixWorld);
     }
-    function land(o, u, W) { if (u.gpVy > -1.0) return; var b = o.geometry.boundingBox; if (!b) return; var d = q.copy(b.max).sub(b.min), ax = d.x > d.y && d.x > d.z ? 'x' : d.y > d.z ? 'y' : 'z', i, sc = o.matrixWorld.getMaxScaleOnAxis(); for (i = 0; i < 5; i++) { p.copy(b.min).add(b.max).multiplyScalar(0.5); p[ax] = b.min[ax] + (b.max[ax] - b.min[ax]) * (i + 0.5) / 5; p.applyMatrix4(o.matrixWorld); hit.push({ x: p.x, y: p.y, z: p.z, r: Math.min(d.x, d.y, d.z) * sc * 0.5, v: u.gpV, s: Math.cbrt(Math.max(d.x, 0.02) * Math.max(d.y, 0.02) * Math.max(d.z, 0.02)) * sc, man: !!W }); } }
+    function land(o, u, W) { if (u.gpVy > -1.0) return; var b = o.geometry.boundingBox; if (!b) return; var d = q.copy(b.max).sub(b.min), ax = d.x > d.y && d.x > d.z ? 'x' : d.y > d.z ? 'y' : 'z', i, sc = o.matrixWorld.getMaxScaleOnAxis(); for (i = 0; i < 5; i++) { p.copy(b.min).add(b.max).multiplyScalar(0.5); p[ax] = b.min[ax] + (b.max[ax] - b.min[ax]) * (i + 0.5) / 5; p.applyMatrix4(o.matrixWorld); hit.push({ x: p.x, y: p.y, z: p.z, r: Math.min(d.x, d.y, d.z) * sc * 0.5, v: u.gpV, s: Math.cbrt(Math.max(d.x, 0.02) * Math.max(d.y, 0.02) * Math.max(d.z, 0.02)) * sc, man: !!W, o: o }); } }
     // 여러 개를 한꺼번에 그리는 부재(흙덩이, 파편)는 몇 개만 골라 떨어져 멈추는 순간을 본다
     function pile(o, dt) {
       var u = o.userData, A = o.instanceMatrix.array, n = o.count, k = Math.max(1, Math.ceil(n / 24)), i, c = 0; if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); if (!u.gpI || u.gpN !== n) { u.gpI = new Float32Array(200); u.gpN = n; u.gpI[0] = NaN; }
       var B = u.gpI, first = B[0] !== B[0]; for (i = 0; i < n && c < 24; i += k, c++) { var y = A[i * 16 + 13], b = c * 2, v = first ? 0 : (y - B[b]) / dt; if (Math.abs(v) > 60) v = 0; if (B[b + 1] < -2.2 && v > B[b + 1] * 0.32 && hit.length < 60) { p.set(A[i * 16 + 12], y, A[i * 16 + 14]).applyMatrix4(o.matrixWorld); hit.push({ x: p.x, y: p.y, z: p.z, r: 0.1, v: -B[b + 1], s: 0.35 + 0.02 * Math.min(25, n / 8) }); } B[b] = y; B[b + 1] = v; }
     }
     // 실제로 바닥이나 다른 부재 위에 닿았는지 아래로 재어 본다
-    var rc = new T.Raycaster(), dn = new T.Vector3(0, -1, 0); function under(h, G) {
-      if (h.y - h.r < G + 0.45 && h.y > G - 0.8) return G; rc.set(p.set(h.x, h.y + 0.25, h.z), dn); rc.near = 0; rc.far = h.r + 0.75; var a = rc.intersectObjects(scene.children, true), i, o, w; for (i = 0; i < a.length; i++) { o = a[i].object; if (!o.isMesh || o.isSkinnedMesh || o.userData.gpLook || o.userData.gpV > 0.3) continue; for (w = o; w; w = w.parent) if (w.visible === false || w.userData.gpWorker) break; if (!w) return a[i].point.y; } return null;
+    var eye = null, rc = new T.Raycaster(), dn = new T.Vector3(0, -1, 0); function under(h, G) {
+      if (h.y - h.r < G + 0.45 && h.y > G - 0.8) return G; rc.camera = eye; rc.set(p.set(h.x, h.y + 0.25, h.z), dn); rc.near = 0; rc.far = h.r + 0.75; var a = rc.intersectObjects(scene.children, true), i, o, w; for (i = 0; i < a.length; i++) { o = a[i].object; if (!o.isMesh || o.isSkinnedMesh || o === h.o || o.userData.gpLook || o.userData.gpV > 0.3) continue; for (w = o; w; w = w.parent) if (w.visible === false || w.userData.gpWorker) break; if (!w) return a[i].point.y; } return !h.man && h.s > 0.6 && h.y - h.r < G + 2.4 ? G : null;   // 판이 받침을 깔고 주저앉은 것도 바닥 먼지를 일으킨다
     }
     function settle() {
-      if (!hit.length) return; var G = ground(), pick = [], v = 0, s = 0, man = true, i; if (calm > 0) { hit.length = 0; return; }
+      if (!hit.length) return; var G = ground(), pick = [], v = 0, s = 0, man = true, i; hit.forEach(function (h) { if (!h.man) s += h.s * h.s * h.s / (h.o ? 5 : 1); }); s = Math.cbrt(s); if (calm > 0) { hit.length = 0; return; }
       hit.sort(function (a, b) { return a.y - a.r - b.y + b.r; }); for (i = 0; i < hit.length && pick.length < 12; i++) { var h = hit[i]; if (pick.some(function (w) { return Math.abs(w.x - h.x) + Math.abs(w.z - h.z) + Math.abs(w.y - h.y) < 0.9; })) continue; if (i > 40) break; var f = under(h, G); if (f === null) continue; h.f = f; pick.push(h); v = Math.max(v, h.v); s = Math.max(s, h.s); if (!h.man) man = false; } hit.length = 0; if (!pick.length) return;
-      var E = Math.min(1, v * s / 8) * (man ? 0.8 : 1); E = Math.max(0.04, E); var n = Math.max(2, Math.round((mobile ? 22 : 64) * Math.sqrt(E) / pick.length)), m = Math.round((mobile ? 30 : 110) * E / pick.length);
+      var E = Math.min(1, v * s / 9) * (man ? 0.8 : 1); E = Math.max(0.04, E); var n = Math.max(2, Math.round((mobile ? 22 : 64) * Math.sqrt(E) / pick.length)), m = Math.round((mobile ? 30 : 110) * E / pick.length);
       pick.forEach(function (h) { var soil = h.f === G; burst(h.x, h.f, h.z, E, soil ? n : Math.ceil(n / 2), man || !soil ? 0 : m, !soil); }); if (!man && E > 0.45) { sh = Math.max(sh, E); shT = 0; } calm = 0.12;
     }
     var ord = [];
-    return { fast: fast, burst: burst, calm: function (cam) { cam.projectionMatrix.elements[8] = e8; cam.projectionMatrix.elements[9] = e9; }, step: function (cam, now) {
+    return { fast: fast, burst: burst, calm: function (cam) { cam.projectionMatrix.elements[8] = e8; cam.projectionMatrix.elements[9] = e9; }, step: function (cam, now) { eye = cam;
       var dt = Math.min(0.1, (now - (t0 || now)) / 1000), i, f; t0 = now; fast.length = 0; if (dt <= 0) return 0;
       var w = window.GPSim && window.GPSim.S && +window.GPSim.S.wind; GUST.value += ((w ? Math.min(3.2, Math.max(0.6, w / 6)) : 1) - GUST.value) * Math.min(1, dt * 2); if (!mobile && L.slow < 34 && !/wind/.test(OFF)) NOW.value += dt * (0.7 + 0.3 * GUST.value);
       if (L.n < 24) { look(scene, dt); fast.length = 0; hit.length = 0; return 0; }
@@ -301,7 +301,7 @@
     var n = 96, k = 8, P = [], U = [], I = [], i, j, r = 74; for (j = 0; j <= k; j++) for (i = 0; i <= n; i++) { var u = i / n, e = (-9 + 27 * j / k) * Math.PI / 180; P.push(Math.cos(u * Math.PI * 2) * r, 8 + r * Math.tan(e), Math.sin(u * Math.PI * 2) * r); U.push(u, j / k); }
     for (j = 0; j < k; j++) for (i = 0; i < n; i++) { var a = j * (n + 1) + i, b = a + n + 1; I.push(a, a + 1, b, b, a + 1, b + 1); }
     var g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.setIndex(I); t.anisotropy = 4;
-    var m = new T.Mesh(g, new T.MeshBasicMaterial({ map: t, side: T.DoubleSide, transparent: true, depthWrite: false, fog: false, toneMapped: false })); m.rotation.y = yaw; m.renderOrder = -900; m.userData.gpLook = 1; m.raycast = function () {}; return m;
+    var m = new T.Mesh(g, new T.MeshBasicMaterial({ map: t, side: T.FrontSide, transparent: true, depthWrite: false, fog: false, toneMapped: false })); m.rotation.y = yaw; m.renderOrder = -900; m.userData.gpLook = 1; m.raycast = function () {}; return m;
   }
   // 가설울타리와 현장 가장자리 물건
   function yard(scene) {
